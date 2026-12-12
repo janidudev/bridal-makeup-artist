@@ -1,0 +1,9 @@
+# Database and security audit
+
+**P0 · Hosted verification pending · Medium complexity.** Local test fixtures cover anonymous restrictions, a private inspiration bucket and competing reservations. Review the deployed grants, RLS, Auth owner membership, media retrieval and parallel scheduling against a configured test project. Record identities, expected permissions and results using fictional data. Keep the service role and database credentials server-side.
+
+**P2 · Verified exposure boundary · Addressed · Low complexity.** Public availability now returns date state or an array of start instants. `src/app/api/enquiry/route.ts` uses same-origin checks, durable rate limiting and a bounded request schema. It returns no customer details, departure address, travel segments or booking records. Verify the response shape and check that two unauthenticated browser sessions cannot access private workspace or media endpoints during staging.
+
+**P0 · Operational gap pending verification · Medium complexity.** Backup documentation exists, and a hosted restore has yet to be verified. A studio could lose active booking history if recovery does not work. Run the [restore procedure](DATABASE_SCHEMA.md) in an isolated project and check row counts, references, reservations and private object access.
+
+**P1 · Privacy review pending · Medium complexity.** Define who may see contact details and photos, how long uploads are retained, and how a studio handles access, deletion and incidents. Confirm which obligations apply to the operator with qualified advice. [OAIC privacy rights and responsibilities](https://www.oaic.gov.au/privacy/privacy-legislation/the-privacy-act/rights-and-responsibilities) · [OAIC guidance on security of personal information](https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-11-app-11-security-of-personal-information)

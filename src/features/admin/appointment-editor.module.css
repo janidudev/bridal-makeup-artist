@@ -1,0 +1,50 @@
+.customerSwitch:global(.button) {
+  align-self: end;
+  justify-self: start;
+  max-width: 100%;
+  padding: 8px 12px;
+  white-space: normal;
+  text-align: start;
+  background: #eaf5ee;
+  border-color: #cce5d6;
+  color: #205b43;
+}
+.customerSwitch:global(.button):hover {
+  background: #dcefe4;
+  border-color: #9ec7af;
+}
+.customerSwitch[data-existing] {
+  grid-column: 1 / -1;
+}
+.remove:global(.button) {
+  background: #fff6f6;
+  border-color: #ecd1d1;
+  color: #9b3535;
+}
+.remove:global(.button):hover:not(:disabled) {
+  background: #f9e5e5;
+  border-color: #dca6a6;
+}
+.adjustment > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adjustment > summary::-webkit-details-marker {
+  display: none;
+}
+.adjustment[open] > summary svg {
+  rotate: 90deg;
+}
+.fields {
+  align-items: end;
+}
+@media (min-width: 611px) {
+  @supports (grid-template-rows: subgrid) {
+    .fields > :global(.field) {
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+      align-self: stretch;
+    }
+  }
+}

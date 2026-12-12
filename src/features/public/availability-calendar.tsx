@@ -1,0 +1,162 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { Appointment, Workspace } from "@/lib/model";
+import { monthAvailability, type AvailabilityState } from "@/lib/schedule";
+import { addDays, dateLabel, dayOf } from "@/lib/time";
+import { useAvailabilityQuery } from "./slot-query";
+
+const labels: Record<AvailabilityState, string> = {
+  available: "Available",
+  limited: "Limited",
+  full: "Fully booked",
+  unavailable: "Unavailable",
+  review: "Needs review",
+};
+function moveMonth(month: string, amount: number) {
+  const [year, number] = month.split("-").map(Number);
+  return new Date(Date.UTC(year, number - 1 + amount, 1))
+    .toISOString()
+    .slice(0, 10);
+}
+
+export function AvailabilityCalendar({
+  workspace,
+  item,
+  quantities,
+  bridal,
+  readyTime,
+  now,
+  onSelect,
+}: {
+  workspace: Workspace;
+  item: Appointment;
+  quantities: Record<string, number>;
+  bridal: boolean;
+  readyTime: string;
+  now: number;
+  onSelect: (day: string) => void;
+}) {
+  const settings = workspace.settings;
+  const today = dayOf(now, settings.timezone);
+  const max = addDays(today, settings.horizonDays);
+  const [browsed, setBrowsed] = useState<string>();
+  const first = browsed ?? (item.day || today).slice(0, 7) + "-01";
+  const next = moveMonth(first, 1);
+  const end = addDays(next, -1);
+  const count = Number(end.slice(-2));
+  const offset = (new Date(first + "T12:00:00Z").getUTCDay() + 6) % 7;
+  const query = useAvailabilityQuery<{
+    days: Record<string, AvailabilityState>;
+  }>(
+    {
+      quantities,
+      day: first,
+      location: item.location,
+      address: item.address,
+      month: true,
+      readyTime: readyTime || undefined,
+    },
+    true,
+  );
+  const local = useMemo(
+    () =>
+      query.online
+        ? undefined
+        : monthAvailability(workspace, item, first, now, bridal, readyTime),
+    [query.online, workspace, item, first, now, bridal, readyTime],
+  );
+  const states = query.data?.days ?? local;
+  return (
+    <section
+      className="public-availability"
+      aria-label="Appointment availability"
+    >
+      <div className="public-availability-heading">
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          aria-label="Previous month"
+          disabled={first <= today}
+          onClick={() => setBrowsed(moveMonth(first, -1))}
+        >
+          <ChevronLeft />
+        </Button>
+        <h3 aria-live="polite">
+          {dateLabel(first, settings, { month: "long", year: "numeric" })}
+        </h3>
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          aria-label="Next month"
+          disabled={next > max}
+          onClick={() => setBrowsed(next)}
+        >
+          <ChevronRight />
+        </Button>
+      </div>
+      {bridal && !readyTime && (
+        <p className="muted small">
+          Enter your ready-by time to check which dates fit.
+        </p>
+      )}
+      {query.pending && (
+        <p className="muted small" role="status">
+          Checking dates…
+        </p>
+      )}
+      {query.error && (
+        <p className="muted small" role="status">
+          {query.error} Select a date to check its times separately.
+        </p>
+      )}
+      <div className="public-availability-grid">
+        {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
+          <span key={day} aria-hidden="true">
+            {day}
+          </span>
+        ))}
+        {Array.from({ length: offset }, (_, i) => (
+          <span key={"blank-" + i} aria-hidden="true" />
+        ))}
+        {Array.from({ length: count }, (_, i) => {
+          const day = addDays(first, i);
+          const state = states?.[day];
+          return (
+            <button
+              key={day}
+              type="button"
+              aria-pressed={day === item.day}
+              aria-label={
+                dateLabel(day, settings) + (state ? ", " + labels[state] : "")
+              }
+              data-state={state}
+              disabled={day < today || day > max}
+              onClick={() => {
+                setBrowsed(undefined);
+                onSelect(day);
+              }}
+            >
+              {i + 1}
+              {state && (
+                <span className="public-availability-dot" aria-hidden="true" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <ul className="public-availability-legend">
+        {Object.entries(labels).map(([state, label]) => (
+          <li key={state} data-state={state}>
+            <span aria-hidden="true" />
+            {label}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

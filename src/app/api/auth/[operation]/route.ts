@@ -15,6 +15,20 @@ function redirect(path: string, authResponse?: Response) {
   return response;
 }
 
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ operation: string }> },
+) {
+  const { operation } = await params;
+  if (operation === "request-reset" && productionMode)
+    return redirect("/login?reset=1#password-reset");
+
+  return new Response(null, {
+    status: 405,
+    headers: { Allow: "POST, OPTIONS", "Cache-Control": "private, no-store" },
+  });
+}
+
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ operation: string }> },

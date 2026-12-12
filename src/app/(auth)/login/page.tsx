@@ -13,9 +13,9 @@ const notices: Record<string, string> = {
 export default async function Login({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; reset?: string }>;
 }) {
-  const { status } = await searchParams;
+  const { status, reset } = await searchParams;
   return (
     <main className="studio-auth mx-auto mt-18 max-w-sm px-4">
       <div className="surface p-6 stack">
@@ -46,7 +46,7 @@ export default async function Login({
               </Field>
               <Button type="submit">Sign in</Button>
             </form>
-            <details>
+            <details id="password-reset" open={reset === "1"}>
               <summary className="muted cursor-pointer">
                 Forgot your password?
               </summary>

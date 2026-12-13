@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Toaster } from "sonner";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import { AdminShell } from "@/features/admin/shell";
 import { productionMode } from "@/lib/backend/config";
@@ -13,7 +14,12 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   if (!productionMode)
-    return <AdminShell production={false}>{children}</AdminShell>;
+    return (
+      <>
+        <AdminShell production={false}>{children}</AdminShell>
+        <Toaster position="bottom-right" closeButton />
+      </>
+    );
   const owner = await requestArtist();
   if (!owner) redirect("/login");
   const client = requestQueryClient();
@@ -37,6 +43,7 @@ export default async function AdminLayout({
       >
         <NotificationRefresh />
         <AdminShell production>{children}</AdminShell>
+        <Toaster position="bottom-right" closeButton />
       </HydrationBoundary>
     </AdminScope>
   );

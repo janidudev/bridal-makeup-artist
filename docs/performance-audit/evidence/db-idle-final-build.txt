@@ -1,0 +1,5 @@
+/api/studio round 0 warm 1867/262/260/260/260/254 | after 25s idle 269 | next 255
+/api/studio round 1 warm 259/253/243/266/259/250 | after 25s idle 260 | next 255
+/about round 0 warm 285/276/278/276/276/278 | after 25s idle 263 | next 266
+/about round 1 warm 289/255/261/252/249/264 | after 25s idle 280 | next 281
+/api/studio warm 336/258/256/256 | after 100s idle 263 | next 260

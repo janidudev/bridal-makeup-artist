@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/shared";
+import { Field, TextInput as Input } from "@/components/display";
 import { productionMode } from "@/lib/backend/config";
 export default async function Page({
   searchParams,

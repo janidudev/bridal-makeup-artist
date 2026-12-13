@@ -1,0 +1,56 @@
+{
+  "idle_timeout": 300,
+  "max_lifetime": 1800,
+  "results": [
+    {
+      "label": "first (new pool)",
+      "ms": 1710,
+      "ok": true
+    },
+    {
+      "label": "immediately after",
+      "ms": 239,
+      "ok": true
+    },
+    {
+      "label": "after 25s idle",
+      "ms": 243,
+      "ok": true
+    },
+    {
+      "label": "immediately after",
+      "ms": 238,
+      "ok": true
+    },
+    {
+      "label": "after 60s idle",
+      "ms": 237,
+      "ok": true
+    },
+    {
+      "label": "immediately after",
+      "ms": 240,
+      "ok": true
+    },
+    {
+      "label": "after 120s idle",
+      "ms": 241,
+      "ok": true
+    },
+    {
+      "label": "immediately after",
+      "ms": 243,
+      "ok": true
+    },
+    {
+      "label": "after 330s idle",
+      "ms": 1716,
+      "ok": true
+    },
+    {
+      "label": "immediately after",
+      "ms": 240,
+      "ok": true
+    }
+  ]
+}

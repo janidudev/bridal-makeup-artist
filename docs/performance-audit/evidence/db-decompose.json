@@ -1,0 +1,34 @@
+{
+  "handshakeParts": [
+    {
+      "tcp": 253,
+      "sslReply": 234,
+      "tlsHandshake": 242
+    },
+    {
+      "tcp": 246,
+      "sslReply": 239,
+      "tlsHandshake": 241
+    },
+    {
+      "tcp": 262,
+      "sslReply": 260,
+      "tlsHandshake": 263
+    },
+    {
+      "tcp": 236,
+      "sslReply": 235,
+      "tlsHandshake": 241
+    }
+  ],
+  "firstQueryOnNewPool": [
+    2393,
+    1685,
+    2195
+  ],
+  "secondQuerySamePool": [
+    261,
+    236,
+    236
+  ]
+}

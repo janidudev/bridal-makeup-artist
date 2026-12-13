@@ -1,7 +1,7 @@
 "use client";
 import { useStudioMode } from "@/lib/query-provider";
 import { useWorkspace } from "@/lib/repository";
-import { Loading } from "@/components/shared";
+import { Loading } from "@/components/display";
 import { EditorialHome } from "./editorial-home";
 import { publicSeed } from "./editorial-demo-data";
 

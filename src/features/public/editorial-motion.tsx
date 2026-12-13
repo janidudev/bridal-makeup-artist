@@ -1,5 +1,6 @@
 "use client";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+export { BrandMarquee } from "./brand-marquee";
 import {
   LazyMotion,
   MotionConfig,
@@ -65,25 +66,6 @@ export function ScrollLinkedSection({ children }: { children: ReactNode }) {
         {children}
       </div>
     </MotionProvider>
-  );
-}
-export function BrandMarquee({ name }: { name: string }) {
-  const [paused, setPaused] = useState(false);
-  return (
-    <div className="v2-marquee" data-paused={paused || undefined}>
-      <div className="v2-marquee-track" aria-hidden="true">
-        <span>
-          {name} · {name} ·&nbsp;
-        </span>
-        <span>
-          {name} · {name} ·&nbsp;
-        </span>
-      </div>
-      <p className="sr-only">{name}</p>
-      <button type="button" onClick={() => setPaused(!paused)}>
-        {paused ? "Play wordmark animation" : "Pause wordmark animation"}
-      </button>
-    </div>
   );
 }
 export function StepTransition({

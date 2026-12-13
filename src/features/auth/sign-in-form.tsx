@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, LoaderCircle, ArrowRight } from "lucide-react";
 import { advancePrivateSession } from "@/lib/private-session";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/shared";
+import { Field, TextInput as Input } from "@/components/display";
 
 export function SignInForm() {
   const router = useRouter();

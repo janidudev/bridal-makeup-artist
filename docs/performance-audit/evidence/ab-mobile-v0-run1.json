@@ -1,0 +1,755 @@
+{
+  "historical": 1000,
+  "samples": 5,
+  "network": "mobile",
+  "signInMs": 531,
+  "documentLoad": {
+    "ttfb": 558,
+    "dcl": 1308,
+    "jsBytes": 307585,
+    "resources": 24,
+    "longTasks": 0,
+    "blockingMs": 0,
+    "scriptMs": 134,
+    "visible": 3631
+  },
+  "footprint": [
+    {
+      "iteration": 0,
+      "usedSize": 18251460,
+      "nodes": 5554,
+      "jsEventListeners": 2203
+    },
+    {
+      "iteration": 5,
+      "usedSize": 20491904,
+      "nodes": 13195,
+      "jsEventListeners": 5892
+    }
+  ],
+  "browserSignals": {
+    "lcp": 0,
+    "layoutShifts": [],
+    "interactions": {},
+    "longTasks": [],
+    "profile": [],
+    "queryProfile": [],
+    "commitPhases": []
+  },
+  "navigation": {
+    "Enquiries": {
+      "first": 1475,
+      "repeat": {
+        "p50": 181.8,
+        "p95": 247.7,
+        "p99": 247.7,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 137.9,
+        "p95": 204.1,
+        "p99": 204.1,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 24,
+        "p99": 24,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 189116,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Bookings": {
+      "first": 385,
+      "repeat": {
+        "p50": 236.3,
+        "p95": 299.4,
+        "p99": 299.4,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 185.8,
+        "p95": 244.7,
+        "p99": 244.7,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 4,
+        "p99": 4,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 0,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Calendar": {
+      "first": 1335,
+      "repeat": {
+        "p50": 269.4,
+        "p95": 276.8,
+        "p99": 276.8,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 210.1,
+        "p95": 214.7,
+        "p99": 214.7,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 9,
+        "p99": 9,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 73986,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Customers": {
+      "first": 325,
+      "repeat": {
+        "p50": 174.3,
+        "p95": 212.5,
+        "p99": 212.5,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 121.3,
+        "p95": 150.8,
+        "p99": 150.8,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 3,
+        "p99": 3,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 0,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Services": {
+      "first": 249,
+      "repeat": {
+        "p50": 154.1,
+        "p95": 162.9,
+        "p99": 162.9,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 106.7,
+        "p95": 126.5,
+        "p99": 126.5,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 2,
+        "p99": 2,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 0,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Availability": {
+      "first": 336,
+      "repeat": {
+        "p50": 182.1,
+        "p95": 203.6,
+        "p99": 203.6,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 134.4,
+        "p95": 149.7,
+        "p99": 149.7,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 2,
+        "p99": 2,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 0,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Website": {
+      "first": 239,
+      "repeat": {
+        "p50": 117.6,
+        "p95": 119.5,
+        "p99": 119.5,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 73.2,
+        "p95": 79.6,
+        "p99": 79.6,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 2,
+        "p99": 2,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 0,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Settings": {
+      "first": 268,
+      "repeat": {
+        "p50": 103.7,
+        "p95": 120.9,
+        "p99": 120.9,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 69.1,
+        "p95": 78.5,
+        "p99": 78.5,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 2,
+        "p99": 2,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 0,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Notifications": {
+      "first": 201,
+      "repeat": {
+        "p50": 79.6,
+        "p95": 105.3,
+        "p99": 105.3,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 48.7,
+        "p95": 62.7,
+        "p99": 62.7,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 4,
+        "p99": 4,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 0,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Overview": {
+      "first": 553,
+      "repeat": {
+        "p50": 307.3,
+        "p95": 330.9,
+        "p99": 330.9,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 264,
+        "p95": 292.9,
+        "p99": 292.9,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 1,
+        "p99": 1,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 0,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    }
+  },
+  "api": {
+    "publicStudio": {
+      "p50": 5.4,
+      "p95": 17.3,
+      "p99": 17.3,
+      "n": 5,
+      "bytes": 3656,
+      "status": 200,
+      "failures": {}
+    },
+    "shell": {
+      "p50": 7.5,
+      "p95": 9.1,
+      "p99": 9.1,
+      "n": 5,
+      "bytes": 179,
+      "status": 200,
+      "failures": {}
+    },
+    "notifications": {
+      "p50": 8.7,
+      "p95": 8.8,
+      "p99": 8.8,
+      "n": 5,
+      "bytes": 32,
+      "status": 200,
+      "failures": {}
+    },
+    "bookings": {
+      "p50": 11.2,
+      "p95": 11.5,
+      "p99": 11.5,
+      "n": 5,
+      "bytes": 7939,
+      "status": 200,
+      "failures": {}
+    },
+    "customers": {
+      "p50": 8.2,
+      "p95": 8.7,
+      "p99": 8.7,
+      "n": 5,
+      "bytes": 211,
+      "status": 200,
+      "failures": {}
+    },
+    "enquiryDetail": {
+      "p50": 13.1,
+      "p95": 36,
+      "p99": 36,
+      "n": 5,
+      "bytes": 7931,
+      "status": 200,
+      "failures": {}
+    },
+    "bookingDetail": {
+      "p50": 12.8,
+      "p95": 14.4,
+      "p99": 14.4,
+      "n": 5,
+      "bytes": 7781,
+      "status": 200,
+      "failures": {}
+    },
+    "workspace": {
+      "p50": 39.9,
+      "p95": 46,
+      "p99": 46,
+      "n": 5,
+      "bytes": 608421,
+      "status": 200,
+      "failures": {}
+    },
+    "availability": {
+      "p50": 19.5,
+      "p95": 33.4,
+      "p99": 33.4,
+      "n": 5,
+      "bytes": 1200,
+      "status": 200,
+      "failures": {}
+    },
+    "monthAvailability": {
+      "p50": 36.9,
+      "p95": 39.5,
+      "p99": 39.5,
+      "n": 5,
+      "bytes": 785,
+      "status": 200,
+      "failures": {}
+    },
+    "dashboard": {
+      "p50": 10.8,
+      "p95": 13.6,
+      "p99": 13.6,
+      "n": 5,
+      "bytes": 8743,
+      "status": 200,
+      "failures": {}
+    },
+    "calendar": {
+      "p50": 10.7,
+      "p95": 11.1,
+      "p99": 11.1,
+      "n": 5,
+      "bytes": 10269,
+      "status": 200,
+      "failures": {}
+    }
+  },
+  "database": {
+    "session": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "n": 5,
+      "plan": {
+        "Node Type": "Nested Loop",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Join Type": "Inner",
+        "Startup Cost": 0.29,
+        "Total Cost": 16.36,
+        "Plan Rows": 1,
+        "Plan Width": 32,
+        "Actual Startup Time": 0.006,
+        "Actual Total Time": 0.007,
+        "Actual Rows": 0,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Inner Unique": true,
+        "Shared Hit Blocks": 1,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Index Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "auth_sessions_token_key",
+            "Relation Name": "auth_sessions",
+            "Alias": "s",
+            "Startup Cost": 0.15,
+            "Total Cost": 8.17,
+            "Plan Rows": 1,
+            "Plan Width": 32,
+            "Actual Startup Time": 0.006,
+            "Actual Total Time": 0.006,
+            "Actual Rows": 0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Index Cond": "(token = 'missing-fixture-token'::text)",
+            "Rows Removed by Index Recheck": 0,
+            "Index Searches": 1,
+            "Shared Hit Blocks": 1,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          {
+            "Node Type": "Index Only Scan",
+            "Parent Relationship": "Inner",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "auth_users_pkey",
+            "Relation Name": "auth_users",
+            "Alias": "u",
+            "Startup Cost": 0.15,
+            "Total Cost": 8.17,
+            "Plan Rows": 1,
+            "Plan Width": 32,
+            "Actual Startup Time": 0,
+            "Actual Total Time": 0,
+            "Actual Rows": 0,
+            "Actual Loops": 0,
+            "Disabled": false,
+            "Index Cond": "(id = s.user_id)",
+            "Rows Removed by Index Recheck": 0,
+            "Heap Fetches": 0,
+            "Index Searches": 0,
+            "Shared Hit Blocks": 0,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        ]
+      }
+    },
+    "legacyHistory": {
+      "p50": 6.6,
+      "p95": 6.9,
+      "p99": 6.9,
+      "n": 5,
+      "plan": {
+        "Node Type": "Aggregate",
+        "Strategy": "Plain",
+        "Partial Mode": "Simple",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 180.84,
+        "Total Cost": 180.85,
+        "Plan Rows": 1,
+        "Plan Width": 32,
+        "Actual Startup Time": 6.294,
+        "Actual Total Time": 6.295,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Shared Hit Blocks": 113,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 175.81,
+            "Total Cost": 178.32,
+            "Plan Rows": 1006,
+            "Plan Width": 744,
+            "Actual Startup Time": 0.62,
+            "Actual Total Time": 0.658,
+            "Actual Rows": 1006,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Sort Key": [
+              "\"position\""
+            ],
+            "Sort Method": "quicksort",
+            "Sort Space Used": 771,
+            "Sort Space Type": "Memory",
+            "Shared Hit Blocks": 113,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "appointments",
+                "Alias": "appointments",
+                "Startup Cost": 0,
+                "Total Cost": 125.64,
+                "Plan Rows": 1006,
+                "Plan Width": 744,
+                "Actual Startup Time": 0.011,
+                "Actual Total Time": 0.229,
+                "Actual Rows": 1006,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Filter": "(kind = 'bookings'::text)",
+                "Rows Removed by Filter": 5,
+                "Shared Hit Blocks": 113,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "window": {
+      "p50": 0,
+      "p95": 0.3,
+      "p99": 0.3,
+      "n": 5,
+      "plan": {
+        "Node Type": "Index Only Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Scan Direction": "Forward",
+        "Index Name": "appointments_range",
+        "Relation Name": "appointments",
+        "Alias": "appointments",
+        "Startup Cost": 0.29,
+        "Total Cost": 8.3,
+        "Plan Rows": 1,
+        "Plan Width": 11,
+        "Actual Startup Time": 0.006,
+        "Actual Total Time": 0.007,
+        "Actual Rows": 10,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Index Cond": "((starts_at >= (now() - '7 days'::interval)) AND (starts_at < (now() + '31 days'::interval)))",
+        "Rows Removed by Index Recheck": 0,
+        "Heap Fetches": 0,
+        "Index Searches": 1,
+        "Shared Hit Blocks": 3,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    },
+    "bookingDayCounts": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "n": 5,
+      "plan": {
+        "Node Type": "Aggregate",
+        "Strategy": "Sorted",
+        "Partial Mode": "Simple",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 0.29,
+        "Total Cost": 8.49,
+        "Plan Rows": 5,
+        "Plan Width": 40,
+        "Actual Startup Time": 0.018,
+        "Actual Total Time": 0.022,
+        "Actual Rows": 5,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Group Key": [
+          "(data ->> 'day'::text)"
+        ],
+        "Shared Hit Blocks": 5,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Index Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "appointments_active_booking_day",
+            "Relation Name": "appointments",
+            "Alias": "appointments",
+            "Startup Cost": 0.29,
+            "Total Cost": 8.4,
+            "Plan Rows": 5,
+            "Plan Width": 32,
+            "Actual Startup Time": 0.015,
+            "Actual Total Time": 0.018,
+            "Actual Rows": 6,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Index Cond": "(((data ->> 'day'::text) >= to_char((now() - '7 days'::interval), 'YYYY-MM-DD'::text)) AND ((data ->> 'day'::text) <= to_char((now() + '31 days'::interval), 'YYYY-MM-DD'::text)))",
+            "Rows Removed by Index Recheck": 0,
+            "Index Searches": 1,
+            "Shared Hit Blocks": 5,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        ]
+      }
+    }
+  }
+}

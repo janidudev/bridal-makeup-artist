@@ -1,0 +1,2095 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--reporter=json,line"
+    ],
+    "configFile": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\playwright.config.ts",
+    "rootDir": "E:/2026-2027 Clients/Bridal Makeup artists/booking management system/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "E:/2026-2027 Clients/Bridal Makeup artists/booking management system/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "",
+        "name": "",
+        "testDir": "E:/2026-2027 Clients/Bridal Makeup artists/booking management system/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "name": "",
+        "testDir": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\tests\\e2e",
+        "snapshotDir": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\tests\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://127.0.0.1:3011",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
+          "viewport": {
+            "width": 1280,
+            "height": 720
+          },
+          "screen": {
+            "width": 1920,
+            "height": 1080
+          },
+          "deviceScaleFactor": 1,
+          "isMobile": false,
+          "hasTouch": false,
+          "defaultBrowserType": "chromium",
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ],
+      [
+        "line"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.2",
+    "workers": 2,
+    "webServer": {
+      "command": "pnpm dev --hostname 127.0.0.1 --port 3011",
+      "url": "http://127.0.0.1:3011",
+      "reuseExistingServer": true,
+      "timeout": 120000
+    }
+  },
+  "suites": [
+    {
+      "title": "audit-fixes.spec.ts",
+      "file": "audit-fixes.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "mobile record lists, hours, overview and navigation fit at 320 and 390 pixels",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5555,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:16.223Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d104554b78d4c66243b0-83ff971f6a6f777e60c8",
+          "file": "audit-fixes.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "mobile week scrolls the dates and events together and preserves the view through resizing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1303,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:16.254Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d104554b78d4c66243b0-83a895982000f61ebf01",
+          "file": "audit-fixes.spec.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "after-hours calendar offers the next opening and named popovers restore focus",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1763,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:17.738Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d104554b78d4c66243b0-d7c199192cc5c5d37f62",
+          "file": "audit-fixes.spec.ts",
+          "line": 110,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "calendar.spec.ts",
+      "file": "calendar.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "ReUI switches views, opens appointment information and persists display settings",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2365,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:19.548Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-6a00d71225489c839b03",
+          "file": "calendar.spec.ts",
+          "line": 28,
+          "column": 1
+        },
+        {
+          "title": "drag selects a range and hands it to the booking editor, which uses selected services",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2100,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:21.928Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-15d14d83c4189f94b8ee",
+          "file": "calendar.spec.ts",
+          "line": 91,
+          "column": 1
+        },
+        {
+          "title": "mobile tap range rejects hidden travel and saves available blocked time",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1555,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:21.963Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-d33d75de938001602e60",
+          "file": "calendar.spec.ts",
+          "line": 154,
+          "column": 1
+        },
+        {
+          "title": "booking details route reschedules and cancels, updating the calendar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2191,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:23.537Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-fab64f75c135c56b3ed0",
+          "file": "calendar.spec.ts",
+          "line": 194,
+          "column": 1
+        },
+        {
+          "title": "clicks snap to fifteen minutes, upward dragging previews ninety minutes, and Escape cancels",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2093,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:24.043Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-320e4ff0012d8326b37f",
+          "file": "calendar.spec.ts",
+          "line": 257,
+          "column": 1
+        },
+        {
+          "title": "drags across week columns, resizes after confirmation, and keeps logistics attached",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2394,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:25.739Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-685f2c82cce6ab495c3d",
+          "file": "calendar.spec.ts",
+          "line": 303,
+          "column": 1
+        },
+        {
+          "title": "month date navigation is separate from booking creation and date dragging",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2234,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:26.158Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-b6dacd8519bc70c85c78",
+          "file": "calendar.spec.ts",
+          "line": 369,
+          "column": 1
+        },
+        {
+          "title": "touch opens an available slot and refuses a blocked slot",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2158,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:28.145Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-bc0745cdc3bab431c52f",
+          "file": "calendar.spec.ts",
+          "line": 404,
+          "column": 1
+        },
+        {
+          "title": "a failed reschedule request leaves the original booking visible and can be retried",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1364,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:28.407Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-0ffe3b9f695dad060f50",
+          "file": "calendar.spec.ts",
+          "line": 443,
+          "column": 1
+        },
+        {
+          "title": "opens the full Sydney clock-change day and navigates across a year boundary",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1577,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:29.781Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-9e555d321d7382dfb92d",
+          "file": "calendar.spec.ts",
+          "line": 498,
+          "column": 1
+        },
+        {
+          "title": "duplicates into a draft and discards it without creating a booking",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1373,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:30.319Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-a99baa8c9d12fb42aebb",
+          "file": "calendar.spec.ts",
+          "line": 528,
+          "column": 1
+        },
+        {
+          "title": "concurrent calendar saves reserve a conflicting slot only once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2195,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:31.370Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-261fd1234bfdfb11c737",
+          "file": "calendar.spec.ts",
+          "line": 553,
+          "column": 1
+        },
+        {
+          "title": "paints nonstandard travel minutes on the same axis as the slot hint",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1249,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:31.705Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-896b24c66e85b09d028a",
+          "file": "calendar.spec.ts",
+          "line": 610,
+          "column": 1
+        },
+        {
+          "title": "Calendar releases a visible hold at its expiry without navigating",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7193,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:32.975Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "fd11a3d0e6100edc747e-76cc8defac8f73c0d690",
+          "file": "calendar.spec.ts",
+          "line": 636,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "demo.spec.ts",
+      "file": "demo.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "salon enquiry updates a second tab, confirms, appears in history and releases on cancellation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 7510,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:33.627Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-2d3a1b07399a161ec980",
+          "file": "demo.spec.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "mobile enquiry can propose an alternative and record a reply",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7110,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:40.194Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-6ec19b2ed8b35d5e421e",
+          "file": "demo.spec.ts",
+          "line": 106,
+          "column": 1
+        },
+        {
+          "title": "approval and cancellation remain separate from booking on mobile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6531,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:41.162Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-eb243a3bc98095c410bf",
+          "file": "demo.spec.ts",
+          "line": 142,
+          "column": 1
+        },
+        {
+          "title": "bridal group enquiry works on a phone-sized viewport",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3965,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:47.338Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-4776dde5f88ce04c625b",
+          "file": "demo.spec.ts",
+          "line": 173,
+          "column": 1
+        },
+        {
+          "title": "artist manually creates then reschedules and completes a booking",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1217,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:47.703Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-dceb3404537f0f610054",
+          "file": "demo.spec.ts",
+          "line": 181,
+          "column": 1
+        },
+        {
+          "title": "major routes render at desktop, tablet and mobile widths",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 38324,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:48.931Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-40c78a1a09c2091160f1",
+          "file": "demo.spec.ts",
+          "line": 212,
+          "column": 1
+        },
+        {
+          "title": "creates a mobile group appointment by ready-by time with a new customer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1251,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:51.319Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-0284466dc46787191395",
+          "file": "demo.spec.ts",
+          "line": 288,
+          "column": 1
+        },
+        {
+          "title": "public month status leads to compatible times and the contact step",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3240,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:52.588Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-37a8c25515b7976b7121",
+          "file": "demo.spec.ts",
+          "line": 322,
+          "column": 1
+        },
+        {
+          "title": "one bridal party quote confirms one wedding and keeps the balance due",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7649,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:24:55.843Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-6ba80e027d1a064ef932",
+          "file": "demo.spec.ts",
+          "line": 345,
+          "column": 1
+        },
+        {
+          "title": "embedded enquiry walks through event, services, location and details",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2457,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:03.507Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-fd5571cf96061addf8eb",
+          "file": "demo.spec.ts",
+          "line": 439,
+          "column": 1
+        },
+        {
+          "title": "requesting information records one message and keeps unsaved edits safe",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3793,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:05.981Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-4b1d5d79960b7b0b702d",
+          "file": "demo.spec.ts",
+          "line": 482,
+          "column": 1
+        },
+        {
+          "title": "simultaneous approve and decline produce just one customer decision",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6460,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:09.789Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "05384557491ebd602dd7-22a160272dabdc79838e",
+          "file": "demo.spec.ts",
+          "line": 511,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "enquiry-v2.spec.ts",
+      "file": "enquiry-v2.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "the homepage catches a continuous scroll at the wizard and releases the next gesture",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3769,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:32.077Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-the-homepage-ca-1523a-d-releases-the-next-gesture\\video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d10abc4f073b0e853889-8b17b3853ae542e44da8",
+          "file": "enquiry-v2.spec.ts",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "title": "the embedded wizard fits a tall phone and allows scrolling below it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2415,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:32.288Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-the-embedded-wi-ea2e2-d-allows-scrolling-below-it\\video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d10abc4f073b0e853889-af5ec5c095c358c9c024",
+          "file": "enquiry-v2.spec.ts",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "title": "the wizard keeps regular page scrolling with reduced motion",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1309,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:34.933Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-the-wizard-keep-03924-rolling-with-reduced-motion\\video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d10abc4f073b0e853889-9851c32810e7d7c81e71",
+          "file": "enquiry-v2.spec.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "event screen fits seven widths and honours reduced motion",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 796,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:26:02.080Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-event-screen-fi-ea3c0--and-honours-reduced-motion\\video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d10abc4f073b0e853889-5f9edd4a3b12c44b3d56",
+          "file": "enquiry-v2.spec.ts",
+          "line": 300,
+          "column": 1
+        },
+        {
+          "title": "a short viewport keeps the wizard usable with keyboard navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 825,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:26:02.888Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-a-short-viewpor-5d87c-le-with-keyboard-navigation\\video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d10abc4f073b0e853889-f7e08eb1f848395c08f0",
+          "file": "enquiry-v2.spec.ts",
+          "line": 322,
+          "column": 1
+        },
+        {
+          "title": "a long service catalogue scrolls inside the desktop wizard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2818,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:26:03.724Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-a-long-service--085cb-s-inside-the-desktop-wizard\\video.webm"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d10abc4f073b0e853889-05751dcd386bd56a4f95",
+          "file": "enquiry-v2.spec.ts",
+          "line": 352,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "enquiry recording at 1920",
+          "file": "enquiry-v2.spec.ts",
+          "line": 126,
+          "column": 8,
+          "specs": [
+            {
+              "title": "keeps editable details and submits an undecided location",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6763,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-13T17:25:35.992Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "step-layouts",
+                          "contentType": "application/json",
+                          "body": "W3sibmFtZSI6IlRlbGwgdXMgYWJvdXQgeW91ciBzcGVjaWFsIGRheSIsInNjcm9sbFkiOjY3ODksImZvb3RlckJvdHRvbSI6MTA1Ny40Njg3NSwiaW5uZXJIZWlnaHQiOjEwODAsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJDcmVhdGUgeW91ciBiZWF1dHkgZXhwZXJpZW5jZSIsInNjcm9sbFkiOjY3ODksImZvb3RlckJvdHRvbSI6MTA1Ny40Njg3NSwiaW5uZXJIZWlnaHQiOjEwODAsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJXaGVyZSBzaGFsbCB3ZSBnZXQgeW91IHJlYWR5PyIsInNjcm9sbFkiOjY3ODksImZvb3RlckJvdHRvbSI6MTA1Ny40Njg3NSwiaW5uZXJIZWlnaHQiOjEwODAsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJMZXTigJlzIG1ha2UgaXQgcGVyc29uYWwiLCJzY3JvbGxZIjo2Nzg5LCJmb290ZXJCb3R0b20iOjEwNTcuNDY4NzUsImlubmVySGVpZ2h0IjoxMDgwLCJjb250ZW50T3ZlcmZsb3ciOjAsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6Mn0seyJuYW1lIjoiUmV2aWV3IHlvdXIgZW5xdWlyeSIsInNjcm9sbFkiOjY3ODksImZvb3RlckJvdHRvbSI6MTA1Ny40Njg3NSwiaW5uZXJIZWlnaHQiOjEwODAsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfSx7Im5hbWUiOiJFbnF1aXJ5IHJlY2VpdmVkIiwic2Nyb2xsWSI6Njc4OSwiaW5uZXJIZWlnaHQiOjEwODAsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfV0="
+                        },
+                        {
+                          "name": "step-feedback-ms",
+                          "contentType": "application/json",
+                          "body": "WzIwLjM5OTk5OTk5ODUwOTg4NCwxNS41LDguNzk5OTk5OTk3MDE5NzY4LDguMjAwMDAwMDAyOTgwMjMyXQ=="
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-enquiry-recordi-75731-bmits-an-undecided-location\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d10abc4f073b0e853889-c37db2eee55fcf81ab49",
+              "file": "enquiry-v2.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "enquiry recording at 1440",
+          "file": "enquiry-v2.spec.ts",
+          "line": 126,
+          "column": 8,
+          "specs": [
+            {
+              "title": "keeps editable details and submits an undecided location",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6421,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-13T17:25:36.255Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "step-layouts",
+                          "contentType": "application/json",
+                          "body": "W3sibmFtZSI6IlRlbGwgdXMgYWJvdXQgeW91ciBzcGVjaWFsIGRheSIsInNjcm9sbFkiOjU3NTgsImZvb3RlckJvdHRvbSI6ODgxLjEyNSwiaW5uZXJIZWlnaHQiOjkwMCwiY29udGVudE92ZXJmbG93IjowLCJmb290ZXJJblZpZXciOnRydWUsImNvbHVtbnMiOjJ9LHsibmFtZSI6IkNyZWF0ZSB5b3VyIGJlYXV0eSBleHBlcmllbmNlIiwic2Nyb2xsWSI6NTc2NywiZm9vdGVyQm90dG9tIjo4NzIuMTI1LCJpbm5lckhlaWdodCI6OTAwLCJjb250ZW50T3ZlcmZsb3ciOjAsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6Mn0seyJuYW1lIjoiV2hlcmUgc2hhbGwgd2UgZ2V0IHlvdSByZWFkeT8iLCJzY3JvbGxZIjo1NzU4LCJmb290ZXJCb3R0b20iOjg4MS4xMjUsImlubmVySGVpZ2h0Ijo5MDAsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJMZXTigJlzIG1ha2UgaXQgcGVyc29uYWwiLCJzY3JvbGxZIjo1NzU4LCJmb290ZXJCb3R0b20iOjg4MS4xMjUsImlubmVySGVpZ2h0Ijo5MDAsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJSZXZpZXcgeW91ciBlbnF1aXJ5Iiwic2Nyb2xsWSI6NTc1OCwiZm9vdGVyQm90dG9tIjo4ODEuMTI1LCJpbm5lckhlaWdodCI6OTAwLCJjb250ZW50T3ZlcmZsb3ciOjE0LCJmb290ZXJJblZpZXciOnRydWUsImNvbHVtbnMiOjF9LHsibmFtZSI6IkVucXVpcnkgcmVjZWl2ZWQiLCJzY3JvbGxZIjo1NzU4LCJpbm5lckhlaWdodCI6OTAwLCJjb250ZW50T3ZlcmZsb3ciOjAsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6MX1d"
+                        },
+                        {
+                          "name": "step-feedback-ms",
+                          "contentType": "application/json",
+                          "body": "WzIwLjM5OTk5OTk5ODUwOTg4NCwxMi4yMDAwMDAwMDI5ODAyMzIsOC45MDAwMDAwMDU5NjA0NjQsOC41XQ=="
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-enquiry-recordi-0344a-bmits-an-undecided-location\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d10abc4f073b0e853889-7d2ae80a5d2e5825d4b7",
+              "file": "enquiry-v2.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "enquiry recording at 1366",
+          "file": "enquiry-v2.spec.ts",
+          "line": 126,
+          "column": 8,
+          "specs": [
+            {
+              "title": "keeps editable details and submits an undecided location",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6645,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-13T17:25:42.688Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "step-layouts",
+                          "contentType": "application/json",
+                          "body": "W3sibmFtZSI6IlRlbGwgdXMgYWJvdXQgeW91ciBzcGVjaWFsIGRheSIsInNjcm9sbFkiOjU1NTgsImZvb3RlckJvdHRvbSI6NzUxLjI4MTI1LCJpbm5lckhlaWdodCI6NzY4LCJjb250ZW50T3ZlcmZsb3ciOjI0LCJmb290ZXJJblZpZXciOnRydWUsImNvbHVtbnMiOjJ9LHsibmFtZSI6IkNyZWF0ZSB5b3VyIGJlYXV0eSBleHBlcmllbmNlIiwic2Nyb2xsWSI6NTU1OCwiZm9vdGVyQm90dG9tIjo3NTEuMjgxMjUsImlubmVySGVpZ2h0Ijo3NjgsImNvbnRlbnRPdmVyZmxvdyI6MTA5LCJmb290ZXJJblZpZXciOnRydWUsImNvbHVtbnMiOjJ9LHsibmFtZSI6IldoZXJlIHNoYWxsIHdlIGdldCB5b3UgcmVhZHk/Iiwic2Nyb2xsWSI6NTU1OCwiZm9vdGVyQm90dG9tIjo3NTEuMjgxMjUsImlubmVySGVpZ2h0Ijo3NjgsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJMZXTigJlzIG1ha2UgaXQgcGVyc29uYWwiLCJzY3JvbGxZIjo1NTU4LCJmb290ZXJCb3R0b20iOjc1MS4yODEyNSwiaW5uZXJIZWlnaHQiOjc2OCwiY29udGVudE92ZXJmbG93Ijo4OSwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJSZXZpZXcgeW91ciBlbnF1aXJ5Iiwic2Nyb2xsWSI6NTU1OCwiZm9vdGVyQm90dG9tIjo3NTEuMjgxMjUsImlubmVySGVpZ2h0Ijo3NjgsImNvbnRlbnRPdmVyZmxvdyI6MTI3LCJmb290ZXJJblZpZXciOnRydWUsImNvbHVtbnMiOjF9LHsibmFtZSI6IkVucXVpcnkgcmVjZWl2ZWQiLCJzY3JvbGxZIjo1NTU4LCJpbm5lckhlaWdodCI6NzY4LCJjb250ZW50T3ZlcmZsb3ciOjAsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6MX1d"
+                        },
+                        {
+                          "name": "step-feedback-ms",
+                          "contentType": "application/json",
+                          "body": "WzE4LjEwMDAwMDAwMTQ5MDExNiw5LjYwMDAwMDAwMTQ5MDExNiw4LjUsOC43OTk5OTk5OTcwMTk3Njhd"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-enquiry-recordi-d4e4c-bmits-an-undecided-location\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d10abc4f073b0e853889-61ea323af0c7493fa129",
+              "file": "enquiry-v2.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "enquiry recording at 1280",
+          "file": "enquiry-v2.spec.ts",
+          "line": 126,
+          "column": 8,
+          "specs": [
+            {
+              "title": "keeps editable details and submits an undecided location",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7240,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-13T17:25:42.777Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "step-layouts",
+                          "contentType": "application/json",
+                          "body": "W3sibmFtZSI6IlRlbGwgdXMgYWJvdXQgeW91ciBzcGVjaWFsIGRheSIsInNjcm9sbFkiOjU1ODQsImZvb3RlckJvdHRvbSI6NDY2LCJpbm5lckhlaWdodCI6NzIwLCJjb250ZW50T3ZlcmZsb3ciOjY0LCJmb290ZXJJblZpZXciOnRydWUsImNvbHVtbnMiOjJ9LHsibmFtZSI6IkNyZWF0ZSB5b3VyIGJlYXV0eSBleHBlcmllbmNlIiwic2Nyb2xsWSI6NTM0NSwiZm9vdGVyQm90dG9tIjo3MDUsImlubmVySGVpZ2h0Ijo3MjAsImNvbnRlbnRPdmVyZmxvdyI6MTQ5LCJmb290ZXJJblZpZXciOnRydWUsImNvbHVtbnMiOjJ9LHsibmFtZSI6IldoZXJlIHNoYWxsIHdlIGdldCB5b3UgcmVhZHk/Iiwic2Nyb2xsWSI6NTM0NSwiZm9vdGVyQm90dG9tIjo3MDUsImlubmVySGVpZ2h0Ijo3MjAsImNvbnRlbnRPdmVyZmxvdyI6MTcsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6Mn0seyJuYW1lIjoiTGV04oCZcyBtYWtlIGl0IHBlcnNvbmFsIiwic2Nyb2xsWSI6NTM0NSwiZm9vdGVyQm90dG9tIjo3MDUsImlubmVySGVpZ2h0Ijo3MjAsImNvbnRlbnRPdmVyZmxvdyI6MTMwLCJmb290ZXJJblZpZXciOnRydWUsImNvbHVtbnMiOjJ9LHsibmFtZSI6IlJldmlldyB5b3VyIGVucXVpcnkiLCJzY3JvbGxZIjo1MzQ1LCJmb290ZXJCb3R0b20iOjcwNSwiaW5uZXJIZWlnaHQiOjcyMCwiY29udGVudE92ZXJmbG93IjoxNjcsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6MX0seyJuYW1lIjoiRW5xdWlyeSByZWNlaXZlZCIsInNjcm9sbFkiOjUzNDUsImlubmVySGVpZ2h0Ijo3MjAsImNvbnRlbnRPdmVyZmxvdyI6NiwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfV0="
+                        },
+                        {
+                          "name": "step-feedback-ms",
+                          "contentType": "application/json",
+                          "body": "WzE4LDcuNjAwMDAwMDAxNDkwMTE2LDkuMjAwMDAwMDAyOTgwMjMyLDEwLjkwMDAwMDAwNTk2MDQ2NF0="
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-enquiry-recordi-6b208-bmits-an-undecided-location\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d10abc4f073b0e853889-8c720d8e2f780f51c164",
+              "file": "enquiry-v2.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "enquiry recording at 1024",
+          "file": "enquiry-v2.spec.ts",
+          "line": 126,
+          "column": 8,
+          "specs": [
+            {
+              "title": "keeps editable details and submits an undecided location",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6502,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-13T17:25:49.345Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "step-layouts",
+                          "contentType": "application/json",
+                          "body": "W3sibmFtZSI6IlRlbGwgdXMgYWJvdXQgeW91ciBzcGVjaWFsIGRheSIsInNjcm9sbFkiOjQ2MzksImZvb3RlckJvdHRvbSI6NzUxLjU2MjUsImlubmVySGVpZ2h0Ijo3NjgsImNvbnRlbnRPdmVyZmxvdyI6NTcsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6Mn0seyJuYW1lIjoiQ3JlYXRlIHlvdXIgYmVhdXR5IGV4cGVyaWVuY2UiLCJzY3JvbGxZIjo0NjM5LCJmb290ZXJCb3R0b20iOjc1MS41NjI1LCJpbm5lckhlaWdodCI6NzY4LCJjb250ZW50T3ZlcmZsb3ciOjE0MiwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJXaGVyZSBzaGFsbCB3ZSBnZXQgeW91IHJlYWR5PyIsInNjcm9sbFkiOjQ2MzksImZvb3RlckJvdHRvbSI6NzUxLjU2MjUsImlubmVySGVpZ2h0Ijo3NjgsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJMZXTigJlzIG1ha2UgaXQgcGVyc29uYWwiLCJzY3JvbGxZIjo0NjM5LCJmb290ZXJCb3R0b20iOjc1MS41NjI1LCJpbm5lckhlaWdodCI6NzY4LCJjb250ZW50T3ZlcmZsb3ciOjEwNywiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJSZXZpZXcgeW91ciBlbnF1aXJ5Iiwic2Nyb2xsWSI6NDYzOSwiZm9vdGVyQm90dG9tIjo3NTEuNTYyNSwiaW5uZXJIZWlnaHQiOjc2OCwiY29udGVudE92ZXJmbG93IjoxMjEsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6MX0seyJuYW1lIjoiRW5xdWlyeSByZWNlaXZlZCIsInNjcm9sbFkiOjQ2MzksImlubmVySGVpZ2h0Ijo3NjgsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfV0="
+                        },
+                        {
+                          "name": "step-feedback-ms",
+                          "contentType": "application/json",
+                          "body": "WzIxLjUsOC4zOTk5OTk5OTg1MDk4ODQsMTMuMTAwMDAwMDAxNDkwMTE2LDkuMTAwMDAwMDAxNDkwMTE2XQ=="
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-enquiry-recordi-ebeca-bmits-an-undecided-location\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d10abc4f073b0e853889-cb5968398e790bfef5e8",
+              "file": "enquiry-v2.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "enquiry recording at 768",
+          "file": "enquiry-v2.spec.ts",
+          "line": 126,
+          "column": 8,
+          "specs": [
+            {
+              "title": "keeps editable details and submits an undecided location",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 6746,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-13T17:25:50.030Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "step-layouts",
+                          "contentType": "application/json",
+                          "body": "W3sibmFtZSI6IlRlbGwgdXMgYWJvdXQgeW91ciBzcGVjaWFsIGRheSIsInNjcm9sbFkiOjUwMTcsImZvb3RlckJvdHRvbSI6MTAwMi45MDYyNSwiaW5uZXJIZWlnaHQiOjEwMjQsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJDcmVhdGUgeW91ciBiZWF1dHkgZXhwZXJpZW5jZSIsInNjcm9sbFkiOjUwMTcsImZvb3RlckJvdHRvbSI6MTAwMi45MDYyNSwiaW5uZXJIZWlnaHQiOjEwMjQsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJXaGVyZSBzaGFsbCB3ZSBnZXQgeW91IHJlYWR5PyIsInNjcm9sbFkiOjUwMTcsImZvb3RlckJvdHRvbSI6MTAwMi45MDYyNSwiaW5uZXJIZWlnaHQiOjEwMjQsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoyfSx7Im5hbWUiOiJMZXTigJlzIG1ha2UgaXQgcGVyc29uYWwiLCJzY3JvbGxZIjo1MDE3LCJmb290ZXJCb3R0b20iOjEwMDIuOTA2MjUsImlubmVySGVpZ2h0IjoxMDI0LCJjb250ZW50T3ZlcmZsb3ciOjAsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6Mn0seyJuYW1lIjoiUmV2aWV3IHlvdXIgZW5xdWlyeSIsInNjcm9sbFkiOjUwMTcsImZvb3RlckJvdHRvbSI6MTAwMi45MDYyNSwiaW5uZXJIZWlnaHQiOjEwMjQsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfSx7Im5hbWUiOiJFbnF1aXJ5IHJlY2VpdmVkIiwic2Nyb2xsWSI6NTAxNywiaW5uZXJIZWlnaHQiOjEwMjQsImNvbnRlbnRPdmVyZmxvdyI6MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfV0="
+                        },
+                        {
+                          "name": "step-feedback-ms",
+                          "contentType": "application/json",
+                          "body": "WzE1LjgwMDAwMDAwNDQ3MDM0OCw4LjY5OTk5OTk5NTUyOTY1Miw3Ljg5OTk5OTk5ODUwOTg4NCw4LjkwMDAwMDAwNTk2MDQ2NF0="
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-enquiry-recordi-834b9-bmits-an-undecided-location\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d10abc4f073b0e853889-d0ce610c585bb50eac44",
+              "file": "enquiry-v2.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "enquiry recording at 390",
+          "file": "enquiry-v2.spec.ts",
+          "line": 126,
+          "column": 8,
+          "specs": [
+            {
+              "title": "keeps editable details and submits an undecided location",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6212,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-13T17:25:55.857Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "step-layouts",
+                          "contentType": "application/json",
+                          "body": "W3sibmFtZSI6IlRlbGwgdXMgYWJvdXQgeW91ciBzcGVjaWFsIGRheSIsInNjcm9sbFkiOjY4MzAsImZvb3RlckJvdHRvbSI6NTQ3LjI1LCJpbm5lckhlaWdodCI6ODQ0LCJjb250ZW50T3ZlcmZsb3ciOjYyMiwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfSx7Im5hbWUiOiJDcmVhdGUgeW91ciBiZWF1dHkgZXhwZXJpZW5jZSIsInNjcm9sbFkiOjY1NTEsImZvb3RlckJvdHRvbSI6ODI2LjI1LCJpbm5lckhlaWdodCI6ODQ0LCJjb250ZW50T3ZlcmZsb3ciOjk4NSwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfSx7Im5hbWUiOiJXaGVyZSBzaGFsbCB3ZSBnZXQgeW91IHJlYWR5PyIsInNjcm9sbFkiOjY1NTEsImZvb3RlckJvdHRvbSI6ODI2LjI1LCJpbm5lckhlaWdodCI6ODQ0LCJjb250ZW50T3ZlcmZsb3ciOjM4NCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfSx7Im5hbWUiOiJMZXTigJlzIG1ha2UgaXQgcGVyc29uYWwiLCJzY3JvbGxZIjo2NTUxLCJmb290ZXJCb3R0b20iOjgyNi4yNSwiaW5uZXJIZWlnaHQiOjg0NCwiY29udGVudE92ZXJmbG93Ijo2OTQsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6MX0seyJuYW1lIjoiUmV2aWV3IHlvdXIgZW5xdWlyeSIsInNjcm9sbFkiOjY1NTEsImZvb3RlckJvdHRvbSI6ODI2LjI1LCJpbm5lckhlaWdodCI6ODQ0LCJjb250ZW50T3ZlcmZsb3ciOjM4NiwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfSx7Im5hbWUiOiJFbnF1aXJ5IHJlY2VpdmVkIiwic2Nyb2xsWSI6NjU1MSwiaW5uZXJIZWlnaHQiOjg0NCwiY29udGVudE92ZXJmbG93IjowLCJmb290ZXJJblZpZXciOnRydWUsImNvbHVtbnMiOjF9XQ=="
+                        },
+                        {
+                          "name": "step-feedback-ms",
+                          "contentType": "application/json",
+                          "body": "WzE5LjUsOCwxNC4yMDAwMDAwMDI5ODAyMzIsOC43OTk5OTk5OTcwMTk3Njhd"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-enquiry-recordi-701a5-bmits-an-undecided-location\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d10abc4f073b0e853889-49649014f6325ea56d8a",
+              "file": "enquiry-v2.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        },
+        {
+          "title": "enquiry recording at 360",
+          "file": "enquiry-v2.spec.ts",
+          "line": 126,
+          "column": 8,
+          "specs": [
+            {
+              "title": "keeps editable details and submits an undecided location",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 7126,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-13T17:25:56.789Z",
+                      "annotations": [],
+                      "attachments": [
+                        {
+                          "name": "step-layouts",
+                          "contentType": "application/json",
+                          "body": "W3sibmFtZSI6IlRlbGwgdXMgYWJvdXQgeW91ciBzcGVjaWFsIGRheSIsInNjcm9sbFkiOjY2ODIsImZvb3RlckJvdHRvbSI6NzgyLjYwOTM3NSwiaW5uZXJIZWlnaHQiOjgwMCwiY29udGVudE92ZXJmbG93Ijo2ODQsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6MX0seyJuYW1lIjoiQ3JlYXRlIHlvdXIgYmVhdXR5IGV4cGVyaWVuY2UiLCJzY3JvbGxZIjo2NjgyLCJmb290ZXJCb3R0b20iOjc4Mi42MDkzNzUsImlubmVySGVpZ2h0Ijo4MDAsImNvbnRlbnRPdmVyZmxvdyI6MTA2NSwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfSx7Im5hbWUiOiJXaGVyZSBzaGFsbCB3ZSBnZXQgeW91IHJlYWR5PyIsInNjcm9sbFkiOjY2ODIsImZvb3RlckJvdHRvbSI6NzgyLjYwOTM3NSwiaW5uZXJIZWlnaHQiOjgwMCwiY29udGVudE92ZXJmbG93Ijo0ODQsImZvb3RlckluVmlldyI6dHJ1ZSwiY29sdW1ucyI6MX0seyJuYW1lIjoiTGV04oCZcyBtYWtlIGl0IHBlcnNvbmFsIiwic2Nyb2xsWSI6NjY4MiwiZm9vdGVyQm90dG9tIjo3ODIuNjA5Mzc1LCJpbm5lckhlaWdodCI6ODAwLCJjb250ZW50T3ZlcmZsb3ciOjc1MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfSx7Im5hbWUiOiJSZXZpZXcgeW91ciBlbnF1aXJ5Iiwic2Nyb2xsWSI6NjY4MiwiZm9vdGVyQm90dG9tIjo3ODIuNjA5Mzc1LCJpbm5lckhlaWdodCI6ODAwLCJjb250ZW50T3ZlcmZsb3ciOjQ5MCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfSx7Im5hbWUiOiJFbnF1aXJ5IHJlY2VpdmVkIiwic2Nyb2xsWSI6NjY4MiwiaW5uZXJIZWlnaHQiOjgwMCwiY29udGVudE92ZXJmbG93IjozMCwiZm9vdGVySW5WaWV3Ijp0cnVlLCJjb2x1bW5zIjoxfV0="
+                        },
+                        {
+                          "name": "step-feedback-ms",
+                          "contentType": "application/json",
+                          "body": "WzE3LjIwMDAwMDAwMjk4MDIzMiw3Ljg5OTk5OTk5ODUwOTg4NCw5LjIwMDAwMDAwMjk4MDIzMiwxMS42MDAwMDAwMDE0OTAxMTZd"
+                        },
+                        {
+                          "name": "video",
+                          "contentType": "video/webm",
+                          "path": "E:\\2026-2027 Clients\\Bridal Makeup artists\\booking management system\\test-results\\enquiry-v2-enquiry-recordi-d01c1-bmits-an-undecided-location\\video.webm"
+                        }
+                      ]
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "d10abc4f073b0e853889-9738b2f0a8732c766fd9",
+              "file": "enquiry-v2.spec.ts",
+              "line": 129,
+              "column": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "migration.spec.ts",
+      "file": "migration.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "overview charts, scoped metric links and workspace search use existing records",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1810,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:16.281Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ac847df766ec21d7b635-d50e19c93f5e8cb89693",
+          "file": "migration.spec.ts",
+          "line": 3,
+          "column": 1
+        },
+        {
+          "title": "today schedule opens a bounded booking editor and retains cancellation confirmation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2122,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:18.110Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ac847df766ec21d7b635-74f2e6af11ad4c265f2d",
+          "file": "migration.spec.ts",
+          "line": 63,
+          "column": 1
+        },
+        {
+          "title": "week at a glance browses real bookings and opens the selected calendar day",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1801,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:20.246Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ac847df766ec21d7b635-6017fde9c9e9e16bfc45",
+          "file": "migration.spec.ts",
+          "line": 112,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "settings.spec.ts",
+      "file": "settings.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "publishes studio copy and makes service edits available on the public site",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1749,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:22.064Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d877ffdf71ec720167ae-20b42b54f682c42096b6",
+          "file": "settings.spec.ts",
+          "line": 5,
+          "column": 1
+        },
+        {
+          "title": "blocked dates offer manual review and phone navigation works by keyboard",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4493,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:23.829Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d877ffdf71ec720167ae-13ccae87a6fb6c2e5373",
+          "file": "settings.spec.ts",
+          "line": 39,
+          "column": 1
+        },
+        {
+          "title": "updates working hours and travel and publishes a portfolio image across sections",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1740,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:27.278Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d877ffdf71ec720167ae-7594802d835f6a31831f",
+          "file": "settings.spec.ts",
+          "line": 76,
+          "column": 1
+        },
+        {
+          "title": "the time picker highlights exact options before committing a time",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 870,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-13T17:25:28.333Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d877ffdf71ec720167ae-2e7558c321e5b21a6b35",
+          "file": "settings.spec.ts",
+          "line": 128,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-13T17:24:14.507Z",
+    "duration": 112364.56199999999,
+    "expected": 50,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

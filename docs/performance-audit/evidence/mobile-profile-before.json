@@ -1,0 +1,2315 @@
+{
+  "historical": 1000,
+  "samples": 5,
+  "network": "mobile",
+  "signInMs": 669,
+  "documentLoad": {
+    "ttfb": 586,
+    "dcl": 1354,
+    "jsBytes": 313558,
+    "resources": 24,
+    "longTasks": 0,
+    "blockingMs": 0,
+    "scriptMs": 457,
+    "visible": 4493
+  },
+  "footprint": [
+    {
+      "iteration": 0,
+      "usedSize": 20380280,
+      "nodes": 3401,
+      "jsEventListeners": 1750
+    },
+    {
+      "iteration": 5,
+      "usedSize": 19910856,
+      "nodes": 3195,
+      "jsEventListeners": 2426
+    }
+  ],
+  "browserSignals": {
+    "lcp": 0,
+    "layoutShifts": [],
+    "interactions": {},
+    "longTasks": [],
+    "profile": [
+      {
+        "id": "Overview chart",
+        "phase": "update",
+        "actualDuration": 0,
+        "baseDuration": 60.8999999910593,
+        "startTime": 59069.29999999702,
+        "commitTime": 59097.89999999851
+      },
+      {
+        "id": "Overview",
+        "phase": "update",
+        "actualDuration": 31.69999999552965,
+        "baseDuration": 91.59999997913837,
+        "startTime": 59062.29999999702,
+        "commitTime": 59097.89999999851
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 0.10000000149011612,
+        "baseDuration": 91.59999997913837,
+        "startTime": 59156.19999999553,
+        "commitTime": 59158.10000000149
+      },
+      {
+        "id": "bookings",
+        "phase": "mount",
+        "actualDuration": 60.79999998956919,
+        "baseDuration": 35.80000001937151,
+        "startTime": 59467.19999999553,
+        "commitTime": 59552.39999999851
+      },
+      {
+        "id": "bookings",
+        "phase": "nested-update",
+        "actualDuration": 69.39999999850988,
+        "baseDuration": 54.69999998062849,
+        "startTime": 59789.29999999702,
+        "commitTime": 59861.60000000149
+      },
+      {
+        "id": "bookings",
+        "phase": "update",
+        "actualDuration": 0,
+        "baseDuration": 54.69999998062849,
+        "startTime": 60177.79999999702,
+        "commitTime": 60179
+      },
+      {
+        "id": "Calendar",
+        "phase": "mount",
+        "actualDuration": 108.90000002086163,
+        "baseDuration": 90.40000001341105,
+        "startTime": 60527.19999999553,
+        "commitTime": 60688.10000000149
+      },
+      {
+        "id": "Calendar",
+        "phase": "nested-update",
+        "actualDuration": 53.99999999254942,
+        "baseDuration": 54.79999999701977,
+        "startTime": 60929.5,
+        "commitTime": 60985.69999999553
+      },
+      {
+        "id": "Calendar",
+        "phase": "nested-update",
+        "actualDuration": 0.29999999701976776,
+        "baseDuration": 54.79999999701977,
+        "startTime": 61083.29999999702,
+        "commitTime": 61148.89999999851
+      },
+      {
+        "id": "Overview chart",
+        "phase": "mount",
+        "actualDuration": 1,
+        "baseDuration": 0.7999999970197678,
+        "startTime": 61559.10000000149,
+        "commitTime": 61642.29999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "mount",
+        "actualDuration": 62.400000005960464,
+        "baseDuration": 35.10000002384186,
+        "startTime": 61548.29999999702,
+        "commitTime": 61642.29999999702
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 4.800000004470348,
+        "baseDuration": 4.799999997019768,
+        "startTime": 61852.29999999702,
+        "commitTime": 61861.10000000149
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 7.300000004470348,
+        "baseDuration": 36.60000003874302,
+        "startTime": 61852.19999999553,
+        "commitTime": 61861.10000000149
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 18.00000000745058,
+        "baseDuration": 16.599999994039536,
+        "startTime": 61882.69999999553,
+        "commitTime": 61901.5
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 18.00000000745058,
+        "baseDuration": 48.40000003576279,
+        "startTime": 61882.69999999553,
+        "commitTime": 61901.5
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 44.20000001043081,
+        "baseDuration": 43.19999998807907,
+        "startTime": 61954.89999999851,
+        "commitTime": 62000.60000000149
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 44.20000001043081,
+        "baseDuration": 75.00000002980232,
+        "startTime": 61954.89999999851,
+        "commitTime": 62000.60000000149
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 9.800000004470348,
+        "baseDuration": 38.6000000089407,
+        "startTime": 62058.39999999851,
+        "commitTime": 62071
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 9.800000004470348,
+        "baseDuration": 70.40000005066395,
+        "startTime": 62058.39999999851,
+        "commitTime": 62071
+      },
+      {
+        "id": "bookings",
+        "phase": "mount",
+        "actualDuration": 52.29999998956919,
+        "baseDuration": 29.299999974668026,
+        "startTime": 62415.39999999851,
+        "commitTime": 62486.5
+      },
+      {
+        "id": "bookings",
+        "phase": "nested-update",
+        "actualDuration": 0.8999999985098839,
+        "baseDuration": 29.899999976158142,
+        "startTime": 62655.79999999702,
+        "commitTime": 62657.39999999851
+      },
+      {
+        "id": "Calendar",
+        "phase": "mount",
+        "actualDuration": 72.19999999552965,
+        "baseDuration": 57.999999940395355,
+        "startTime": 62997.69999999553,
+        "commitTime": 63091.60000000149
+      },
+      {
+        "id": "Calendar",
+        "phase": "nested-update",
+        "actualDuration": 5.199999988079071,
+        "baseDuration": 57.8999999538064,
+        "startTime": 63235.60000000149,
+        "commitTime": 63242.39999999851
+      },
+      {
+        "id": "Overview chart",
+        "phase": "mount",
+        "actualDuration": 0.8999999985098839,
+        "baseDuration": 0.8999999985098839,
+        "startTime": 63642.29999999702,
+        "commitTime": 63688.19999999553
+      },
+      {
+        "id": "Overview",
+        "phase": "mount",
+        "actualDuration": 45.099999994039536,
+        "baseDuration": 30.99999999254942,
+        "startTime": 63631.10000000149,
+        "commitTime": 63688.19999999553
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 2.7999999970197678,
+        "baseDuration": 2.9999999925494194,
+        "startTime": 63842.10000000149,
+        "commitTime": 63853.29999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 7.299999997019768,
+        "baseDuration": 34.79999998211861,
+        "startTime": 63842.10000000149,
+        "commitTime": 63853.29999999702
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 13.899999998509884,
+        "baseDuration": 13.199999995529652,
+        "startTime": 63881.19999999553,
+        "commitTime": 63896.10000000149
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 13.899999998509884,
+        "baseDuration": 44.99999998509884,
+        "startTime": 63881.19999999553,
+        "commitTime": 63896.10000000149
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 24.600000008940697,
+        "baseDuration": 23.700000002980232,
+        "startTime": 63942.89999999851,
+        "commitTime": 63969.29999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 24.600000008940697,
+        "baseDuration": 55.49999999254942,
+        "startTime": 63942.89999999851,
+        "commitTime": 63969.29999999702
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 16.00000000745058,
+        "baseDuration": 29.100000008940697,
+        "startTime": 64030.39999999851,
+        "commitTime": 64048.79999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 16.00000000745058,
+        "baseDuration": 60.899999998509884,
+        "startTime": 64030.39999999851,
+        "commitTime": 64048.79999999702
+      },
+      {
+        "id": "bookings",
+        "phase": "mount",
+        "actualDuration": 72.2999999821186,
+        "baseDuration": 41.80000000447035,
+        "startTime": 64436.5,
+        "commitTime": 64539.79999999702
+      },
+      {
+        "id": "bookings",
+        "phase": "nested-update",
+        "actualDuration": 0.8999999985098839,
+        "baseDuration": 42.400000005960464,
+        "startTime": 64705,
+        "commitTime": 64707.39999999851
+      },
+      {
+        "id": "Calendar",
+        "phase": "mount",
+        "actualDuration": 67.79999998956919,
+        "baseDuration": 51.099999986588955,
+        "startTime": 64988.19999999553,
+        "commitTime": 65073.89999999851
+      },
+      {
+        "id": "Calendar",
+        "phase": "nested-update",
+        "actualDuration": 3.8000000044703484,
+        "baseDuration": 49,
+        "startTime": 65210.60000000149,
+        "commitTime": 65215.89999999851
+      },
+      {
+        "id": "Overview chart",
+        "phase": "mount",
+        "actualDuration": 2.2999999970197678,
+        "baseDuration": 1.8999999985098839,
+        "startTime": 65580.5,
+        "commitTime": 65626.89999999851
+      },
+      {
+        "id": "Overview",
+        "phase": "mount",
+        "actualDuration": 44.70000001043081,
+        "baseDuration": 26.399999991059303,
+        "startTime": 65569.29999999702,
+        "commitTime": 65626.89999999851
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 3.600000001490116,
+        "baseDuration": 3.899999998509884,
+        "startTime": 65778.89999999851,
+        "commitTime": 65785.29999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 5.0999999940395355,
+        "baseDuration": 28.19999998062849,
+        "startTime": 65778.89999999851,
+        "commitTime": 65785.29999999702
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 10.5,
+        "baseDuration": 11.400000005960464,
+        "startTime": 65809.60000000149,
+        "commitTime": 65820.79999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 10.699999995529652,
+        "baseDuration": 35.69999998807907,
+        "startTime": 65809.60000000149,
+        "commitTime": 65820.79999999702
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 25.700000002980232,
+        "baseDuration": 23.700000010430813,
+        "startTime": 65866.10000000149,
+        "commitTime": 65893
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 25.700000002980232,
+        "baseDuration": 47.99999999254942,
+        "startTime": 65866.10000000149,
+        "commitTime": 65893
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 10.299999997019768,
+        "baseDuration": 24.599999994039536,
+        "startTime": 65950,
+        "commitTime": 65963.5
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 10.299999997019768,
+        "baseDuration": 48.89999997615814,
+        "startTime": 65949.89999999851,
+        "commitTime": 65963.5
+      },
+      {
+        "id": "bookings",
+        "phase": "mount",
+        "actualDuration": 54.29999998956919,
+        "baseDuration": 29.599999964237213,
+        "startTime": 66294.39999999851,
+        "commitTime": 66366.29999999702
+      },
+      {
+        "id": "bookings",
+        "phase": "nested-update",
+        "actualDuration": 0.20000000298023224,
+        "baseDuration": 28.999999970197678,
+        "startTime": 66564.29999999702,
+        "commitTime": 66565.39999999851
+      },
+      {
+        "id": "Calendar",
+        "phase": "mount",
+        "actualDuration": 63.600000001490116,
+        "baseDuration": 50.400000020861626,
+        "startTime": 66848.19999999553,
+        "commitTime": 66932.29999999702
+      },
+      {
+        "id": "Calendar",
+        "phase": "nested-update",
+        "actualDuration": 3.5000000074505806,
+        "baseDuration": 49.30000001937151,
+        "startTime": 67076.89999999851,
+        "commitTime": 67081.5
+      },
+      {
+        "id": "Overview chart",
+        "phase": "mount",
+        "actualDuration": 3.7000000029802322,
+        "baseDuration": 2.5,
+        "startTime": 67524.39999999851,
+        "commitTime": 67600.5
+      },
+      {
+        "id": "Overview",
+        "phase": "mount",
+        "actualDuration": 79.20000001043081,
+        "baseDuration": 49.599999979138374,
+        "startTime": 67482.29999999702,
+        "commitTime": 67600.5
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 7.100000001490116,
+        "baseDuration": 7.5,
+        "startTime": 67745.19999999553,
+        "commitTime": 67762.89999999851
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 11.999999985098839,
+        "baseDuration": 55.89999996125698,
+        "startTime": 67745.19999999553,
+        "commitTime": 67762.89999999851
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 14.600000001490116,
+        "baseDuration": 15.200000002980232,
+        "startTime": 67812.60000000149,
+        "commitTime": 67828.10000000149
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 14.600000001490116,
+        "baseDuration": 63.59999996423721,
+        "startTime": 67812.60000000149,
+        "commitTime": 67828.10000000149
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 41.70000000298023,
+        "baseDuration": 41.69999999552965,
+        "startTime": 67870.79999999702,
+        "commitTime": 67914.5
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 41.70000000298023,
+        "baseDuration": 90.09999995678663,
+        "startTime": 67870.79999999702,
+        "commitTime": 67914.5
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 11.00000000745058,
+        "baseDuration": 36.20000001043081,
+        "startTime": 67984.39999999851,
+        "commitTime": 67997.89999999851
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 11.00000000745058,
+        "baseDuration": 84.5999999716878,
+        "startTime": 67984.39999999851,
+        "commitTime": 67997.89999999851
+      }
+    ],
+    "queryProfile": [
+      {
+        "type": "speculation",
+        "id": 1,
+        "resource": "bookings",
+        "observed": false
+      },
+      {
+        "type": "response",
+        "id": 1,
+        "status": 200,
+        "bytes": 877
+      },
+      {
+        "type": "observer",
+        "resource": "bookings",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "consumed",
+        "id": 1,
+        "resource": "bookings"
+      },
+      {
+        "type": "speculation",
+        "id": 2,
+        "resource": "calendar",
+        "observed": false
+      },
+      {
+        "type": "response",
+        "id": 2,
+        "status": 200,
+        "bytes": 2003
+      },
+      {
+        "type": "observer",
+        "resource": "shell",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "calendar",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "consumed",
+        "id": 2,
+        "resource": "calendar"
+      },
+      {
+        "type": "speculation",
+        "id": 3,
+        "resource": "calendar",
+        "observed": false
+      },
+      {
+        "type": "response",
+        "id": 3,
+        "status": 200,
+        "bytes": 1572
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": false,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "bookings",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "shell",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "calendar",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "speculation",
+        "id": 4,
+        "resource": "dashboard",
+        "observed": false
+      },
+      {
+        "type": "response",
+        "id": 4,
+        "status": 200,
+        "bytes": 1882
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": false,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "consumed",
+        "id": 4,
+        "resource": "dashboard"
+      },
+      {
+        "type": "speculation",
+        "id": 5,
+        "resource": "bookings",
+        "observed": false
+      },
+      {
+        "type": "response",
+        "id": 5,
+        "status": 200,
+        "bytes": 877
+      },
+      {
+        "type": "observer",
+        "resource": "bookings",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "consumed",
+        "id": 5,
+        "resource": "bookings"
+      },
+      {
+        "type": "speculation",
+        "id": 6,
+        "resource": "calendar",
+        "observed": false
+      },
+      {
+        "type": "response",
+        "id": 6,
+        "status": 200,
+        "bytes": 2003
+      },
+      {
+        "type": "observer",
+        "resource": "shell",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "calendar",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "consumed",
+        "id": 6,
+        "resource": "calendar"
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": false,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "bookings",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "shell",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "calendar",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": false,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "bookings",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "shell",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "calendar",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": false,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "bookings",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "shell",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "calendar",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": false,
+        "invalidated": false,
+        "fetching": false
+      },
+      {
+        "type": "observer",
+        "resource": "dashboard",
+        "cached": true,
+        "invalidated": false,
+        "fetching": false
+      }
+    ],
+    "commitPhases": [
+      {
+        "start": 5041.60000000149,
+        "end": 5084.39999999851,
+        "duration": 42.79999999701977,
+        "track": "Blocking"
+      },
+      {
+        "start": 5233.10000000149,
+        "end": 5244,
+        "duration": 10.899999998509884,
+        "track": "Blocking"
+      },
+      {
+        "start": 5302.19999999553,
+        "end": 5302.79999999702,
+        "duration": 0.6000000014901161,
+        "track": "Blocking"
+      },
+      {
+        "start": 5317.39999999851,
+        "end": 5320.19999999553,
+        "duration": 2.7999999970197678,
+        "track": "Blocking"
+      },
+      {
+        "start": 5429.39999999851,
+        "end": 5435,
+        "duration": 5.600000001490116,
+        "track": "Suspense"
+      },
+      {
+        "start": 5450.60000000149,
+        "end": 5455.19999999553,
+        "duration": 4.5999999940395355,
+        "track": "Idle"
+      },
+      {
+        "start": 5574.39999999851,
+        "end": 5577.89999999851,
+        "duration": 3.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 5692.5,
+        "end": 5693.39999999851,
+        "duration": 0.8999999985098839,
+        "track": "Suspense"
+      },
+      {
+        "start": 6959.10000000149,
+        "end": 7177.10000000149,
+        "duration": 218,
+        "track": "Transition"
+      },
+      {
+        "start": 7321.29999999702,
+        "end": 7327.79999999702,
+        "duration": 6.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 7430.29999999702,
+        "end": 7431.60000000149,
+        "duration": 1.3000000044703484,
+        "track": "Transition"
+      },
+      {
+        "start": 7565.79999999702,
+        "end": 7569.60000000149,
+        "duration": 3.8000000044703484,
+        "track": "Blocking"
+      },
+      {
+        "start": 7755.79999999702,
+        "end": 7758.5,
+        "duration": 2.7000000029802322,
+        "track": "Blocking"
+      },
+      {
+        "start": 8056.60000000149,
+        "end": 8134.69999999553,
+        "duration": 78.09999999403954,
+        "track": "Transition"
+      },
+      {
+        "start": 8182.19999999553,
+        "end": 8182.89999999851,
+        "duration": 0.7000000029802322,
+        "track": "Blocking"
+      },
+      {
+        "start": 8590.19999999553,
+        "end": 8624.10000000149,
+        "duration": 33.900000005960464,
+        "track": "Suspense"
+      },
+      {
+        "start": 8863.29999999702,
+        "end": 8865.5,
+        "duration": 2.2000000029802322,
+        "track": "Blocking"
+      },
+      {
+        "start": 9217.69999999553,
+        "end": 9222.19999999553,
+        "duration": 4.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 9351.89999999851,
+        "end": 9354.19999999553,
+        "duration": 2.2999999970197678,
+        "track": "Blocking"
+      },
+      {
+        "start": 9571.5,
+        "end": 9694.29999999702,
+        "duration": 122.79999999701977,
+        "track": "Transition"
+      },
+      {
+        "start": 9830,
+        "end": 9835.10000000149,
+        "duration": 5.100000001490116,
+        "track": "Blocking"
+      },
+      {
+        "start": 9984.19999999553,
+        "end": 10027.19999999553,
+        "duration": 43,
+        "track": "Blocking"
+      },
+      {
+        "start": 10187.69999999553,
+        "end": 10204,
+        "duration": 16.30000000447035,
+        "track": "Blocking"
+      },
+      {
+        "start": 10303.39999999851,
+        "end": 10314.19999999553,
+        "duration": 10.799999997019768,
+        "track": "Blocking"
+      },
+      {
+        "start": 10528.60000000149,
+        "end": 10530.89999999851,
+        "duration": 2.2999999970197678,
+        "track": "Blocking"
+      },
+      {
+        "start": 10631.29999999702,
+        "end": 10632.89999999851,
+        "duration": 1.6000000014901161,
+        "track": "Blocking"
+      },
+      {
+        "start": 10783.89999999851,
+        "end": 10889.19999999553,
+        "duration": 105.29999999701977,
+        "track": "Transition"
+      },
+      {
+        "start": 10977.5,
+        "end": 10978.29999999702,
+        "duration": 0.7999999970197678,
+        "track": "Blocking"
+      },
+      {
+        "start": 26422.79999999702,
+        "end": 26424.89999999851,
+        "duration": 2.100000001490116,
+        "track": "Blocking"
+      },
+      {
+        "start": 26514.60000000149,
+        "end": 26517.60000000149,
+        "duration": 3,
+        "track": "Blocking"
+      },
+      {
+        "start": 26655.89999999851,
+        "end": 26660.79999999702,
+        "duration": 4.899999998509884,
+        "track": "Blocking"
+      },
+      {
+        "start": 26845.5,
+        "end": 26908,
+        "duration": 62.5,
+        "track": "Transition"
+      },
+      {
+        "start": 27014.69999999553,
+        "end": 27016.10000000149,
+        "duration": 1.4000000059604645,
+        "track": "Blocking"
+      },
+      {
+        "start": 38580,
+        "end": 38585.5,
+        "duration": 5.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 42599.19999999553,
+        "end": 42601.89999999851,
+        "duration": 2.7000000029802322,
+        "track": "Blocking"
+      },
+      {
+        "start": 42768.89999999851,
+        "end": 42772.79999999702,
+        "duration": 3.899999998509884,
+        "track": "Blocking"
+      },
+      {
+        "start": 42982.79999999702,
+        "end": 43097.10000000149,
+        "duration": 114.30000000447035,
+        "track": "Transition"
+      },
+      {
+        "start": 43236.19999999553,
+        "end": 43241.79999999702,
+        "duration": 5.600000001490116,
+        "track": "Blocking"
+      },
+      {
+        "start": 43328.79999999702,
+        "end": 43364.19999999553,
+        "duration": 35.399999998509884,
+        "track": "Blocking"
+      },
+      {
+        "start": 43435.5,
+        "end": 43448.19999999553,
+        "duration": 12.699999995529652,
+        "track": "Blocking"
+      },
+      {
+        "start": 43547.39999999851,
+        "end": 43566.19999999553,
+        "duration": 18.799999997019768,
+        "track": "Blocking"
+      },
+      {
+        "start": 59097,
+        "end": 59101.79999999702,
+        "duration": 4.799999997019768,
+        "track": "Blocking"
+      },
+      {
+        "start": 59157.60000000149,
+        "end": 59158.39999999851,
+        "duration": 0.7999999970197678,
+        "track": "Blocking"
+      },
+      {
+        "start": 59245.69999999553,
+        "end": 59249.39999999851,
+        "duration": 3.7000000029802322,
+        "track": "Blocking"
+      },
+      {
+        "start": 59386.19999999553,
+        "end": 59387.89999999851,
+        "duration": 1.7000000029802322,
+        "track": "Blocking"
+      },
+      {
+        "start": 59551.69999999553,
+        "end": 59680.39999999851,
+        "duration": 128.70000000298023,
+        "track": "Transition"
+      },
+      {
+        "start": 59861.19999999553,
+        "end": 59881.5,
+        "duration": 20.30000000447035,
+        "track": "Blocking"
+      },
+      {
+        "start": 60178.60000000149,
+        "end": 60179.19999999553,
+        "duration": 0.5999999940395355,
+        "track": "Blocking"
+      },
+      {
+        "start": 60285,
+        "end": 60288,
+        "duration": 3,
+        "track": "Blocking"
+      },
+      {
+        "start": 60459.10000000149,
+        "end": 60462.10000000149,
+        "duration": 3,
+        "track": "Blocking"
+      },
+      {
+        "start": 60685,
+        "end": 60799.69999999553,
+        "duration": 114.69999999552965,
+        "track": "Transition"
+      },
+      {
+        "start": 60985.29999999702,
+        "end": 60998.89999999851,
+        "duration": 13.600000001490116,
+        "track": "Blocking"
+      },
+      {
+        "start": 61148.10000000149,
+        "end": 61149.19999999553,
+        "duration": 1.0999999940395355,
+        "track": "Blocking"
+      },
+      {
+        "start": 61385.10000000149,
+        "end": 61386.29999999702,
+        "duration": 1.1999999955296516,
+        "track": "Blocking"
+      },
+      {
+        "start": 61498.60000000149,
+        "end": 61501.10000000149,
+        "duration": 2.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 61640.69999999553,
+        "end": 61766.10000000149,
+        "duration": 125.40000000596046,
+        "track": "Transition"
+      },
+      {
+        "start": 61860.5,
+        "end": 61862.5,
+        "duration": 2,
+        "track": "Blocking"
+      },
+      {
+        "start": 61901.10000000149,
+        "end": 61917.60000000149,
+        "duration": 16.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 62000.29999999702,
+        "end": 62013.10000000149,
+        "duration": 12.800000004470348,
+        "track": "Blocking"
+      },
+      {
+        "start": 62070.60000000149,
+        "end": 62077.29999999702,
+        "duration": 6.699999995529652,
+        "track": "Blocking"
+      },
+      {
+        "start": 62264.5,
+        "end": 62266.10000000149,
+        "duration": 1.6000000014901161,
+        "track": "Blocking"
+      },
+      {
+        "start": 62358.10000000149,
+        "end": 62360.39999999851,
+        "duration": 2.2999999970197678,
+        "track": "Blocking"
+      },
+      {
+        "start": 62485.89999999851,
+        "end": 62578.19999999553,
+        "duration": 92.29999999701977,
+        "track": "Transition"
+      },
+      {
+        "start": 62656.89999999851,
+        "end": 62657.89999999851,
+        "duration": 1,
+        "track": "Blocking"
+      },
+      {
+        "start": 62858.10000000149,
+        "end": 62859.79999999702,
+        "duration": 1.6999999955296516,
+        "track": "Blocking"
+      },
+      {
+        "start": 62952.19999999553,
+        "end": 62953.79999999702,
+        "duration": 1.6000000014901161,
+        "track": "Blocking"
+      },
+      {
+        "start": 63087.69999999553,
+        "end": 63136.89999999851,
+        "duration": 49.20000000298023,
+        "track": "Transition"
+      },
+      {
+        "start": 63241.69999999553,
+        "end": 63243.60000000149,
+        "duration": 1.9000000059604645,
+        "track": "Blocking"
+      },
+      {
+        "start": 63439.69999999553,
+        "end": 63444.69999999553,
+        "duration": 5,
+        "track": "Blocking"
+      },
+      {
+        "start": 63563.69999999553,
+        "end": 63565.29999999702,
+        "duration": 1.6000000014901161,
+        "track": "Blocking"
+      },
+      {
+        "start": 63687.79999999702,
+        "end": 63776.5,
+        "duration": 88.70000000298023,
+        "track": "Transition"
+      },
+      {
+        "start": 63852.29999999702,
+        "end": 63856.69999999553,
+        "duration": 4.399999998509884,
+        "track": "Blocking"
+      },
+      {
+        "start": 63895.69999999553,
+        "end": 63913.60000000149,
+        "duration": 17.900000005960464,
+        "track": "Blocking"
+      },
+      {
+        "start": 63968.89999999851,
+        "end": 63981.69999999553,
+        "duration": 12.799999997019768,
+        "track": "Blocking"
+      },
+      {
+        "start": 64048.39999999851,
+        "end": 64051.29999999702,
+        "duration": 2.899999998509884,
+        "track": "Blocking"
+      },
+      {
+        "start": 64266.79999999702,
+        "end": 64268.29999999702,
+        "duration": 1.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 64354,
+        "end": 64356.89999999851,
+        "duration": 2.899999998509884,
+        "track": "Blocking"
+      },
+      {
+        "start": 64538.89999999851,
+        "end": 64629.19999999553,
+        "duration": 90.29999999701977,
+        "track": "Transition"
+      },
+      {
+        "start": 64706.69999999553,
+        "end": 64707.79999999702,
+        "duration": 1.1000000014901161,
+        "track": "Blocking"
+      },
+      {
+        "start": 64850.19999999553,
+        "end": 64851.60000000149,
+        "duration": 1.4000000059604645,
+        "track": "Blocking"
+      },
+      {
+        "start": 64937.69999999553,
+        "end": 64941,
+        "duration": 3.3000000044703484,
+        "track": "Blocking"
+      },
+      {
+        "start": 65070,
+        "end": 65121.39999999851,
+        "duration": 51.399999998509884,
+        "track": "Transition"
+      },
+      {
+        "start": 65215.69999999553,
+        "end": 65216.79999999702,
+        "duration": 1.1000000014901161,
+        "track": "Blocking"
+      },
+      {
+        "start": 65311.10000000149,
+        "end": 65312.60000000149,
+        "duration": 1.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 65418.39999999851,
+        "end": 65419.89999999851,
+        "duration": 1.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 65519.5,
+        "end": 65520.89999999851,
+        "duration": 1.3999999985098839,
+        "track": "Blocking"
+      },
+      {
+        "start": 65626.29999999702,
+        "end": 65715.39999999851,
+        "duration": 89.10000000149012,
+        "track": "Transition"
+      },
+      {
+        "start": 65784.89999999851,
+        "end": 65787.19999999553,
+        "duration": 2.2999999970197678,
+        "track": "Blocking"
+      },
+      {
+        "start": 65820.39999999851,
+        "end": 65837,
+        "duration": 16.600000001490116,
+        "track": "Blocking"
+      },
+      {
+        "start": 65892.39999999851,
+        "end": 65902.89999999851,
+        "duration": 10.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 65962.89999999851,
+        "end": 65967.5,
+        "duration": 4.600000001490116,
+        "track": "Blocking"
+      },
+      {
+        "start": 66148.79999999702,
+        "end": 66150,
+        "duration": 1.2000000029802322,
+        "track": "Blocking"
+      },
+      {
+        "start": 66237.10000000149,
+        "end": 66238.19999999553,
+        "duration": 1.0999999940395355,
+        "track": "Blocking"
+      },
+      {
+        "start": 66365.79999999702,
+        "end": 66463.29999999702,
+        "duration": 97.5,
+        "track": "Transition"
+      },
+      {
+        "start": 66565.19999999553,
+        "end": 66565.60000000149,
+        "duration": 0.4000000059604645,
+        "track": "Blocking"
+      },
+      {
+        "start": 66716.39999999851,
+        "end": 66717.89999999851,
+        "duration": 1.5,
+        "track": "Blocking"
+      },
+      {
+        "start": 66803,
+        "end": 66805.19999999553,
+        "duration": 2.1999999955296516,
+        "track": "Blocking"
+      },
+      {
+        "start": 66930.29999999702,
+        "end": 66983.69999999553,
+        "duration": 53.399999998509884,
+        "track": "Transition"
+      },
+      {
+        "start": 67081,
+        "end": 67082.29999999702,
+        "duration": 1.2999999970197678,
+        "track": "Blocking"
+      },
+      {
+        "start": 67308.10000000149,
+        "end": 67309.69999999553,
+        "duration": 1.5999999940395355,
+        "track": "Blocking"
+      },
+      {
+        "start": 67424.79999999702,
+        "end": 67427.39999999851,
+        "duration": 2.600000001490116,
+        "track": "Blocking"
+      },
+      {
+        "start": 67600,
+        "end": 67681.19999999553,
+        "duration": 81.19999999552965,
+        "track": "Transition"
+      },
+      {
+        "start": 67761.69999999553,
+        "end": 67766.89999999851,
+        "duration": 5.200000002980232,
+        "track": "Blocking"
+      },
+      {
+        "start": 67827.69999999553,
+        "end": 67844.89999999851,
+        "duration": 17.200000002980232,
+        "track": "Blocking"
+      },
+      {
+        "start": 67914.10000000149,
+        "end": 67926.10000000149,
+        "duration": 12,
+        "track": "Blocking"
+      },
+      {
+        "start": 67997.39999999851,
+        "end": 68000.5,
+        "duration": 3.100000001490116,
+        "track": "Blocking"
+      }
+    ]
+  },
+  "phases": {
+    "Bookings": [
+      {
+        "id": "Overview chart",
+        "phase": "mount",
+        "actualDuration": 0.19999999552965164,
+        "baseDuration": 0.19999999552965164,
+        "startTime": 4988.10000000149,
+        "commitTime": 5045.19999999553
+      },
+      {
+        "id": "Overview",
+        "phase": "mount",
+        "actualDuration": 47.99999997764826,
+        "baseDuration": 43.59999996423721,
+        "startTime": 4980.5,
+        "commitTime": 5045.19999999553
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 12.99999999254942,
+        "baseDuration": 0.3999999985098839,
+        "startTime": 5208,
+        "commitTime": 5233.5
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 17.099999994039536,
+        "baseDuration": 45.09999996423721,
+        "startTime": 5208,
+        "commitTime": 5233.5
+      },
+      {
+        "id": "Overview chart",
+        "phase": "update",
+        "actualDuration": 0.20000000298023224,
+        "baseDuration": 0.10000000149011612,
+        "startTime": 5316.39999999851,
+        "commitTime": 5317.89999999851
+      },
+      {
+        "id": "Overview",
+        "phase": "update",
+        "actualDuration": 0.20000000298023224,
+        "baseDuration": 44.799999967217445,
+        "startTime": 5316.10000000149,
+        "commitTime": 5317.89999999851
+      },
+      {
+        "id": "Overview chart",
+        "phase": "update",
+        "actualDuration": 0.5,
+        "baseDuration": 0.20000000298023224,
+        "startTime": 5386.39999999851,
+        "commitTime": 5431.69999999553
+      },
+      {
+        "id": "Overview",
+        "phase": "update",
+        "actualDuration": 0.5,
+        "baseDuration": 44.89999996870756,
+        "startTime": 5386.29999999702,
+        "commitTime": 5431.69999999553
+      },
+      {
+        "id": "Overview chart",
+        "phase": "update",
+        "actualDuration": 0.6000000014901161,
+        "baseDuration": 0.10000000149011612,
+        "startTime": 5573.29999999702,
+        "commitTime": 5575.29999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "update",
+        "actualDuration": 0.6000000014901161,
+        "baseDuration": 44.799999967217445,
+        "startTime": 5573.29999999702,
+        "commitTime": 5575.29999999702
+      },
+      {
+        "id": "Overview chart",
+        "phase": "update",
+        "actualDuration": 0.20000000298023224,
+        "baseDuration": 0.10000000149011612,
+        "startTime": 5686.29999999702,
+        "commitTime": 5692.79999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "update",
+        "actualDuration": 0.7000000029802322,
+        "baseDuration": 44.799999967217445,
+        "startTime": 5686.10000000149,
+        "commitTime": 5692.79999999702
+      },
+      {
+        "id": "bookings",
+        "phase": "mount",
+        "actualDuration": 192.39999997615814,
+        "baseDuration": 128.1999999731779,
+        "startTime": 6673.10000000149,
+        "commitTime": 6961.5
+      },
+      {
+        "id": "bookings",
+        "phase": "nested-update",
+        "actualDuration": 0.4999999925494194,
+        "baseDuration": 126.49999997019768,
+        "startTime": 7319.69999999553,
+        "commitTime": 7322
+      },
+      {
+        "id": "Calendar",
+        "phase": "mount",
+        "actualDuration": 14.800000004470348,
+        "baseDuration": 5.400000013411045,
+        "startTime": 8037.29999999702,
+        "commitTime": 8056.89999999851
+      },
+      {
+        "id": "Calendar",
+        "phase": "update",
+        "actualDuration": 190.2999999895692,
+        "baseDuration": 168.79999995231628,
+        "startTime": 8300.89999999851,
+        "commitTime": 8594.60000000149
+      },
+      {
+        "id": "Calendar",
+        "phase": "update",
+        "actualDuration": 7.199999988079071,
+        "baseDuration": 164.6999999433756,
+        "startTime": 8853.60000000149,
+        "commitTime": 8863.69999999553
+      },
+      {
+        "id": "Overview chart",
+        "phase": "mount",
+        "actualDuration": 6.200000002980232,
+        "baseDuration": 6,
+        "startTime": 9478.60000000149,
+        "commitTime": 9573.69999999553
+      },
+      {
+        "id": "Overview",
+        "phase": "mount",
+        "actualDuration": 77.90000001341105,
+        "baseDuration": 48.49999998509884,
+        "startTime": 9460.10000000149,
+        "commitTime": 9573.69999999553
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 39.29999999701977,
+        "baseDuration": 40.400000005960464,
+        "startTime": 9787.10000000149,
+        "commitTime": 9830.39999999851
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 41.29999998956919,
+        "baseDuration": 82.7999999821186,
+        "startTime": 9787.10000000149,
+        "commitTime": 9830.39999999851
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 105.70000000298023,
+        "baseDuration": 115.80000001192093,
+        "startTime": 9876.5,
+        "commitTime": 9985
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 106,
+        "baseDuration": 158.19999998807907,
+        "startTime": 9876.39999999851,
+        "commitTime": 9985
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 107.69999999552965,
+        "baseDuration": 136,
+        "startTime": 10078.79999999702,
+        "commitTime": 10188.69999999553
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 107.69999999552965,
+        "baseDuration": 178.39999997615814,
+        "startTime": 10078.69999999553,
+        "commitTime": 10188.69999999553
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 33.49999999254942,
+        "baseDuration": 117.79999998956919,
+        "startTime": 10266.19999999553,
+        "commitTime": 10303.79999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 33.599999994039536,
+        "baseDuration": 160.19999996572733,
+        "startTime": 10265.89999999851,
+        "commitTime": 10303.79999999702
+      },
+      {
+        "id": "bookings",
+        "phase": "mount",
+        "actualDuration": 73.30000001192093,
+        "baseDuration": 39.10000003874302,
+        "startTime": 10686.19999999553,
+        "commitTime": 10785.29999999702
+      },
+      {
+        "id": "bookings",
+        "phase": "nested-update",
+        "actualDuration": 0.5999999940395355,
+        "baseDuration": 39.10000002384186,
+        "startTime": 10976.5,
+        "commitTime": 10978.10000000149
+      }
+    ],
+    "Calendar": [
+      {
+        "id": "Calendar",
+        "phase": "mount",
+        "actualDuration": 89.19999997317791,
+        "baseDuration": 70.29999997466803,
+        "startTime": 26736.29999999702,
+        "commitTime": 26853.39999999851
+      },
+      {
+        "id": "Calendar",
+        "phase": "nested-update",
+        "actualDuration": 5.4000000059604645,
+        "baseDuration": 68.09999996423721,
+        "startTime": 27007.19999999553,
+        "commitTime": 27015.10000000149
+      }
+    ],
+    "Overview": [
+      {
+        "id": "Overview chart",
+        "phase": "mount",
+        "actualDuration": 4.999999992549419,
+        "baseDuration": 3.9999999925494194,
+        "startTime": 42873.5,
+        "commitTime": 42983.5
+      },
+      {
+        "id": "Overview",
+        "phase": "mount",
+        "actualDuration": 89.09999997913837,
+        "baseDuration": 55.19999998062849,
+        "startTime": 42854.69999999553,
+        "commitTime": 42983.5
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 11.200000002980232,
+        "baseDuration": 12.599999994039536,
+        "startTime": 43216.89999999851,
+        "commitTime": 43236.60000000149
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 16.599999994039536,
+        "baseDuration": 64.5999999716878,
+        "startTime": 43216.89999999851,
+        "commitTime": 43236.60000000149
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 31.399999998509884,
+        "baseDuration": 34.99999998509884,
+        "startTime": 43296.10000000149,
+        "commitTime": 43329.39999999851
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 31.399999998509884,
+        "baseDuration": 86.9999999627471,
+        "startTime": 43296,
+        "commitTime": 43329.39999999851
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 38.599999994039536,
+        "baseDuration": 48.69999998062849,
+        "startTime": 43395.79999999702,
+        "commitTime": 43435.79999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 38.599999994039536,
+        "baseDuration": 100.69999995827675,
+        "startTime": 43395.79999999702,
+        "commitTime": 43435.79999999702
+      },
+      {
+        "id": "Overview chart",
+        "phase": "nested-update",
+        "actualDuration": 29.799999997019768,
+        "baseDuration": 61.599999986588955,
+        "startTime": 43508.69999999553,
+        "commitTime": 43548.29999999702
+      },
+      {
+        "id": "Overview",
+        "phase": "nested-update",
+        "actualDuration": 29.799999997019768,
+        "baseDuration": 113.59999996423721,
+        "startTime": 43508.5,
+        "commitTime": 43548.29999999702
+      }
+    ]
+  },
+  "navigation": {
+    "Bookings": {
+      "first": 1973,
+      "repeat": {
+        "p50": 479.8,
+        "p95": 873.9,
+        "p99": 873.9,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 437.2,
+        "p95": 797.9,
+        "p99": 797.9,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 24,
+        "p99": 24,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 171358,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Calendar": {
+      "first": 1425,
+      "repeat": {
+        "p50": 442,
+        "p95": 896.2,
+        "p99": 896.2,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 390.2,
+        "p95": 808.9,
+        "p99": 808.9,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 9,
+        "p99": 9,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 73922,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    },
+    "Overview": {
+      "first": 1175,
+      "repeat": {
+        "p50": 782.2,
+        "p95": 1054.2,
+        "p99": 1054.2,
+        "n": 5
+      },
+      "browserPaintRepeat": {
+        "p50": 707.8,
+        "p95": 953.1,
+        "p99": 953.1,
+        "n": 5
+      },
+      "requests": {
+        "p50": 0,
+        "p95": 1,
+        "p99": 1,
+        "n": 6
+      },
+      "firstIncrementalJsBytes": 0,
+      "repeatIncrementalJsBytes": {
+        "p50": 0,
+        "p95": 0,
+        "p99": 0,
+        "n": 5
+      },
+      "workspace": 0,
+      "workspaceBytes": 0
+    }
+  },
+  "api": {
+    "publicStudio": {
+      "p50": 7.6,
+      "p95": 24.9,
+      "p99": 24.9,
+      "n": 5,
+      "bytes": 3656,
+      "status": 200,
+      "failures": {}
+    },
+    "shell": {
+      "p50": 9.1,
+      "p95": 9.5,
+      "p99": 9.5,
+      "n": 5,
+      "bytes": 179,
+      "status": 200,
+      "failures": {}
+    },
+    "notifications": {
+      "p50": 8.9,
+      "p95": 9.8,
+      "p99": 9.8,
+      "n": 5,
+      "bytes": 32,
+      "status": 200,
+      "failures": {}
+    },
+    "bookings": {
+      "p50": 11.9,
+      "p95": 12.6,
+      "p99": 12.6,
+      "n": 5,
+      "bytes": 7939,
+      "status": 200,
+      "failures": {}
+    },
+    "customers": {
+      "p50": 9.3,
+      "p95": 12.6,
+      "p99": 12.6,
+      "n": 5,
+      "bytes": 211,
+      "status": 200,
+      "failures": {}
+    },
+    "enquiryDetail": {
+      "p50": 14.1,
+      "p95": 47,
+      "p99": 47,
+      "n": 5,
+      "bytes": 7931,
+      "status": 200,
+      "failures": {}
+    },
+    "bookingDetail": {
+      "p50": 13.5,
+      "p95": 13.8,
+      "p99": 13.8,
+      "n": 5,
+      "bytes": 7781,
+      "status": 200,
+      "failures": {}
+    },
+    "workspace": {
+      "p50": 41.6,
+      "p95": 49.2,
+      "p99": 49.2,
+      "n": 5,
+      "bytes": 608421,
+      "status": 200,
+      "failures": {}
+    },
+    "availability": {
+      "p50": 20.1,
+      "p95": 30.3,
+      "p99": 30.3,
+      "n": 5,
+      "bytes": 1200,
+      "status": 200,
+      "failures": {}
+    },
+    "monthAvailability": {
+      "p50": 37.8,
+      "p95": 41.4,
+      "p99": 41.4,
+      "n": 5,
+      "bytes": 785,
+      "status": 200,
+      "failures": {}
+    },
+    "dashboard": {
+      "p50": 12,
+      "p95": 12,
+      "p99": 12,
+      "n": 5,
+      "bytes": 8743,
+      "status": 200,
+      "failures": {}
+    },
+    "calendar": {
+      "p50": 11.8,
+      "p95": 13.2,
+      "p99": 13.2,
+      "n": 5,
+      "bytes": 10269,
+      "status": 200,
+      "failures": {}
+    }
+  },
+  "database": {
+    "session": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "n": 5,
+      "plan": {
+        "Node Type": "Nested Loop",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Join Type": "Inner",
+        "Startup Cost": 0.29,
+        "Total Cost": 16.36,
+        "Plan Rows": 1,
+        "Plan Width": 32,
+        "Actual Startup Time": 0.015,
+        "Actual Total Time": 0.016,
+        "Actual Rows": 0,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Inner Unique": true,
+        "Shared Hit Blocks": 1,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Index Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "auth_sessions_token_key",
+            "Relation Name": "auth_sessions",
+            "Alias": "s",
+            "Startup Cost": 0.15,
+            "Total Cost": 8.17,
+            "Plan Rows": 1,
+            "Plan Width": 32,
+            "Actual Startup Time": 0.015,
+            "Actual Total Time": 0.015,
+            "Actual Rows": 0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Index Cond": "(token = 'missing-fixture-token'::text)",
+            "Rows Removed by Index Recheck": 0,
+            "Index Searches": 1,
+            "Shared Hit Blocks": 1,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          },
+          {
+            "Node Type": "Index Only Scan",
+            "Parent Relationship": "Inner",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "auth_users_pkey",
+            "Relation Name": "auth_users",
+            "Alias": "u",
+            "Startup Cost": 0.15,
+            "Total Cost": 8.17,
+            "Plan Rows": 1,
+            "Plan Width": 32,
+            "Actual Startup Time": 0,
+            "Actual Total Time": 0,
+            "Actual Rows": 0,
+            "Actual Loops": 0,
+            "Disabled": false,
+            "Index Cond": "(id = s.user_id)",
+            "Rows Removed by Index Recheck": 0,
+            "Heap Fetches": 0,
+            "Index Searches": 0,
+            "Shared Hit Blocks": 0,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        ]
+      }
+    },
+    "legacyHistory": {
+      "p50": 6.8,
+      "p95": 7.6,
+      "p99": 7.6,
+      "n": 5,
+      "plan": {
+        "Node Type": "Aggregate",
+        "Strategy": "Plain",
+        "Partial Mode": "Simple",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 180.84,
+        "Total Cost": 180.85,
+        "Plan Rows": 1,
+        "Plan Width": 32,
+        "Actual Startup Time": 6.2,
+        "Actual Total Time": 6.201,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Shared Hit Blocks": 113,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Sort",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Startup Cost": 175.81,
+            "Total Cost": 178.32,
+            "Plan Rows": 1006,
+            "Plan Width": 744,
+            "Actual Startup Time": 0.721,
+            "Actual Total Time": 0.759,
+            "Actual Rows": 1006,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Sort Key": [
+              "\"position\""
+            ],
+            "Sort Method": "quicksort",
+            "Sort Space Used": 771,
+            "Sort Space Type": "Memory",
+            "Shared Hit Blocks": 113,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "Plans": [
+              {
+                "Node Type": "Seq Scan",
+                "Parent Relationship": "Outer",
+                "Parallel Aware": false,
+                "Async Capable": false,
+                "Relation Name": "appointments",
+                "Alias": "appointments",
+                "Startup Cost": 0,
+                "Total Cost": 125.64,
+                "Plan Rows": 1006,
+                "Plan Width": 744,
+                "Actual Startup Time": 0.014,
+                "Actual Total Time": 0.294,
+                "Actual Rows": 1006,
+                "Actual Loops": 1,
+                "Disabled": false,
+                "Filter": "(kind = 'bookings'::text)",
+                "Rows Removed by Filter": 5,
+                "Shared Hit Blocks": 113,
+                "Shared Read Blocks": 0,
+                "Shared Dirtied Blocks": 0,
+                "Shared Written Blocks": 0,
+                "Local Hit Blocks": 0,
+                "Local Read Blocks": 0,
+                "Local Dirtied Blocks": 0,
+                "Local Written Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "window": {
+      "p50": 0,
+      "p95": 0.3,
+      "p99": 0.3,
+      "n": 5,
+      "plan": {
+        "Node Type": "Index Only Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Scan Direction": "Forward",
+        "Index Name": "appointments_range",
+        "Relation Name": "appointments",
+        "Alias": "appointments",
+        "Startup Cost": 0.29,
+        "Total Cost": 8.3,
+        "Plan Rows": 1,
+        "Plan Width": 11,
+        "Actual Startup Time": 0.007,
+        "Actual Total Time": 0.009,
+        "Actual Rows": 10,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Index Cond": "((starts_at >= (now() - '7 days'::interval)) AND (starts_at < (now() + '31 days'::interval)))",
+        "Rows Removed by Index Recheck": 0,
+        "Heap Fetches": 0,
+        "Index Searches": 1,
+        "Shared Hit Blocks": 3,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      }
+    },
+    "bookingDayCounts": {
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "n": 5,
+      "plan": {
+        "Node Type": "Aggregate",
+        "Strategy": "Sorted",
+        "Partial Mode": "Simple",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 0.29,
+        "Total Cost": 8.49,
+        "Plan Rows": 5,
+        "Plan Width": 40,
+        "Actual Startup Time": 0.021,
+        "Actual Total Time": 0.025,
+        "Actual Rows": 5,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Group Key": [
+          "(data ->> 'day'::text)"
+        ],
+        "Shared Hit Blocks": 5,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "Plans": [
+          {
+            "Node Type": "Index Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Forward",
+            "Index Name": "appointments_active_booking_day",
+            "Relation Name": "appointments",
+            "Alias": "appointments",
+            "Startup Cost": 0.29,
+            "Total Cost": 8.4,
+            "Plan Rows": 5,
+            "Plan Width": 32,
+            "Actual Startup Time": 0.017,
+            "Actual Total Time": 0.02,
+            "Actual Rows": 6,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Index Cond": "(((data ->> 'day'::text) >= to_char((now() - '7 days'::interval), 'YYYY-MM-DD'::text)) AND ((data ->> 'day'::text) <= to_char((now() + '31 days'::interval), 'YYYY-MM-DD'::text)))",
+            "Rows Removed by Index Recheck": 0,
+            "Index Searches": 1,
+            "Shared Hit Blocks": 5,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0
+          }
+        ]
+      }
+    }
+  }
+}

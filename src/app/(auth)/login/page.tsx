@@ -3,7 +3,7 @@ import { SignInForm } from "@/features/auth/sign-in-form";
 import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/shared";
+import { Field, TextInput as Input } from "@/components/display";
 import { productionMode } from "@/lib/backend/config";
 const notices: Record<string, string> = {
   invalid: "Sign-in failed. Check your email and password.",

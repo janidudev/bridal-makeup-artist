@@ -1,0 +1,15 @@
+admin/[...path] loads 3 chunk files that admin does not: 121593 raw bytes
+     28482  @tanstack/table-core
+     21672  app:src/features/admin/settings.tsx
+     13941  app:src/features/admin/directories.tsx
+      6519  app:src/lib/schedule.ts
+      6409  app:src/features/admin/appointment-list.tsx
+      6141  app:src/lib/commands.ts
+      4508  next
+      4359  @tanstack/store
+      4127  app:src/features/admin/data-table.tsx
+      3540  app:src/features/admin/record-mutation.ts
+      3509  app:src/features/admin/block-editor.tsx
+      3425  app:src/lib/quote-state.ts
+      2878  lucide-react
+      2421  app:src/features/admin/production-notifications.tsx

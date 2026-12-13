@@ -1,0 +1,77 @@
+ROUTE about: client chunks raw 1034951 / compressed(analyzer) 424423
+    589719  222689  next
+     87604   47456  motion-dom
+     42779   19796  react-day-picker
+     35314    9427  sonner
+     34105   13464  @tanstack/query-core
+     29479    8906  tailwind-merge
+     29437   17885  framer-motion
+     22178    9993  date-fns
+     18152    6446  app:src/features/public
+      9010    3128  app:src/components/reui
+      7548    3131  @floating-ui/core
+      7440    5094  lucide-react
+ROUTE book: client chunks raw 1230972 / compressed(analyzer) 492516
+    589719  222689  next
+    106868   34367  zod
+     87604   47456  motion-dom
+     46886   16788  app:src/features/public
+     42779   19796  react-day-picker
+     35953   14195  @tanstack/query-core
+     35904   12466  react-hook-form
+     35314    9427  sonner
+     29479    8906  tailwind-merge
+     29437   17885  framer-motion
+     22311   10113  date-fns
+      9716    6639  lucide-react
+Traceback (most recent call last):
+  File "C:\Users\janid\AppData\Local\Temp\claude\6c57ca37912334d9\069e8540-f3db-4a2d-a98e-c0e79f403328\scratchpad\tools\analyze_client.py", line 4, in <module>
+    raw=open(f,"rb").read(); n=struct.unpack(">I",raw[:4])[0]; d=json.loads(raw[4:4+n])
+        ~~~~^^^^^^^^
+OSError: [Errno 22] Invalid argument: 'E:/2026-2027 Clients/Bridal Makeup artists/booking management system/.next-profile/diagnostics/analyze/data/C:/Program Files/Git//analyze.data'
+ROUTE admin: client chunks raw 1773375 / compressed(analyzer) 692384
+    584054  220455  next
+    273640  120833  recharts
+    142882   52341  app:src/features/admin
+    119529   42294  app:src/components/reui
+    106868   34367  zod
+     42779   19796  react-day-picker
+     35953   14195  @tanstack/query-core
+     35314    9427  sonner
+     29479    8906  tailwind-merge
+     22697   10505  date-fns
+     21130   13578  lucide-react
+     21085    4358  d3-shape
+ROUTE login: client chunks raw 861998 / compressed(analyzer) 333034
+    575025  214988  next
+     42779   19796  react-day-picker
+     35314    9427  sonner
+     29479    8906  tailwind-merge
+     26434   10623  @tanstack/query-core
+     22178    9993  date-fns
+      9010    3128  app:src/components/reui
+      7548    3131  @floating-ui/core
+      6850    2940  @floating-ui/dom
+      6742    4503  lucide-react
+      6176    2363  @radix-ui/react-dialog
+      5597    2014  @radix-ui/react-dismissable-layer
+ROUTE ROOT: client chunks raw 1255092 / compressed(analyzer) 502760
+    594239  225430  next
+    106868   34367  zod
+     87604   47456  motion-dom
+     65310   23699  app:src/features/public
+     42779   19796  react-day-picker
+     35953   14195  @tanstack/query-core
+     35904   12466  react-hook-form
+     35314    9427  sonner
+     29890   18167  framer-motion
+     29479    8906  tailwind-merge
+ROUTE login: client chunks raw 861998 / compressed(analyzer) 333034
+    575025  214988  next
+     42779   19796  react-day-picker
+     35314    9427  sonner
+     29479    8906  tailwind-merge
+     26434   10623  @tanstack/query-core
+     22178    9993  date-fns
+      9010    3128  app:src/components/reui
+      7548    3131  @floating-ui/core

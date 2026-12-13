@@ -1,12 +1,18 @@
 "use client";
-import { flexRender } from "@tanstack/react-table";
 import {
-  getCoreRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useLegacyTable,
-  type LegacyColumnDef,
-} from "@tanstack/react-table/legacy";
+  createPaginatedRowModel,
+  createSortedRowModel,
+  flexRender,
+  rowPaginationFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_basic,
+  sortFn_datetime,
+  sortFn_text,
+  tableFeatures,
+  useTable,
+  type ColumnDef,
+} from "@tanstack/react-table";
 import {
   ArrowDown,
   ArrowUp,
@@ -17,7 +23,23 @@ import {
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/shared";
-export type Column<T extends object> = LegacyColumnDef<T>;
+
+// Only the features the admin lists use are registered, so the rest of TanStack Table is
+// tree-shaken out of the bundle. (useLegacyTable registered every feature: about 100 KB raw.)
+// Client row models serve demo mode; production lists sort and page on the server (manual modes).
+const features = tableFeatures({
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    basic: sortFn_basic,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+  rowPaginationFeature,
+  paginatedRowModel: createPaginatedRowModel(),
+});
+export type Column<T extends object> = ColumnDef<typeof features, T>;
 export function DataTable<T extends { id: string }>({
   data,
   columns,
@@ -45,13 +67,11 @@ export function DataTable<T extends { id: string }>({
 }) {
   // TanStack intentionally retains its own table state.
 
-  const table = useLegacyTable({
+  const table = useTable({
+    features,
     data,
     columns,
     getRowId: (row) => row.id,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     initialState: { pagination: { pageIndex: 0, pageSize } },
     ...(remote && {
       state: {
@@ -141,7 +161,7 @@ export function DataTable<T extends { id: string }>({
               <tbody>
                 {table.getRowModel().rows.map((row) => (
                   <tr key={row.id}>
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getAllCells().map((cell) => (
                       <td key={cell.id}>
                         {flexRender(
                           cell.column.columnDef.cell,
@@ -160,7 +180,7 @@ export function DataTable<T extends { id: string }>({
                 <span>Sort by</span>
                 <select
                   value={(() => {
-                    const sort = table.getState().sorting[0];
+                    const sort = table.state.sorting[0];
                     return sort
                       ? sort.id + ":" + (sort.desc ? "desc" : "asc")
                       : "";
@@ -195,7 +215,7 @@ export function DataTable<T extends { id: string }>({
                   <li key={row.id} className="mobile-record">
                     {mobileColumns.map((id, index) => {
                       const cell = row
-                        .getVisibleCells()
+                        .getAllCells()
                         .find((entry) => entry.column.id === id);
                       if (!cell) return null;
                       return (
@@ -236,7 +256,7 @@ export function DataTable<T extends { id: string }>({
         (remote?.page ?? 1) > 1) && (
         <div className="pagination">
           <span>
-            Page {table.getState().pagination.pageIndex + 1} of{" "}
+            Page {table.state.pagination.pageIndex + 1} of{" "}
             {Math.max(1, table.getPageCount())} · {remote?.total ?? data.length}{" "}
             records
           </span>

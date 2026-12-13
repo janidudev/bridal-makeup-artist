@@ -1,0 +1,55 @@
+PASS migration runner applies 001-008 on an empty database  Applied 008_web_vitals_events.sql | Studio migrations are current.
+PASS migration is idempotent on re-run  {
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "studio_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '217',
+  routine: 'transformCreateStmt'
+}
+Studio migrations are current.
+PASS table has exactly the agreed columns and nothing identifying  id,recorded_at,metric,value,route,country,device
+PASS expected indexes exist  web_vitals_events_pkey,web_vitals_events_recorded,web_vitals_events_report
+PASS row level security enabled like other private tables
+PASS database constraints reject bad metric, negative value, bad country, bad device  [true,true,true,true]
+PASS valid beacon returns 204  204
+PASS retention purges rows older than 30 days, keeps newer  old=0, 29-day kept=2
+PASS a five-metric beacon is stored as five rows from one statement (shared transaction id)  {"n":5,"tx":1}
+PASS country header stored; route and device as sent  CLS,FCP,INP,LCP,TTFB
+PASS invalid, foreign-origin, token-bearing and unknown-field beacons are rejected and write nothing  403,403,422,422,422
+PASS malformed country header is stored as XX  204
+PASS real browsers send beacons; Do Not Track and Global Privacy Control send none  normal=5 dnt=0 gpc=0
+PASS stored routes are patterns only  / /about /book /login /quote/[token]
+PASS stored devices are mobile for the mobile viewport  mobile
+PASS no secret token or record id anywhere in the table
+PASS with the table missing: beacon still 204 and fast, pages still 200  beacon 204 in 20 ms, /about 200
+PASS failure is logged once without data  Web vitals storage skipped for 60 s (database error 42P01).
+PASS storage pauses for a minute after a failure instead of hammering the database
+PASS storage recovers automatically after the pause
+PASS row cap trims the table to exactly 500,000 newest rows  seeded 500,050 in 12473 ms; after beacon+maintenance: 500000 rows in 1278 ms
+PASS retention delete uses the recorded_at index    ->  Index Scan using web_vitals_events_recorded on web_vitals_events  (cost=0.43..4.45 rows=1 width=16) (actual time=0.004..0.004 rows=0.00 loops=1)
+PASS report script prints p75/p95 by country, route and device on 500k rows  1890 ms
+---- report excerpt ----
+Web Vitals, last 7 day(s): 500000 samples (2026-12-07T23:12Z to 2026-12-13T18:07Z)
+
+== by country ==
+metric  country  samples  p75       p95       p75 vs web.dev
+CLS     AU       99999    2994.902  3800.785  poor          
+FCP     GB       100000   2998      3792      needs work    
+INP     US       100000   3007      3806      poor          
+LCP     LK       100000   3002      3801      needs work    
+TTFB    XX       100000   3002      3796      poor          
+
+== by route ==
+metric  route      samples  p75       p95       p75 vs web.dev
+CLS     /about     99999    2994.902  3800.785  poor          
+FCP     /services  100000   2998      3792      needs work    
+INP     /book      100000   3007      3806      poor          
+LCP     /          100000   3002      3801      needs work    
+------------------------
+PASS the plain SQL report from database/reports runs
+PASS with the database stopped: beacon still returns 204 quickly  204 in 30 ms
+
+25 passed, 0 failed
+exit=0

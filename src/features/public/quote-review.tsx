@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { ErrorText, Field, Loading } from "@/components/shared";
+import { ErrorText, Field, Loading } from "@/components/display";
 import { api } from "@/lib/http-client";
 import { useStudioMode } from "@/lib/query-provider";
 import { commit, useWorkspace } from "@/lib/repository";

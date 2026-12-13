@@ -62,6 +62,53 @@ function EditorialFrame({
   );
 }
 
+export function ServiceMenu({
+  services,
+  settings,
+}: {
+  services: Workspace["services"];
+  settings: Workspace["settings"];
+}) {
+  const servicePhotos = sectionPhotos("services");
+  const canTravel = settings.mode !== "Salon";
+  return (
+    <section id="services" className="v2-section v2-services">
+      <header className="v2-section-header">
+        <p className="ed-kicker">The service menu</p>
+        <h2>
+          Makeup, hair <em>&amp; the details</em>
+        </h2>
+        <p>
+          Choose individual services or build a wedding enquiry for your
+          bridal party.{" "}
+          {canTravel && "Include your venue so we can review travel with you."}
+        </p>
+      </header>
+      <ServicePresentation
+        gallery={sectionPhotos("service-gallery")}
+        items={services.map((service) => {
+          const photo = service.image
+            ? { src: service.image, alt: service.name, section: "services" }
+            : servicePhotos[serviceImages[service.id] ?? -1];
+          return {
+            id: service.id,
+            name: service.name,
+            description: service.description,
+            price: servicePrice(service, settings),
+            details: service.minutes + " minutes per person",
+            image: photo ? (
+              <BridalImage
+                photo={photo}
+                sizes="(max-width: 650px) 78vw, (max-width: 980px) 34vw, 30vw"
+              />
+            ) : undefined,
+          };
+        })}
+      />
+    </section>
+  );
+}
+
 export function EditorialHome({
   workspace,
   demo = false,
@@ -72,10 +119,8 @@ export function EditorialHome({
   const { settings, website } = workspace;
   const hero = sectionPhotos("hero");
   const portfolio = bridalPortfolio(website.portfolio);
-  const servicePhotos = sectionPhotos("services");
   const artistPhotos = sectionPhotos("artist");
   const experience = sectionPhotos("experience");
-  const [enquiryImage] = sectionPhotos("enquiry");
   const [finalImage] = sectionPhotos("cta");
   const stock = portfolio.some((photo) => photo.stock);
   const services = workspace.services.filter(
@@ -195,40 +240,7 @@ export function EditorialHome({
           </div>
         </dl>
       </section>
-      <section id="services" className="v2-section v2-services">
-        <header className="v2-section-header">
-          <p className="ed-kicker">The service menu</p>
-          <h2>
-            Makeup, hair <em>&amp; the details</em>
-          </h2>
-          <p>
-            Choose individual services or build a wedding enquiry for your
-            bridal party.{" "}
-            {canTravel &&
-              "Include your venue so we can review travel with you."}
-          </p>
-        </header>
-        <ServicePresentation
-          items={services.map((service) => {
-            const photo = service.image
-              ? { src: service.image, alt: "", section: "services" }
-              : servicePhotos[serviceImages[service.id] ?? -1];
-            return {
-              id: service.id,
-              name: service.name,
-              description: service.description,
-              price: servicePrice(service, settings),
-              details: service.minutes + " minutes per person",
-              image: photo ? (
-                <BridalImage
-                  photo={photo}
-                  sizes="(max-width: 700px) 88vw, 35vw"
-                />
-              ) : undefined,
-            };
-          })}
-        />
-      </section>
+      <ServiceMenu services={services} settings={settings} />
       <section id="portfolio" className="v2-section v2-portfolio">
         <header className="v2-section-header">
           <p className="ed-kicker">Beauty in detail</p>
@@ -346,17 +358,10 @@ export function EditorialHome({
         className="v2-section v2-enquire"
         aria-label="Enquiry engine"
       >
-        <div className="v2-enquire-intro">
-          <header className="v2-section-header">
-            <p className="ed-kicker">Your wedding plans</p>
-            <h2>Your beautiful <em>beginning</em></h2>
-            <p>Tell us about your day, from when you need to be ready to who’s getting ready with you.</p>
-          </header>
-          {enquiryImage && (
-            <EditorialFrame className="v2-enquiry-photo" photo={enquiryImage}
-              sizes="(max-width: 900px) 90vw, 33vw" />
-          )}
-        </div>
+        <header className="v2-section-header">
+          <h2>Your beautiful <em>beginning</em></h2>
+          <p>Tell us about your day and who’s getting ready with you.</p>
+        </header>
         <EmbeddedEnquiry />
       </section>
       <section id="faq" className="v2-section ed-faq">

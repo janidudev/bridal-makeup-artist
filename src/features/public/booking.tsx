@@ -39,6 +39,7 @@ import {
   snapshot,
   uid,
   type Appointment,
+  type Settings,
   type Workspace,
 } from "@/lib/model";
 import { announceEnquiry, commit, useWorkspace } from "@/lib/repository";
@@ -99,22 +100,71 @@ const locationOptions = [
   },
 ] as const;
 type Place = (typeof locationOptions)[number]["id"];
+const DEFAULT_READY_TIME = "10:00";
+const LATEST_READY_MINUTES = 21 * 60;
+const readyPeriods = [
+  { label: "Early morning", before: 8 * 60 },
+  { label: "Morning", before: 12 * 60 },
+  { label: "Afternoon", before: 17 * 60 },
+  { label: "Evening", before: 24 * 60 },
+];
+function readyTimeGroups(
+  settings: Pick<Settings, "locale" | "timeFormat" | "interval" | "earlyBridal">,
+) {
+  const [hour, minute] = (settings.earlyBridal || "05:00")
+    .split(":")
+    .map(Number);
+  const step = Math.max(5, settings.interval || 15);
+  const first = Math.min(hour * 60 + minute, 8 * 60);
+  const format = new Intl.DateTimeFormat(settings.locale, {
+    timeZone: "UTC",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: settings.timeFormat === "12h",
+  });
+  const groups = readyPeriods.map(({ label }) => ({
+    label,
+    times: [] as { value: string; text: string }[],
+  }));
+  const minutes = new Set<number>();
+  for (let at = first; at <= LATEST_READY_MINUTES; at += step) minutes.add(at);
+  const [defaultHour, defaultMinute] = DEFAULT_READY_TIME.split(":").map(Number);
+  minutes.add(defaultHour * 60 + defaultMinute);
+  for (const at of [...minutes].sort((a, b) => a - b)) {
+    const value =
+      String(Math.floor(at / 60)).padStart(2, "0") +
+      ":" +
+      String(at % 60).padStart(2, "0");
+    const group = readyPeriods.findIndex(({ before }) => at < before);
+    groups[group].times.push({
+      value,
+      text: format.format(Date.UTC(2000, 0, 1, 0, at)),
+    });
+  }
+  return groups.filter(({ times }) => times.length);
+}
 type Receipt = Pick<
   Appointment,
   "reference" | "day" | "start" | "readyBy" | "lines"
 >;
 
-export function BookingWizard() {
+export function BookingWizard({ embedded = false }: { embedded?: boolean }) {
   const { workspace, error } = useWorkspace("public");
   if (!workspace) return <Loading error={error} />;
   return (
     <MotionProvider>
-      <Wizard workspace={workspace} />
+      <Wizard workspace={workspace} embedded={embedded} />
     </MotionProvider>
   );
 }
 
-function Wizard({ workspace }: { workspace: Workspace }) {
+function Wizard({
+  workspace,
+  embedded,
+}: {
+  workspace: Workspace;
+  embedded: boolean;
+}) {
   const { settings } = workspace;
   const now = useNow();
   const today = dayOf(now, settings.timezone);
@@ -124,7 +174,7 @@ function Wizard({ workspace }: { workspace: Workspace }) {
   const [direction, setDirection] = useState("forward");
   const [event, setEvent] = useState<Event>("Wedding");
   const [day, setDay] = useState("");
-  const [time, setTime] = useState("");
+  const [time, setTime] = useState(DEFAULT_READY_TIME);
   const [occurrence, setOccurrence] = useState(0);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [place, setPlace] = useState<Place>();
@@ -141,6 +191,7 @@ function Wizard({ workspace }: { workspace: Workspace }) {
   const [receipt, setReceipt] = useState<Receipt>();
   const request = useRef<string | undefined>(undefined);
   const inFlight = useRef(false);
+  const body = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const contact = useForm({
     resolver: zodResolver(contactSchema),
@@ -169,7 +220,7 @@ function Wizard({ workspace }: { workspace: Workspace }) {
         )
           return false;
         // The existing catalogue has a category and bridal flag. Trials have no separate type field.
-      const trial = isTrialService(service);
+        const trial = isTrialService(service);
         return event === "Bridal trial"
           ? trial
           : !trial && (event === "Wedding" || !service.bridal);
@@ -299,12 +350,31 @@ function Wizard({ workspace }: { workspace: Workspace }) {
             .filter(Boolean)
             .join(", ");
 
+  function alignFittedEnquiry() {
+    const shell = body.current?.closest(".v2-enquire, .consultation-page");
+    if (!shell) return false;
+    const viewport = shell.matches(".v2-enquire")
+      ? "(min-height: 650px)"
+      : "(min-width: 720px) and (min-height: 650px)";
+    if (!window.matchMedia(viewport).matches) return false;
+    const header = document
+      .querySelector(".public-header")
+      ?.getBoundingClientRect();
+    const top = shell.getBoundingClientRect().top;
+    const offset = top - (header?.height ?? 0);
+    if (Math.abs(offset) > 1)
+      window.scrollBy({ top: offset, behavior: "instant" });
+    return true;
+  }
+
   function go(next: number) {
     setError("");
     setDirection(next < step ? "back" : "forward");
     setStep(next);
     requestAnimationFrame(() => {
+      body.current?.scrollTo({ top: 0 });
       heading.current?.focus({ preventScroll: true });
+      if (alignFittedEnquiry()) return;
       const top = heading.current?.getBoundingClientRect().top;
       if (top !== undefined && (top < 85 || top > innerHeight / 2))
         heading.current?.scrollIntoView({ block: "start" });
@@ -403,10 +473,12 @@ function Wizard({ workspace }: { workspace: Workspace }) {
 
   return (
     <section className="consultation" aria-label="Booking enquiry">
-      <header className="consultation-header">
-        <p className="ed-kicker">{settings.name}</p>
-        <h1 className="consultation-brand">Booking enquiry</h1>
-      </header>
+      {!embedded && (
+        <header className="consultation-header">
+          <p className="ed-kicker">{settings.name}</p>
+          <h1 className="consultation-brand">Booking enquiry</h1>
+        </header>
+      )}
       {!receipt && (
         <ol className="consultation-progress" aria-label="Enquiry progress">
           {steps.map((label, index) => {
@@ -438,6 +510,15 @@ function Wizard({ workspace }: { workspace: Workspace }) {
       )}
       <form
         className="consultation-form"
+        onFocusCapture={() =>
+          requestAnimationFrame(() => {
+            const actions = body.current?.parentElement
+              ?.querySelector(".consultation-actions")
+              ?.getBoundingClientRect();
+            if (actions && actions.bottom > innerHeight + 1)
+              alignFittedEnquiry();
+          })
+        }
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
@@ -445,683 +526,843 @@ function Wizard({ workspace }: { workspace: Workspace }) {
           else if (step < 4) void advance();
         }}
       >
-        <StepTransition step={step} direction={direction}>
-          <div className="consultation-step">
-            {receipt && (
-              <svg
-                className="consultation-success"
-                width="54"
-                height="54"
-                viewBox="0 0 54 54"
-                aria-hidden="true"
-              >
-                <circle
-                  cx="27"
-                  cy="27"
-                  r="25"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1"
-                />
-                <m.path
-                  d="m16 27 7 7 15-15"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={reduced ? false : { pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.5 }}
-                />
-              </svg>
-            )}
-            <header className="consultation-step-heading">
-              <h2 tabIndex={-1} ref={heading}>
-                {receipt ? "Enquiry received" : headings[step]}
-              </h2>
-              <p>
-                {receipt
-                  ? "Thank you, " +
-                    contact.getValues("name").trim().split(/\s+/)[0] +
-                    "."
-                  : descriptions[step]}
-              </p>
-            </header>
-
-            {step === 0 && (
-              <>
-                <fieldset>
-                  <legend>Event type</legend>
-                  <div className="consultation-events">
-                    {events.map(({ name, icon: Icon }) => (
-                      <label key={name} className="consultation-choice">
-                        <input
-                          type="radio"
-                          name="event"
-                          checked={event === name}
-                          onChange={() => {
-                            setEvent(name);
-                            clearTiming();
-                          }}
-                        />
-                        <Icon size={19} aria-hidden="true" />
-                        <span>{name}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <Field label="Event date">
-                  <Input
-                    type="date"
-                    min={today}
-                    max={lastDay}
-                    value={day}
-                    onChange={(e) => {
-                      setDay(e.target.value);
-                      setOccurrence(0);
-                      clearTiming();
-                    }}
+        <div className="consultation-body" ref={body}>
+          <StepTransition step={step} direction={direction}>
+            <div className="consultation-step" data-receipt={Boolean(receipt)}>
+              {receipt && (
+                <svg
+                  className="consultation-success"
+                  width="54"
+                  height="54"
+                  viewBox="0 0 54 54"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx="27"
+                    cy="27"
+                    r="25"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1"
                   />
-                </Field>
-                <AvailabilityCalendar
-                  workspace={workspace}
-                  item={baseline}
-                  quantities={{}}
-                  bridal={false}
-                  readyTime=""
-                  now={now}
-                  preliminary
-                  onSelect={(selected) => {
-                    setDay(selected);
-                    setOccurrence(0);
-                    clearTiming();
-                  }}
-                />
-                {needsReadyBy ? (
-                  <Field
-                    label="What time do you need to be ready?"
-                    hint="Choose when your hair and makeup need to be finished."
-                  >
-                    <Input
-                      type="time"
-                      value={time}
-                      onChange={(e) => {
-                        setTime(e.target.value);
-                        setOccurrence(0);
-                        clearTiming();
-                      }}
-                    />
-                  </Field>
-                ) : (
-                  <p className="consultation-note">
-                    You’ll choose an appointment time after selecting your
-                    services and location.
-                  </p>
-                )}
-                {instants.length > 1 && (
-                  <Field label="Which occurrence of this local time?">
-                    <select
-                      value={occurrence}
-                      onChange={(e) => {
-                        setOccurrence(Number(e.target.value));
-                        clearTiming();
-                      }}
-                    >
-                      <option value={0}>First occurrence</option>
-                      <option value={1}>Second occurrence</option>
-                    </select>
-                  </Field>
-                )}
-              </>
-            )}
-
-            {step === 1 && (
-              <>
-                <ul className="consultation-services">
-                  {active.map((service) => {
-                    const quantity = quantities[service.id] ?? 0;
-                    return (
-                      <li
-                        key={service.id}
-                        data-selected={quantity > 0 || undefined}
-                      >
-                        <div>
-                          <h3>{service.name}</h3>
-                          <p>{service.description}</p>
-                          <strong>{servicePrice(service, settings)}</strong>
-                        </div>
-                        <div
-                          className="consultation-quantity"
-                          aria-label={service.name + " quantity"}
-                        >
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            disabled={!quantity}
-                            aria-label={"Remove one " + service.name}
-                            onClick={() => {
-                              setQuantities((old) => ({
-                                ...old,
-                                [service.id]: quantity - 1,
-                              }));
-                              clearTiming();
-                            }}
-                          >
-                            <Minus />
-                          </Button>
-                          <m.span
-                            key={quantity}
-                            initial={reduced ? false : { scale: 0.88 }}
-                            animate={{ scale: 1 }}
-                            transition={{
-                              type: "spring",
-                              stiffness: 420,
-                              damping: 28,
-                            }}
-                          >
-                            {quantity}
-                          </m.span>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="icon"
-                            disabled={quantity >= service.max}
-                            aria-label={
-                              (quantity ? "Add one " : "Add ") + service.name
-                            }
-                            onClick={() => {
-                              setQuantities((old) => ({
-                                ...old,
-                                [service.id]: quantity + 1,
-                              }));
-                              clearTiming();
-                            }}
-                          >
-                            <Plus />
-                          </Button>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {!active.length && (
-                  <p className="consultation-note">
-                    No services are listed for this event type. Choose another
-                    event or{" "}
-                    <a href={"mailto:" + settings.email}>contact the studio</a>.
-                  </p>
-                )}
-                <div className="consultation-estimate" role="status">
-                  <span>
-                    {count} {count === 1 ? "service" : "services"} · Estimated
-                    service total
-                  </span>
-                  <m.strong
-                    key={total}
-                    initial={reduced ? false : { opacity: 0.68, y: 3 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.14 }}
-                  >
-                    {total}
-                  </m.strong>
-                  <p>
-                    Final pricing will be confirmed by the studio.
-                    {canMobile && " Travel may be quoted separately."}
-                  </p>
-                </div>
-              </>
-            )}
-
-            {step === 2 && (
-              <>
-                <fieldset>
-                  <legend className="sr-only">Getting-ready location</legend>
-                  <div className="consultation-places">
-                    {locationOptions
-                      .filter(({ id }) =>
-                        id === "studio"
-                          ? canStudio
-                          : id === "mobile"
-                            ? canMobile
-                            : canStudio || canMobile,
-                      )
-                      .map(({ id, label, detail, icon: Icon }) => (
-                        <label key={id} className="consultation-choice">
-                          <input
-                            type="radio"
-                            name="place"
-                            checked={currentPlace === id}
-                            onChange={() => {
-                              setPlace(id);
-                              clearTiming();
-                            }}
-                          />
-                          <Icon size={19} aria-hidden="true" />
-                          <span>
-                            <strong>{label}</strong>
-                            <small>
-                              {id === "studio" && settings.address
-                                ? settings.address
-                                : detail}
-                            </small>
-                          </span>
-                        </label>
-                      ))}
-                  </div>
-                </fieldset>
-                <AnimatePresence initial={false}>
-                  {currentPlace === "mobile" && (
-                    <m.div
-                      className="consultation-address"
-                      initial={reduced ? false : { opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={reduced ? undefined : { opacity: 0, height: 0 }}
-                      transition={{ duration: 0.19 }}
-                    >
-                      <Field
-                        label="Venue name (optional)"
-                        hint="A venue name or suburb is enough for an approximate location."
-                      >
-                        <Input
-                          maxLength={120}
-                          value={address.venue}
-                          onChange={(e) => {
-                            setAddress({ ...address, venue: e.target.value });
-                            clearTiming();
-                          }}
-                        />
-                      </Field>
-                      <Field label="Street address">
-                        <Input
-                          autoComplete="street-address"
-                          maxLength={160}
-                          value={address.street}
-                          onChange={(e) => {
-                            setAddress({ ...address, street: e.target.value });
-                            clearTiming();
-                          }}
-                        />
-                      </Field>
-                      <div className="consultation-pair">
-                        <Field label="Suburb">
-                          <Input
-                            autoComplete="address-level2"
-                            maxLength={120}
-                            value={address.suburb}
-                            onChange={(e) => {
-                              setAddress({
-                                ...address,
-                                suburb: e.target.value,
-                              });
-                              clearTiming();
-                            }}
-                          />
-                        </Field>
-                        <Field label="Postcode">
-                          <Input
-                            autoComplete="postal-code"
-                            inputMode="numeric"
-                            maxLength={16}
-                            value={address.postcode}
-                            onChange={(e) => {
-                              setAddress({
-                                ...address,
-                                postcode: e.target.value,
-                              });
-                              clearTiming();
-                            }}
-                          />
-                        </Field>
-                      </div>
-                    </m.div>
-                  )}
-                </AnimatePresence>
-                <div className="consultation-timing" aria-live="polite">
-                  {locationStatus ? (
-                    <p className="consultation-note">
-                      The studio will review your date and discuss the location
-                      with you before confirming a time.
+                  <m.path
+                    d="m16 27 7 7 15-15"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    initial={reduced ? false : { pathLength: 0 }}
+                    animate={{ pathLength: 1 }}
+                    transition={{ duration: 0.18 }}
+                  />
+                </svg>
+              )}
+              <div className="consultation-columns" data-step={step}>
+                <div className="consultation-column">
+                  <header className="consultation-step-heading">
+                    <h2 tabIndex={-1} ref={heading}>
+                      {receipt ? "Enquiry received" : headings[step]}
+                    </h2>
+                    <p>
+                      {receipt
+                        ? "Thank you, " +
+                          contact.getValues("name").trim().split(/\s+/)[0] +
+                          "."
+                        : descriptions[step]}
                     </p>
-                  ) : quote.pending ? (
-                    <p className="consultation-note">
-                      Checking times for your services…
-                    </p>
-                  ) : slots.length ? (
+                  </header>
+
+                  {step === 0 && (
                     <>
-                      <h3>
-                        {needsReadyBy
-                          ? "Suggested start time"
-                          : "Choose an appointment time"}
-                      </h3>
-                      <div className="slot-grid">
-                        {(showAll
-                          ? slots
-                          : slots.filter(
-                              (slot, index) =>
-                                index < 6 || slot === chosenStart,
-                            )
-                        ).map((slot) => (
-                          <Button
-                            key={slot}
-                            type="button"
-                            variant={
-                              chosenStart === slot ? "default" : "outline"
-                            }
-                            aria-pressed={chosenStart === slot}
-                            onClick={() => {
-                              setStart(slot);
-                              setManual(false);
+                      <fieldset>
+                        <legend>Event type</legend>
+                        <div className="consultation-events">
+                          {events.map(({ name, icon: Icon }) => (
+                            <label key={name} className="consultation-choice">
+                              <input
+                                type="radio"
+                                name="event"
+                                checked={event === name}
+                                onChange={() => {
+                                  setEvent(name);
+                                  clearTiming();
+                                }}
+                              />
+                              <Icon size={19} aria-hidden="true" />
+                              <span>{name}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                      <p className="consultation-selected-date">
+                        {day && validDay
+                          ? dateLabel(day, settings, {
+                              weekday: "long",
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            })
+                          : "Choose your event date in the calendar."}
+                      </p>
+                      {needsReadyBy ? (
+                        <Field
+                          label="What time do you need to be ready?"
+                          hint="Choose when your hair and makeup need to be finished."
+                        >
+                          <select
+                            className="consultation-time-select"
+                            value={time}
+                            onChange={(e) => {
+                              setTime(e.target.value);
+                              setOccurrence(0);
+                              clearTiming();
                             }}
                           >
-                            {timeLabel(slot, settings)}
-                          </Button>
-                        ))}
-                      </div>
-                      {slots.length > 6 && (
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          aria-expanded={showAll}
-                          onClick={() => setShowAll(!showAll)}
-                        >
-                          {showAll ? "Show fewer times" : "Show all times"}
-                        </Button>
+                            {readyTimeGroups(settings).map(
+                              ({ label, times }) => (
+                                <optgroup label={label} key={label}>
+                                  {times.map(({ value, text }) => (
+                                    <option value={value} key={value}>
+                                      {text}
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              ),
+                            )}
+                          </select>
+                        </Field>
+                      ) : (
+                        <p className="consultation-note">
+                          You’ll choose an appointment time after selecting your
+                          services and location.
+                        </p>
+                      )}
+                      {instants.length > 1 && (
+                        <Field label="Which occurrence of this local time?">
+                          <select
+                            value={occurrence}
+                            onChange={(e) => {
+                              setOccurrence(Number(e.target.value));
+                              clearTiming();
+                            }}
+                          >
+                            <option value={0}>First occurrence</option>
+                            <option value={1}>Second occurrence</option>
+                          </select>
+                        </Field>
                       )}
                     </>
-                  ) : (
-                    <p className="consultation-note">
-                      {quote.error
-                        ? "We couldn’t check exact times."
-                        : "We couldn’t find a time for your selections."}{" "}
-                      You can ask the studio to review your request.
-                    </p>
                   )}
-                  {!locationStatus && !quote.pending && (
-                    <label className="consultation-check">
-                      <input
-                        type="checkbox"
-                        checked={manual}
-                        onChange={(e) => setManual(e.target.checked)}
-                      />
-                      Send a special request for manual review
-                    </label>
-                  )}
-                </div>
-              </>
-            )}
 
-            {step === 3 && (
-              <>
-                <div className="consultation-contact">
-                  {(
-                    [
-                      ["name", "Full name", "text", "name"],
-                      ["email", "Email address", "email", "email"],
-                      ["phone", "Phone number", "tel", "tel"],
-                    ] as const
-                  ).map(([name, label, type, autoComplete]) => {
-                    const message = contact.formState.errors[name]?.message;
-                    return (
-                      <div key={name} className="field">
-                        <label htmlFor={"consultation-" + name}>{label}</label>
-                        <Input
-                          id={"consultation-" + name}
-                          autoComplete={autoComplete}
-                          type={type}
-                          aria-invalid={!!message}
-                          aria-describedby={
-                            message ? "consultation-error-" + name : undefined
-                          }
-                          required
-                          {...contact.register(name)}
-                        />
-                        {message && (
-                          <small
-                            role="alert"
-                            className="field-error"
-                            id={"consultation-error-" + name}
-                          >
-                            {message}
-                          </small>
-                        )}
-                      </div>
-                    );
-                  })}
-                  <Field label="Anything else we should know? (optional)">
-                    <textarea
-                      maxLength={1500}
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                    />
-                  </Field>
-                </div>
-                <details>
-                  <summary>Attach inspiration photos (optional)</summary>
-                  <Field
-                    label="Inspiration photos"
-                    hint="Up to three JPG, PNG or WebP images, 5 MB per file."
-                  >
-                    <Input
-                      type="file"
-                      disabled={photoBusy || photos.length >= 3}
-                      multiple
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={async (e) => {
-                        const files = Array.from(e.target.files ?? []);
-                        e.target.value = "";
-                        setError("");
-                        setPhotoBusy(true);
-                        try {
-                          const next = await Promise.all(
-                            files.slice(0, 3 - photos.length).map(readPhoto),
+                  {step === 1 && (
+                    <>
+                      <ul className="consultation-services">
+                        {active.map((service) => {
+                          const quantity = quantities[service.id] ?? 0;
+                          return (
+                            <li
+                              key={service.id}
+                              data-selected={quantity > 0 || undefined}
+                            >
+                              <div>
+                                <h3>{service.name}</h3>
+                                <strong>
+                                  {servicePrice(service, settings)}
+                                </strong>
+                                {service.description && (
+                                  <details className="consultation-service-details">
+                                    <summary
+                                      aria-label={"About " + service.name}
+                                    >
+                                      Details
+                                    </summary>
+                                    <p>{service.description}</p>
+                                  </details>
+                                )}
+                              </div>
+                              <div
+                                className="consultation-quantity"
+                                aria-label={service.name + " quantity"}
+                              >
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  disabled={!quantity}
+                                  aria-label={"Remove one " + service.name}
+                                  onClick={() => {
+                                    setQuantities((old) => ({
+                                      ...old,
+                                      [service.id]: quantity - 1,
+                                    }));
+                                    clearTiming();
+                                  }}
+                                >
+                                  <Minus />
+                                </Button>
+                                <m.span
+                                  key={quantity}
+                                  initial={reduced ? false : { scale: 0.88 }}
+                                  animate={{ scale: 1 }}
+                                  transition={{
+                                    type: "spring",
+                                    stiffness: 420,
+                                    damping: 28,
+                                  }}
+                                >
+                                  {quantity}
+                                </m.span>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  disabled={quantity >= service.max}
+                                  aria-label={
+                                    (quantity ? "Add one " : "Add ") +
+                                    service.name
+                                  }
+                                  onClick={() => {
+                                    setQuantities((old) => ({
+                                      ...old,
+                                      [service.id]: quantity + 1,
+                                    }));
+                                    clearTiming();
+                                  }}
+                                >
+                                  <Plus />
+                                </Button>
+                              </div>
+                            </li>
                           );
-                          setPhotos((current) =>
-                            [...current, ...next].slice(0, 3),
-                          );
-                        } catch (err) {
-                          setError(
-                            err instanceof Error
-                              ? err.message
-                              : "Photos could not be read.",
-                          );
-                        } finally {
-                          setPhotoBusy(false);
-                        }
-                      }}
-                    />
-                  </Field>
-                  <div className="flex flex-wrap gap-2">
-                    {photos.map((photo, index) => (
-                      <div key={index} className="relative">
-                        <Media
-                          src={photo}
-                          alt={"Inspiration " + (index + 1)}
-                          className="size-20 rounded-lg object-cover"
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          className="absolute right-0 top-0"
-                          aria-label={"Remove image " + (index + 1)}
-                          onClick={() =>
-                            setPhotos((current) =>
-                              current.filter((_, i) => i !== index),
+                        })}
+                      </ul>
+                      {!active.length && (
+                        <p className="consultation-note">
+                          No services are listed for this event type. Choose
+                          another event or{" "}
+                          <a href={"mailto:" + settings.email}>
+                            contact the studio
+                          </a>
+                          .
+                        </p>
+                      )}
+                    </>
+                  )}
+
+                  {step === 2 && (
+                    <>
+                      <fieldset>
+                        <legend className="sr-only">
+                          Getting-ready location
+                        </legend>
+                        <div className="consultation-places">
+                          {locationOptions
+                            .filter(({ id }) =>
+                              id === "studio"
+                                ? canStudio
+                                : id === "mobile"
+                                  ? canMobile
+                                  : canStudio || canMobile,
                             )
-                          }
-                        >
-                          <Trash2 />
-                        </Button>
+                            .map(({ id, label, detail, icon: Icon }) => (
+                              <label key={id} className="consultation-choice">
+                                <input
+                                  type="radio"
+                                  name="place"
+                                  checked={currentPlace === id}
+                                  onChange={() => {
+                                    setPlace(id);
+                                    clearTiming();
+                                  }}
+                                />
+                                <Icon size={19} aria-hidden="true" />
+                                <span>
+                                  <strong>{label}</strong>
+                                  <small>
+                                    {id === "studio" && settings.address
+                                      ? settings.address
+                                      : detail}
+                                  </small>
+                                </span>
+                              </label>
+                            ))}
+                        </div>
+                      </fieldset>
+                    </>
+                  )}
+
+                  {step === 3 && (
+                    <>
+                      <div className="consultation-contact">
+                        {(
+                          [
+                            ["name", "Full name", "text", "name"],
+                            ["email", "Email address", "email", "email"],
+                            ["phone", "Phone number", "tel", "tel"],
+                          ] as const
+                        ).map(([name, label, type, autoComplete]) => {
+                          const message =
+                            contact.formState.errors[name]?.message;
+                          return (
+                            <div key={name} className="field">
+                              <label htmlFor={"consultation-" + name}>
+                                {label}
+                              </label>
+                              <Input
+                                id={"consultation-" + name}
+                                autoComplete={autoComplete}
+                                type={type}
+                                aria-invalid={!!message}
+                                aria-describedby={
+                                  message
+                                    ? "consultation-error-" + name
+                                    : undefined
+                                }
+                                required
+                                {...contact.register(name, {
+                                  onChange: () => {
+                                    if (message) void contact.trigger(name);
+                                  },
+                                })}
+                              />
+                              {message && (
+                                <small
+                                  role="alert"
+                                  className="field-error"
+                                  id={"consultation-error-" + name}
+                                >
+                                  {message}
+                                </small>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
-                    ))}
-                  </div>
-                </details>
-                <p className="consultation-note">
-                  No payment is required today. Your artist will review your
-                  enquiry and provide a personalised quotation.
-                </p>
-                <div className="consultation-agreement">
-                  <label className="consultation-check">
-                    <input
-                      type="checkbox"
-                      checked={policy}
-                      onChange={(e) => setPolicy(e.target.checked)}
-                    />
-                    I’ve read and accept the enquiry terms and privacy
-                    information.
-                  </label>
-                  <div>
-                    {settings.policy && (
-                      <a
-                        href="#enquiry-terms"
-                        onClick={() => openPolicy("enquiry-terms")}
-                      >
-                        Enquiry terms
-                      </a>
-                    )}
-                    <a
-                      href="#enquiry-privacy"
-                      onClick={() => openPolicy("enquiry-privacy")}
-                    >
-                      Privacy information
-                    </a>
-                  </div>
-                </div>
-              </>
-            )}
-
-            {step === 4 && (
-              <>
-                <div className="consultation-review">
-                  {[
-                    <Fragment key="event">
-                      {event} · {dateLabel(day, settings)}
-                      <br />
-                      {readyBy
-                        ? "Ready by " + timeLabel(readyBy, settings)
-                        : chosenStart && timeLabel(chosenStart, settings)}
-                    </Fragment>,
-                    <ul key="services">
-                      {lines.map((line) => (
-                        <li key={line.serviceId}>
-                          <span>
-                            {line.quantity} × {line.name}
-                          </span>
-                          <strong>{estimateLabel([line], settings)}</strong>
-                        </li>
-                      ))}
-                    </ul>,
-                    <Fragment key="location">
-                      {locationText}
-                      {locationStatus === "approximate" && (
-                        <>
-                          <br />
-                          Approximate location
-                        </>
-                      )}
-                    </Fragment>,
-                    <Fragment key="contact">
-                      {contact.getValues("name")}
-                      <br />
-                      {contact.getValues("email")}
-                      <br />
-                      {contact.getValues("phone")}
-                      {notes && (
-                        <div className="consultation-review-notes">{notes}</div>
-                      )}
-                    </Fragment>,
-                  ].map((content, index) => (
-                    <m.section
-                      key={steps[index]}
-                      initial={reduced ? false : { opacity: 0.8, y: 3 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.14,
-                        delay: reduced ? 0 : 0.02 * index,
-                      }}
-                    >
-                      <header>
-                        <h3>
-                          {
-                            [
-                              "Your event",
-                              "Your services",
-                              "Location",
-                              "Contact details",
-                            ][index]
-                          }
-                        </h3>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          disabled={busy}
-                          aria-label={"Edit " + steps[index].toLowerCase()}
-                          onClick={() => go(index)}
+                      <details>
+                        <summary>Add a note (optional)</summary>
+                        <Field label="Anything else we should know?">
+                          <textarea
+                            maxLength={1500}
+                            value={notes}
+                            onChange={(e) => setNotes(e.target.value)}
+                          />
+                        </Field>
+                      </details>
+                      <details>
+                        <summary>Attach inspiration photos (optional)</summary>
+                        <Field
+                          label="Inspiration photos"
+                          hint="Up to three JPG, PNG or WebP images, 5 MB per file."
                         >
-                          Edit
-                        </Button>
-                      </header>
-                      <div>{content}</div>
-                    </m.section>
-                  ))}
-                </div>
-                <div className="consultation-estimate">
-                  <span>Estimated total</span>
-                  <strong>{total}</strong>
-                </div>
-                <p className="consultation-note">
-                  Sending this enquiry does not confirm a booking. The studio
-                  will contact you before reserving your appointment.
-                </p>
-              </>
-            )}
+                          <Input
+                            type="file"
+                            disabled={photoBusy || photos.length >= 3}
+                            multiple
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={async (e) => {
+                              const files = Array.from(e.target.files ?? []);
+                              e.target.value = "";
+                              setError("");
+                              setPhotoBusy(true);
+                              try {
+                                const next = await Promise.all(
+                                  files
+                                    .slice(0, 3 - photos.length)
+                                    .map(readPhoto),
+                                );
+                                setPhotos((current) =>
+                                  [...current, ...next].slice(0, 3),
+                                );
+                              } catch (err) {
+                                setError(
+                                  err instanceof Error
+                                    ? err.message
+                                    : "Photos could not be read.",
+                                );
+                              } finally {
+                                setPhotoBusy(false);
+                              }
+                            }}
+                          />
+                        </Field>
+                        <div className="flex flex-wrap gap-2">
+                          {photos.map((photo, index) => (
+                            <div key={index} className="relative">
+                              <Media
+                                src={photo}
+                                alt={"Inspiration " + (index + 1)}
+                                className="size-20 rounded-lg object-cover"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                className="absolute right-0 top-0"
+                                aria-label={"Remove image " + (index + 1)}
+                                onClick={() =>
+                                  setPhotos((current) =>
+                                    current.filter((_, i) => i !== index),
+                                  )
+                                }
+                              >
+                                <Trash2 />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      </details>
+                      <div className="consultation-agreement">
+                        <label className="consultation-check">
+                          <input
+                            type="checkbox"
+                            checked={policy}
+                            onChange={(e) => setPolicy(e.target.checked)}
+                          />
+                          I’ve read and accept the enquiry terms and privacy
+                          information.
+                        </label>
+                        <div>
+                          {settings.policy && (
+                            <a
+                              href="#enquiry-terms"
+                              onClick={() => openPolicy("enquiry-terms")}
+                            >
+                              Enquiry terms
+                            </a>
+                          )}
+                          <a
+                            href="#enquiry-privacy"
+                            onClick={() => openPolicy("enquiry-privacy")}
+                          >
+                            Privacy information
+                          </a>
+                        </div>
+                      </div>
+                    </>
+                  )}
 
-            {receipt && (
-              <>
-                <dl className="consultation-receipt">
-                  <div>
-                    <dt>Enquiry reference</dt>
-                    <dd>{receipt.reference}</dd>
+                  {step === 4 && (
+                    <>
+                      <div className="consultation-review">
+                        {[
+                          <Fragment key="event">
+                            {event} · {dateLabel(day, settings)}
+                            <br />
+                            {readyBy
+                              ? "Ready by " + timeLabel(readyBy, settings)
+                              : chosenStart && timeLabel(chosenStart, settings)}
+                          </Fragment>,
+                          <ul key="services">
+                            {lines.map((line) => (
+                              <li key={line.serviceId}>
+                                <span>
+                                  {line.quantity} × {line.name}
+                                </span>
+                                <strong>
+                                  {estimateLabel([line], settings)}
+                                </strong>
+                              </li>
+                            ))}
+                          </ul>,
+                          <Fragment key="location">
+                            {locationText}
+                            {locationStatus === "approximate" && (
+                              <>
+                                <br />
+                                Approximate location
+                              </>
+                            )}
+                          </Fragment>,
+                          <Fragment key="contact">
+                            {contact.getValues("name")}
+                            <br />
+                            {contact.getValues("email")}
+                            <br />
+                            {contact.getValues("phone")}
+                            {notes && (
+                              <div className="consultation-review-notes">
+                                {notes}
+                              </div>
+                            )}
+                          </Fragment>,
+                        ].map((content, index) => (
+                          <m.section
+                            key={steps[index]}
+                            initial={reduced ? false : { opacity: 0.8, y: 3 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{
+                              duration: 0.14,
+                              delay: reduced ? 0 : 0.02 * index,
+                            }}
+                          >
+                            <header>
+                              <h3>
+                                {
+                                  [
+                                    "Your event",
+                                    "Your services",
+                                    "Location",
+                                    "Contact details",
+                                  ][index]
+                                }
+                              </h3>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                disabled={busy}
+                                aria-label={
+                                  "Edit " + steps[index].toLowerCase()
+                                }
+                                onClick={() => go(index)}
+                              >
+                                Edit
+                              </Button>
+                            </header>
+                            <div>{content}</div>
+                          </m.section>
+                        ))}
+                      </div>
+                      <div className="consultation-estimate">
+                        <span>Estimated total</span>
+                        <strong>{total}</strong>
+                      </div>
+                      <p className="consultation-note">
+                        Sending this enquiry does not confirm a booking. The
+                        studio will contact you before reserving your
+                        appointment.
+                      </p>
+                    </>
+                  )}
+
+                  {receipt && (
+                    <>
+                      <dl className="consultation-receipt">
+                        <div>
+                          <dt>Enquiry reference</dt>
+                          <dd>{receipt.reference}</dd>
+                        </div>
+                        <div>
+                          <dt>Event date</dt>
+                          <dd>{dateLabel(receipt.day, settings)}</dd>
+                        </div>
+                        <div>
+                          <dt>Service duration</dt>
+                          <dd>
+                            <Duration value={minutesOf(receipt)} />
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>Estimated service total</dt>
+                          <dd>{total}</dd>
+                        </div>
+                        <div>
+                          <dt>Status</dt>
+                          <dd>Awaiting studio review</dd>
+                        </div>
+                      </dl>
+                      <p>
+                        The studio will review your plans and get in touch using
+                        the contact details you supplied.
+                      </p>
+                      <Button asChild>
+                        <Link href="/#home">
+                          Return to website <ArrowRight />
+                        </Link>
+                      </Button>
+                    </>
+                  )}
+                </div>
+                {step < 4 && (
+                  <div className="consultation-column consultation-side">
+                    {step === 0 && (
+                      <>
+                        <AvailabilityCalendar
+                          workspace={workspace}
+                          item={baseline}
+                          quantities={{}}
+                          bridal={false}
+                          readyTime=""
+                          now={now}
+                          preliminary
+                          onSelect={(selected) => {
+                            setDay(selected);
+                            setOccurrence(0);
+                            clearTiming();
+                          }}
+                        />
+                        <details className="consultation-direct-date">
+                          <summary>Enter a date directly</summary>
+                          <Field label="Event date">
+                            <Input
+                              type="date"
+                              min={today}
+                              max={lastDay}
+                              value={day}
+                              onChange={(e) => {
+                                setDay(e.target.value);
+                                setOccurrence(0);
+                                clearTiming();
+                              }}
+                            />
+                          </Field>
+                        </details>
+                      </>
+                    )}
+                    {step === 1 && (
+                      <>
+                        <EnquiryServices lines={lines} settings={settings} />
+                        <div className="consultation-estimate" role="status">
+                          <span>
+                            {count} {count === 1 ? "service" : "services"} ·
+                            Estimated service total
+                          </span>
+                          <m.strong
+                            key={total}
+                            initial={reduced ? false : { opacity: 0.68, y: 3 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.14 }}
+                          >
+                            {total}
+                          </m.strong>
+                          <p>
+                            Final pricing will be confirmed by the studio.
+                            {canMobile && " Travel may be quoted separately."}
+                          </p>
+                        </div>
+                        <p>
+                          Appointment timing depends on your services and where
+                          you’ll get ready.
+                        </p>
+                      </>
+                    )}
+                    {step === 2 && (
+                      <>
+                        <h3>
+                          {currentPlace === "mobile"
+                            ? "Venue and timing"
+                            : "Appointment timing"}
+                        </h3>
+                        <AnimatePresence initial={false}>
+                          {currentPlace === "mobile" && (
+                            <m.div
+                              className="consultation-address"
+                              initial={
+                                reduced ? false : { opacity: 0, height: 0 }
+                              }
+                              animate={{ opacity: 1, height: "auto" }}
+                              exit={
+                                reduced ? undefined : { opacity: 0, height: 0 }
+                              }
+                              transition={{ duration: 0.16 }}
+                            >
+                              <Field
+                                label="Venue name (optional)"
+                                hint="A venue name or suburb is enough for an approximate location."
+                              >
+                                <Input
+                                  maxLength={120}
+                                  value={address.venue}
+                                  onChange={(e) => {
+                                    setAddress({
+                                      ...address,
+                                      venue: e.target.value,
+                                    });
+                                    clearTiming();
+                                  }}
+                                />
+                              </Field>
+                              <Field label="Street address">
+                                <Input
+                                  autoComplete="street-address"
+                                  maxLength={160}
+                                  value={address.street}
+                                  onChange={(e) => {
+                                    setAddress({
+                                      ...address,
+                                      street: e.target.value,
+                                    });
+                                    clearTiming();
+                                  }}
+                                />
+                              </Field>
+                              <div className="consultation-pair">
+                                <Field label="Suburb">
+                                  <Input
+                                    autoComplete="address-level2"
+                                    maxLength={120}
+                                    value={address.suburb}
+                                    onChange={(e) => {
+                                      setAddress({
+                                        ...address,
+                                        suburb: e.target.value,
+                                      });
+                                      clearTiming();
+                                    }}
+                                  />
+                                </Field>
+                                <Field label="Postcode">
+                                  <Input
+                                    autoComplete="postal-code"
+                                    inputMode="numeric"
+                                    maxLength={16}
+                                    value={address.postcode}
+                                    onChange={(e) => {
+                                      setAddress({
+                                        ...address,
+                                        postcode: e.target.value,
+                                      });
+                                      clearTiming();
+                                    }}
+                                  />
+                                </Field>
+                              </div>
+                              <details className="consultation-direct-date">
+                                <summary>
+                                  Access or parking instructions (optional)
+                                </summary>
+                                <Field label="Location instructions">
+                                  <Input
+                                    maxLength={500}
+                                    value={address.instructions}
+                                    onChange={(e) =>
+                                      setAddress({
+                                        ...address,
+                                        instructions: e.target.value,
+                                      })
+                                    }
+                                  />
+                                </Field>
+                              </details>
+                            </m.div>
+                          )}
+                        </AnimatePresence>
+                        <div className="consultation-timing" aria-live="polite">
+                          {locationStatus ? (
+                            <p className="consultation-note">
+                              The studio will review your date and discuss the
+                              location with you before confirming a time.
+                            </p>
+                          ) : quote.pending ? (
+                            <p className="consultation-note">
+                              Checking times for your services…
+                            </p>
+                          ) : slots.length ? (
+                            <>
+                              <h3>
+                                {needsReadyBy
+                                  ? "Suggested start time"
+                                  : "Choose an appointment time"}
+                              </h3>
+                              <div className="slot-grid">
+                                {(showAll
+                                  ? slots
+                                  : slots.filter(
+                                      (slot, index) =>
+                                        index < 6 || slot === chosenStart,
+                                    )
+                                ).map((slot) => (
+                                  <Button
+                                    key={slot}
+                                    type="button"
+                                    variant={
+                                      chosenStart === slot
+                                        ? "default"
+                                        : "outline"
+                                    }
+                                    aria-pressed={chosenStart === slot}
+                                    onClick={() => {
+                                      setStart(slot);
+                                      setManual(false);
+                                    }}
+                                  >
+                                    {timeLabel(slot, settings)}
+                                  </Button>
+                                ))}
+                              </div>
+                              {slots.length > 6 && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  aria-expanded={showAll}
+                                  onClick={() => setShowAll(!showAll)}
+                                >
+                                  {showAll
+                                    ? "Show fewer times"
+                                    : "Show all times"}
+                                </Button>
+                              )}
+                            </>
+                          ) : (
+                            <p className="consultation-note">
+                              {quote.error
+                                ? "We couldn’t check exact times."
+                                : "We couldn’t find a time for your selections."}{" "}
+                              You can ask the studio to review your request.
+                            </p>
+                          )}
+                          {!locationStatus && !quote.pending && (
+                            <label className="consultation-check">
+                              <input
+                                type="checkbox"
+                                checked={manual}
+                                onChange={(e) => setManual(e.target.checked)}
+                              />
+                              Send a special request for manual review
+                            </label>
+                          )}
+                        </div>
+                      </>
+                    )}
+                    {step === 3 && (
+                      <>
+                        <h3>Your enquiry at a glance</h3>
+                        <dl className="consultation-details-summary">
+                          <div>
+                            <dt>Event</dt>
+                            <dd>
+                              {event} · {dateLabel(day, settings)}
+                            </dd>
+                          </div>
+                          {readyBy && (
+                            <div>
+                              <dt>Ready by</dt>
+                              <dd>{timeLabel(readyBy, settings)}</dd>
+                            </div>
+                          )}
+                          {chosenStart && !manual && (
+                            <div>
+                              <dt>Appointment time</dt>
+                              <dd>{timeLabel(chosenStart, settings)}</dd>
+                            </div>
+                          )}
+                          <div>
+                            <dt>Location</dt>
+                            <dd>{locationText}</dd>
+                          </div>
+                        </dl>
+                        <EnquiryServices lines={lines} settings={settings} />
+                        <div className="consultation-estimate">
+                          <span>Estimated total</span>
+                          <strong>{total}</strong>
+                        </div>
+                        <p className="consultation-note">
+                          No payment is required today. Your artist will review
+                          your enquiry and provide a personalised quotation.
+                        </p>
+                      </>
+                    )}
                   </div>
-                  <div>
-                    <dt>Event date</dt>
-                    <dd>{dateLabel(receipt.day, settings)}</dd>
-                  </div>
-                  <div>
-                    <dt>Service duration</dt>
-                    <dd>
-                      <Duration value={minutesOf(receipt)} />
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Estimated service total</dt>
-                    <dd>{total}</dd>
-                  </div>
-                  <div>
-                    <dt>Status</dt>
-                    <dd>Awaiting studio review</dd>
-                  </div>
-                </dl>
-                <p>
-                  The studio will review your plans and get in touch using the
-                  contact details you supplied.
-                </p>
-                <Button asChild>
-                  <Link href="/#home">
-                    Return to website <ArrowRight />
-                  </Link>
-                </Button>
-              </>
-            )}
-            {error && (
-              <p className="consultation-error" role="alert">
-                {error}
-              </p>
-            )}
-          </div>
-        </StepTransition>
+                )}
+              </div>
+            </div>
+          </StepTransition>
+        </div>
+        {error && (
+          <p className="consultation-error" role="alert">
+            {error}
+          </p>
+        )}
         {!receipt && (
           <footer className="consultation-actions">
             {step > 0 ? (
@@ -1165,4 +1406,39 @@ function Wizard({ workspace }: { workspace: Workspace }) {
 function openPolicy(id: string) {
   const details = document.getElementById(id);
   if (details instanceof HTMLDetailsElement) details.open = true;
+}
+function EnquiryServices({
+  lines,
+  settings,
+}: {
+  lines: Appointment["lines"];
+  settings: Workspace["settings"];
+}) {
+  return (
+    <section className="consultation-selection" aria-label="Selected services">
+      <h3>Selected services</h3>
+      {lines.length ? (
+        <>
+          <ul>
+            {lines.map((line) => (
+              <li key={line.serviceId}>
+                <span>
+                  {line.quantity} × {line.name}
+                </span>
+                <strong>{estimateLabel([line], settings)}</strong>
+              </li>
+            ))}
+          </ul>
+          <p aria-live="polite">
+            Estimated duration{" "}
+            <strong>
+              <Duration value={minutesOf({ lines })} />
+            </strong>
+          </p>
+        </>
+      ) : (
+        <p>Choose a service to see your estimate.</p>
+      )}
+    </section>
+  );
 }

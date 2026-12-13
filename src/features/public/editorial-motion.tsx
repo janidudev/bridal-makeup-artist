@@ -29,7 +29,6 @@ export function EditorialImageMotion({
   pace?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
@@ -41,7 +40,7 @@ export function EditorialImageMotion({
       <m.div
         ref={ref}
         className="ed-image-motion"
-        style={reduced || !pace ? undefined : { y }}
+        style={pace ? { y } : undefined}
       >
         {children}
       </m.div>
@@ -50,7 +49,6 @@ export function EditorialImageMotion({
 }
 export function ScrollLinkedSection({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start 85%", "end 48%"],
@@ -61,7 +59,7 @@ export function ScrollLinkedSection({ children }: { children: ReactNode }) {
         <m.span
           className="v2-scroll-line"
           aria-hidden="true"
-          style={{ scaleY: reduced ? 1 : scrollYProgress }}
+          style={{ scaleY: scrollYProgress }}
         />
         {children}
       </div>

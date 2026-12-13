@@ -1,12 +1,12 @@
 [
   {
-    "src": "/images/bridal/hero/pearl-veil-portrait.webp",
-    "alt": "selective focus photo woman wearing wedding veil",
+    "src": "/images/bridal/hero/hero-1.webp",
+    "alt": "A smiling bride and groom in novelty bride and groom sunglasses, holding a white bouquet",
     "section": "hero"
   },
   {
-    "src": "/images/bridal/hero/sunlit-veil-portrait.webp",
-    "alt": "a woman in a white dress and veil smiling",
+    "src": "/images/bridal/hero/hero-2.webp",
+    "alt": "A makeup artist applying lip colour to a bride in a lace robe by a window",
     "section": "hero"
   },
   {
@@ -148,5 +148,65 @@
     "src": "/images/bridal/footer/bridal-accessories.webp",
     "alt": "A bride's shoes, bouquet, and wedding dress laid out on the floor",
     "section": "footer"
+  },
+  {
+    "src": "/images/bridal/gallery/tiara-and-hair-finishing.webp",
+    "alt": "An artist settling a tiara into a bride's styled hair",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/window-light-hairstyling.webp",
+    "alt": "A stylist styling a bride's hair beside a sunlit window",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/lash-and-liner-detail.webp",
+    "alt": "Close-up of eyeliner being applied to a smiling bride",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/bridesmaids-in-blush-robes.webp",
+    "alt": "A bride and bridesmaids in blush robes getting ready together",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/soft-blush-application.webp",
+    "alt": "Blush being brushed onto a bride's cheek",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/artist-team-at-work.webp",
+    "alt": "Two artists finishing a bride's makeup and hair at a mirror",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/mother-and-bride-robes.webp",
+    "alt": "Mother of the bride and the bride in embroidered robes",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/lip-colour-application.webp",
+    "alt": "A makeup artist applying lip colour to a bride",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/robe-and-blush.webp",
+    "alt": "A bride in a robe holding a blush compact and brush",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/lace-gown-final-touches.webp",
+    "alt": "Bridesmaids helping a bride into a lace gown",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/mirror-reflection.webp",
+    "alt": "A bride checking her finished look in a mirror",
+    "section": "service-gallery"
+  },
+  {
+    "src": "/images/bridal/gallery/veil-placement.webp",
+    "alt": "Hands securing a tulle veil into a bridal updo",
+    "section": "service-gallery"
   }
 ]

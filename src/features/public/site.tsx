@@ -3,10 +3,11 @@ import Link from "next/link";
 import { BridalImage, bridalPortfolio, sectionPhotos } from "./bridal-assets";
 import { GalleryImage } from "./gallery-image";
 import { editorialLinks } from "./editorial-navigation";
+import { editorialFonts } from "./editorial-fonts";
 import { publicSeed } from "./editorial-demo-data";
-import { ArrowRight, Mail, MapPin, Menu, Phone, X } from "lucide-react";
+import { ArrowRight, ArrowUp, Mail, MapPin, Menu, Phone, X } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import { BrandMarquee } from "./brand-marquee";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
   const workspace = saved ?? (mode === "demo" ? publicSeed : undefined);
   const path = usePathname();
   const [menuPath, setMenuPath] = useState<string>();
+  const brand = useRef<HTMLAnchorElement>(null);
   if (!workspace) return <Loading error={error} />;
   const { settings, website } = workspace;
   const visibleLinks = links;
@@ -41,6 +43,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
     ));
   return (
     <div
+      id="studio-top"
       className={
         "public-shell editorial-shell" +
         (path === "/book" ? " public-booking" : "")
@@ -49,7 +52,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
     >
       <header className="public-header">
         <nav aria-label="Explore the studio">{nav.slice(0, 4)}</nav>
-        <Link href="/" className="public-brand flex items-center gap-2">
+        <Link href="/" ref={brand} className="public-brand flex items-center gap-2">
           {settings.logo && (
             <Media
               src={settings.logo}
@@ -79,7 +82,10 @@ export function PublicShell({ children }: { children: ReactNode }) {
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="v2-menu-overlay" />
-              <Dialog.Content className="v2-menu" aria-describedby={undefined}>
+              <Dialog.Content
+                className={"v2-menu " + editorialFonts}
+                aria-describedby={undefined}
+              >
                 <Dialog.Title className="sr-only">Studio menu</Dialog.Title>
                 <div className="v2-menu-title">
                   <span>{settings.name}</span>
@@ -179,6 +185,15 @@ export function PublicShell({ children }: { children: ReactNode }) {
               </details>
             )}
             <Link href="/admin">Artist workspace</Link>
+            <a className="ed-back-to-top" href="#studio-top" onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              brand.current?.focus({ preventScroll: true });
+              const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              window.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
+            }}>
+              Back to top <ArrowUp size={16} aria-hidden="true" />
+            </a>
           </div>
         </div>
         <p className="v2-footer-legal">

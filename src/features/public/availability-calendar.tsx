@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { Appointment, Workspace } from "@/lib/model";
 import { monthAvailability, type AvailabilityState } from "@/lib/schedule";
 import { addDays, dateLabel, dayOf } from "@/lib/time";
-import { useAvailabilityQuery } from "./slot-query";
+import { useAvailabilityQuery, useMonthPrefetch } from "./slot-query";
 
 const labels: Record<AvailabilityState, string> = {
   available: "Available",
@@ -44,26 +44,34 @@ export function AvailabilityCalendar({
   const settings = workspace.settings;
   const today = dayOf(now, settings.timezone);
   const max = addDays(today, settings.horizonDays);
-  const [browsed, setBrowsed] = useState<string>();
-  const first = browsed ?? (item.day || today).slice(0, 7) + "-01";
+  const [browsed, setBrowsed] = useState<{ month: string; selected: string }>();
+  const first =
+    browsed?.selected === item.day
+      ? browsed.month
+      : (item.day || today).slice(0, 7) + "-01";
+  const browse = (month: string) => setBrowsed({ month, selected: item.day });
   const next = moveMonth(first, 1);
+  const previous = moveMonth(first, -1);
   const end = addDays(next, -1);
   const count = Number(end.slice(-2));
   const offset = (new Date(first + "T12:00:00Z").getUTCDay() + 6) % 7;
+  const input = {
+    quantities,
+    day: first,
+    location: item.location,
+    address: item.address,
+    month: true,
+    preliminary: preliminary ? true : undefined,
+    readyTime: readyTime || undefined,
+  } as const;
   const query = useAvailabilityQuery<{
     days: Record<string, AvailabilityState>;
-  }>(
-    {
-      quantities,
-      day: first,
-      location: item.location,
-      address: item.address,
-      month: true,
-      preliminary: preliminary ? true : undefined,
-      readyTime: readyTime || undefined,
-    },
-    true,
-  );
+  }>(input, true);
+  const prefetch = useMonthPrefetch();
+  const warm = (month: string) => {
+    if (month <= max && moveMonth(month, 1) > today)
+      void prefetch({ ...input, day: month });
+  };
   const local = useMemo(
     () =>
       query.online
@@ -84,7 +92,9 @@ export function AvailabilityCalendar({
           variant="ghost"
           aria-label="Previous month"
           disabled={first <= today}
-          onClick={() => setBrowsed(moveMonth(first, -1))}
+          onPointerEnter={() => warm(previous)}
+          onFocus={() => warm(previous)}
+          onClick={() => browse(previous)}
         >
           <ChevronLeft />
         </Button>
@@ -97,7 +107,9 @@ export function AvailabilityCalendar({
           variant="ghost"
           aria-label="Next month"
           disabled={next > max}
-          onClick={() => setBrowsed(next)}
+          onPointerEnter={() => warm(next)}
+          onFocus={() => warm(next)}
+          onClick={() => browse(next)}
         >
           <ChevronRight />
         </Button>
@@ -107,9 +119,9 @@ export function AvailabilityCalendar({
           Enter your ready-by time to check which dates fit.
         </p>
       )}
-      {query.pending && (
+      {(query.pending || query.refreshing) && (
         <p className="muted small" role="status">
-          Checking dates…
+          {query.refreshing ? "Updating availability…" : "Checking dates…"}
         </p>
       )}
       {query.error && (
@@ -119,7 +131,8 @@ export function AvailabilityCalendar({
       )}
       {preliminary && (
         <p className="muted small">
-          General studio availability. We’ll check your exact options after you select services and a location.
+          General studio availability. We’ll check your exact options after you
+          select services and a location.
         </p>
       )}
       <div

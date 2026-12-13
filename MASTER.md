@@ -1051,3 +1051,11 @@ Build a product that business owners would genuinely want to use every day, not 
 Prioritise simplicity, usability, reliability and professional design above unnecessary features.
 
 Start implementing the application now.
+
+## 27. Performance and integrity
+
+- Measure a production build with fictional data before changing performance-sensitive paths. Report immediate feedback, browser paint, server acknowledgement and delivery separately.
+- Keep owner reads bounded and scoped to the authenticated query cache. Reconcile saved records directly and refresh only affected resources.
+- Keep availability, booking confirmation, deposits and payments authoritative until the database commits. Preserve scheduling locks, overlap constraints and idempotent retries.
+- Queue transactional email in the same database transaction as its business event. Perform delivery outside the foreground request.
+- Protect the workflow with navigation, payload, concurrency and duplicate-request regression checks. Record actual timings, sample sizes and remaining bottlenecks in the [application performance review](docs/performance/APPLICATION_PERFORMANCE_REVIEW.md).

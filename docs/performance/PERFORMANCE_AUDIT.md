@@ -1,5 +1,7 @@
 # Application performance audit
 
+The [current application performance review](APPLICATION_PERFORMANCE_REVIEW.md) inventories the public and management workflows and records the latest quote and database measurements. This page captures the earlier navigation work.
+
 ## Dashboard navigation
 
 The admin layout already preserved the sidebar, header and QueryClient. The benchmark marks the sidebar node and verifies its identity after every transition. The larger cost came from the catch-all route and its data dependencies. Overview and Calendar subscribed to the full workspace, including customer and booking history. Bookings, Enquiries, Customers and configuration pages waited for server prefetches even when the tab held usable results.

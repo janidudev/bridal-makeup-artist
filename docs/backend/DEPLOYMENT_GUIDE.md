@@ -14,6 +14,21 @@ In Resend, create a webhook with the public HTTPS application origin plus `/api/
 
 Set `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY` and `QSTASH_NEXT_SIGNING_KEY`. Schedule `POST /api/jobs/recover` every five minutes to requeue due mail and remove abandoned image uploads. Worker deliveries use `POST /api/jobs/email`. Redis credentials are optional because the public and authentication limiter has a durable PostgreSQL fallback.
 
+Run `node scripts/preview-email.mjs` to render twelve fictional customer scenarios as HTML and plain text under `performance-results/email-previews`. To send the samples to a single authorised test address, run `node --env-file-if-exists=.env scripts/preview-email.mjs test@example.com --send`. The sender marks each message as a test and omits live actions. The preview sends directly through Resend. Use staging to verify transaction commits, QStash processing and delivery webhook updates.
+
+Apply `007_enquiry_approval.sql` through `pnpm db:migrate` before exposing the enquiry management panel in Neon mode. Approval leaves the date unconfirmed and queues a customer email. Cancelling an enquiry releases its temporary reservation and closes any quote link. Cancelling a booking uses the booking workflow. Automatic customer reminders require a scheduling workflow. Newly shared quote links expire after 30 days.
+
+| Studio event | Recipients |
+| --- | --- |
+| Enquiry submitted | Customer and owner |
+| Enquiry approved, declined or cancelled | Customer |
+| More information requested or alternate time proposed | Customer |
+| Initial or revised quote shared | Customer |
+| Quote accepted or changes requested | Owner |
+| Booking confirmed, rescheduled or cancelled | Customer and owner |
+
+The template uses the studio name, configured accent, artist name, contact details and locale. A public HTTPS logo is optional. See [React Email rendering](https://react.email/docs/utilities/render). The outbox deduplicates each event and recipient, and the worker uses the job ID as the [Resend idempotency key](https://resend.com/docs/api-reference/emails/send-email). A verified delivery webhook supplies the provider status.
+
 ## Existing deployment cutover
 
 Before moving live data, use a read-only inventory to count the existing customers, bookings, owner accounts and media. Export the original database and object buckets. Rehearse on an isolated branch. Import business records with their existing IDs, service snapshots, UTC timestamps and image references. Copy media to the private Blob store under the two existing namespaces. Match checksums and object counts, then verify public and private application routes. Provision the owner against their existing mapped UUID and require a new password. Existing passwords and sessions are outside the transfer.

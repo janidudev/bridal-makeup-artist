@@ -2,6 +2,8 @@
 
 The application includes a studio website, an account-free enquiry form and an artist dashboard.
 
+See the [system feature inventory](docs/SYSTEM_FEATURES.md) for the customer website and management workspace.
+
 ## Run the demo
 
 Use Node.js 24 and pnpm 12.

@@ -1,0 +1,7 @@
+# Cache consumption report
+
+A desktop profiling probe on 1,000 historical bookings exercised both explicit navigation and two deliberate hover cases. Three of four speculative query requests were observed by their destination, two while the fetch was in flight and one after the response had reached cache. The deliberate hover away from Enquiries left one response unconsumed at capture end. The four responses totalled 3,919 encoded body bytes, including 585 bytes from the unconsumed response. This was a controlled scenario rather than a production hit-rate estimate.
+
+The original calendar mounted query observers for its closed booking and block drawers. Those observers were disabled for fetching but still participated in the cache lifecycle. The new drawer boundaries subscribe only while they are visible. The calendar watches the time zone from the shell query. Booking and quote invalidation semantics, private cache isolation and rollback policies remain governed by the existing query provider.
+
+Cache instrumentation records observer mounts, in-flight consumption, cached observations and encoded response size for a profiling-only build. An observer with data is a cache availability observation and may still require background revalidation. An unconsumed response is one with no observed consumer before the probe ends. The numbers exclude Next route prefetch body sizes. Browser network traces retain the broader resource list for review.

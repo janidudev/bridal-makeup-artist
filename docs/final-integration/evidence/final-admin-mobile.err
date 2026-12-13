@@ -1,0 +1,4 @@
+(node:24624) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///E:/2026-2027%20Clients/Bridal%20Makeup%20artists/bridal-final-integration/src/lib/seed.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\E:\2026-2027 Clients\Bridal Makeup artists\bridal-final-integration\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)

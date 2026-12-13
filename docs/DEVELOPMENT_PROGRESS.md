@@ -112,3 +112,29 @@ Implemented the 12-section editorial landing page, 30 licensed stock photographs
 ## Customer enquiry consultation
 
 Unified the landing-page and standalone enquiry into an event-first four-step wizard with an editable review and a persisted receipt. Added preliminary calendar availability, separate trial selection, location review, and delivery verification against the transactional outbox. Recorded both viewport journeys and tested responsiveness across seven widths. See ENQUIRY_ENGINE_V2.md for scheduling behaviour and verification.
+
+## Application-wide performance follow-up
+
+Audited public and owner workflows, measured production-built navigation and remote database connection timing, and replaced ordinary quotation writes with a scoped transaction. Booking confirmation retains the schedule lock and PostgreSQL overlap constraint. Added an index for active-booking day counts after a fictional 10,000-booking plan comparison, and added quote performance and idempotency assertions to the benchmark. The legacy appointment editor still uses the workspace adapter. [Application performance review](performance/APPLICATION_PERFORMANCE_REVIEW.md)
+
+## Predictive prefetch and appointment operations
+
+Admin links now warm their destination and matching TanStack Query key after 65 ms of mouse hover or immediately on keyboard focus or press. The shared queue limits speculative data reads to two, deduplicates matching requests, drops abandoned queued intent and skips work on hidden tabs, constrained connections and Save-Data. Set `NEXT_PUBLIC_DISABLE_PREDICTIVE_PREFETCH=1` at build time for comparisons. Calendar period controls warm the destination range, and desktop idle warming prepares the next month after the current range loads.
+
+Enquiry and booking details use an authenticated, private, no-store endpoint with a single selected record, its customer, a bounded calendar window and a service catalogue. The new-booking customer picker searches up to 25 matches per request. Appointment editing, enquiry status and message actions, holds, confirmation, cancellation, completion and calendar drag or resize now send validated commands to the server. The scoped private-note command persists activity atomically without rebuilding reservations. Notification read feedback is derived from the pending action so rollback cannot overwrite newly fetched rows. Responsive directory and appointment tables mount one representation after hydration.
+
+The scheduling write endpoint still uses the established full server-side scheduling transaction with its advisory lock and exclusion constraint. Calendar opening search returns a single range from bounded server reads. Calendar settings and block changes use the configuration API. The legacy workspace endpoint remains for compatibility and the benchmark baseline, pending a complete retirement audit. Regional testing requires approved staging endpoints and an Australian test runner. See [measured checks](performance/PERFORMANCE_TEST_RESULTS.md).
+
+Verification passed against the production build in demo mode with 35 Playwright cases across desktop, tablet and mobile widths. The 48 unit and database cases cover bounded record reads, duplicate note and confirmation requests, conflicting bookings, calendar moves and opening lookup. Lint passed, and the production build completed its TypeScript check.
+
+## Rendering optimisation and performance hardening
+
+Profiled Overview, Bookings and Calendar using opt-in React boundaries, Chromium traces, cache-consumption probes, resource timings and heap checkpoints. Split list and drawer bundles, removed idle list and calendar updates, stabilised chart inputs, and reused bounded Intl formatters. Booking and quote transaction rules were preserved. The rendering reports record the test matrix and release blockers.
+
+## Bridal email templates
+
+Added branded React Email layouts with plain-text equivalents, appointment details and quote pricing from stored snapshots. Transactional booking and quote emails use the existing outbox. Newly shared quote links expire after 30 days. Resend reported delivery for all twelve fictional customer previews. Chromium rendered the previews at 390, 768 and 1440 pixels without horizontal overflow. Hosted queue processing and webhook verification remain staging checks. See the [deployment guide](backend/DEPLOYMENT_GUIDE.md).
+
+## Enquiry management
+
+Added the Manage enquiry panel with contextual actions, separate approval and cancellation, quotation review before sharing, unsaved-change protection and a communication timeline. Approval, decline and cancellation queue customer email through the existing outbox. The appointment detail query displays recorded delivery states. The production schema change is in migration 007. Local database tests exercise transition conflicts and email deduplication.

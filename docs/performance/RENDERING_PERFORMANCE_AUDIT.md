@@ -1,0 +1,13 @@
+# Rendering performance audit
+
+## Findings and changes
+
+| Finding | Evidence | Change | Regression coverage |
+| --- | --- | --- | --- |
+| Calendar main-thread work dominates paint | First traced navigation spent 134 ms scripting, 24 ms on style/layout and 4.7 ms painting in a 500 ms window. React recorded a 54.5 ms calendar update when the grid mounted and a 22.3 ms idle update. | Arm the calendar reservation projection only for hold expiry. Leave the visual time indicator on its own clock. Read the current time during calendar actions. Mount the creation and block queries only when their dialogs open. Subscribe to the studio time zone independently of the shell notification data. | Calendar selection, expiry, time-zone, drag, resize, block and booking browser cases. |
+| Booking-list initialization pulls in editor code and its dependencies | The first desktop Bookings visit downloaded 175,776 incremental encoded JavaScript bytes on the 1,000-row fixture. An editor-containing emitted chunk measured 157,363 bytes on disk. | Split the shared appointment list from the editor. Load the calendar drawer editor on demand. | Responsive lists, filters, links, booking editor and calendar drawer browser cases. |
+| Idle Bookings updates render unchanged data | React recorded a 16.5 ms update during a 15.3 s idle wait with the production list open. | Limit the list clock to the demo upcoming filter. Render active hold clocks inside individual badges. | Demo upcoming and hold workflows. |
+| Dashboard chart receives new data identities on clock updates | The idle Overview recorded two chart updates after the schedule clock tick. Some chart mounts also triggered several nested updates. | Preserve derived chart data across unrelated updates, keep its memoization boundary at the chart, and reuse reservation projection until the workspace or hold state changes. | Chart periods, overview date filters, current schedule and availability browser cases. |
+| Formatter construction dominates a representative label workload | A local Node microprobe formatted the same 250 Sydney time labels in 22.14 ms median with new formatter objects, and 0.32 ms when reusing a formatter. Outputs matched for all 20 measured samples. | Use bounded formatter caches keyed by locale and formatting options. Preserve DST conversion, currency minor units and locale formatting. | Unit assertions for Sydney DST display, 12- and 24-hour labels, date formats and AUD and JPY minor units. |
+
+No scheduling commands, reservations or database auth rules were changed in this phase. The quote and booking workflows retain their authoritative transaction and rollback paths. Cache probe details and matched navigation measurements are in the accompanying reports.

@@ -274,6 +274,8 @@ export function evaluate(
 ) {
   const now = opts.now ?? Date.now();
   const settings = workspace.settings;
+  if (item.locationStatus)
+    return { ok: false, reason: "Confirm the appointment location before reserving a time." };
   const start = ms(item.start);
   if (!item.start || !Number.isFinite(start) || minutesOf(item) <= 0)
     return {
@@ -419,6 +421,11 @@ export function candidateStarts(
 
 export type AvailabilityState =
   "available" | "limited" | "full" | "unavailable" | "review";
+
+// This short internal appointment indicates general capacity before services are selected.
+export const preliminaryLines: Appointment["lines"] = [
+  { serviceId: "capacity-probe", name: "", quantity: 1, minutes: 30, price: 0, pricing: "Fixed", prep: 0 },
+];
 
 export function monthAvailability(
   workspace: Workspace,

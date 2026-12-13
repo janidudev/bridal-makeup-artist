@@ -1,8 +1,10 @@
+import { paymentSummary, quotedAppointment } from "./quote-state";
 import { z } from "zod";
 import { DomainError } from "./domain-error";
 import {
   blankAddress,
   compatible,
+  isTrialService,
   snapshot,
   travelCharge,
   uid,
@@ -88,6 +90,7 @@ export interface EnquiryInput {
   requestId: string;
   quantities: Record<string, number>;
   location: Location;
+  locationStatus?: Appointment["locationStatus"];
   address: Address;
   day: string;
   start?: string;
@@ -170,6 +173,17 @@ export function submitEnquiry(
       return snapshot(service, quantity);
     });
   if (!lines.length) throw new DomainError("Choose at least one service.");
+  const trials = workspace.services.filter((service) =>
+    input.quantities[service.id] > 0 && isTrialService(service),
+  );
+  if (trials.length && trials.length !== lines.length)
+    throw new DomainError("A bridal trial needs a separate enquiry.");
+  if (
+    input.locationStatus === "approximate" &&
+    (input.location === "Salon" ||
+      ![input.address.venue, input.address.street, input.address.suburb, input.address.postcode].some((part) => part.trim()))
+  )
+    throw new DomainError("Enter a venue, address or suburb for the studio to review.");
   if (
     input.notes.length > 1500 ||
     input.requirements.length > 1000 ||
@@ -179,17 +193,20 @@ export function submitEnquiry(
       "Reduce the length of your notes or the number of photos.",
     );
   const address =
-    input.location === "Salon"
+    input.locationStatus === "undecided" || input.location === "Salon"
       ? { ...blankAddress }
-      : addressSchema.parse(input.address);
+      : input.locationStatus === "approximate"
+        ? input.address
+        : addressSchema.parse(input.address);
   const item: Appointment = {
     ...newAppointment(),
     requestId: input.requestId,
     lines,
     location: input.location,
+    locationStatus: input.locationStatus,
     address,
     day: input.day,
-    start: input.start,
+    start: input.locationStatus ? undefined : input.start,
     readyBy: input.readyBy,
     eventType: input.eventType,
     requirements: input.requirements,
@@ -197,13 +214,13 @@ export function submitEnquiry(
     photos: input.photos,
   };
   const review = evaluate(workspace, item, { public: true, now });
-  if (!review.ok && !input.manual)
+  if (!review.ok && !input.manual && !input.locationStatus)
     throw new DomainError(
       review.reason + " You can submit a special request instead.",
     );
   const { customer, identityReview } = upsertCustomer(workspace, input.details);
   item.customerId = customer.id;
-  item.manualReview = input.manual || !review.ok || identityReview;
+  item.manualReview = Boolean(input.locationStatus) || input.manual || !review.ok || identityReview;
   log(
     item,
     "Enquiry received",
@@ -225,6 +242,8 @@ export function checkSchedule(
   item: Appointment,
   exclude?: string,
 ) {
+  if (item.locationStatus)
+    throw new DomainError("Confirm the appointment location before reserving a time.");
   if (
     !item.lines.length ||
     !workspace.customers.some((row) => row.id === item.customerId)
@@ -250,17 +269,36 @@ export function checkSchedule(
 }
 export function acceptEnquiry(workspace: Workspace, item: Appointment) {
   const current = workspace.enquiries.find((row) => row.id === item.id);
+  if (current?.status === "Accepted") {
+    const existing = workspace.bookings.find(
+      (row) => row.enquiryId === current.id,
+    );
+    if (existing) return existing;
+  }
   if (!current || ["Accepted", "Declined"].includes(current.status))
     throw new DomainError("This enquiry is closed.");
+  if (current.quote?.versions.length) {
+    if (paymentSummary(current.quote).depositRemaining > 0)
+      throw new DomainError(
+        "Record the required deposit before confirming this wedding.",
+      );
+    item = quotedAppointment(
+      { ...item, quote: current.quote },
+      current.quote.versions.at(-1)!,
+    );
+  }
   checkSchedule(workspace, item, item.id);
   const booking: Appointment = {
     ...structuredClone(item),
     id: uid(),
     enquiryId: item.id,
+    quote: undefined,
     requestId: undefined,
     activity: [],
     status: "Confirmed",
-    travelFee: travelCharge(item, workspace.settings),
+    travelFee: current.quote?.versions.length
+      ? 0
+      : travelCharge(item, workspace.settings),
     holdUntil: undefined,
     manualReview: false,
   };

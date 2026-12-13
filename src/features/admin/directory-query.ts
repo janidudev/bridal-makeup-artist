@@ -25,7 +25,7 @@ export type CustomerListRow = Pick<
   Customer,
   "id" | "name" | "email" | "phone"
 > & { total: number; last?: string; next?: string };
-export type ServiceListRow = Pick<
+export type ServiceListRow = { pendingRequest?: string } & Pick<
   Service,
   "id" | "name" | "category" | "minutes" | "price" | "pricing" | "active"
 >;
@@ -56,7 +56,7 @@ export function directoryQuery<T extends DirectoryKind>(
         body: JSON.stringify(params),
       }),
     staleTime: kind === "customers" ? 60_000 : 5 * 60_000,
-    gcTime: kind === "customers" ? 5 * 60_000 : 15 * 60_000,
+    gcTime: kind === "customers" ? 15 * 60_000 : 30 * 60_000,
     placeholderData: keepPreviousData,
   });
 }

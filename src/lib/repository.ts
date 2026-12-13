@@ -238,3 +238,8 @@ export function useWorkspace(scope: Scope = "admin", enabled = true) {
       }
     : { workspace, error };
 }
+
+export async function reloadWorkspace() {
+  if (isProduction()) await refreshRemote();
+  else await refresh();
+}

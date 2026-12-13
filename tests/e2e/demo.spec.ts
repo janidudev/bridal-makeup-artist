@@ -13,6 +13,11 @@ async function submit(
   mode: "salon" | "mobile" | "group",
 ) {
   await page.goto("/book");
+  if (mode !== "group") await page.getByRole("radio", { name: "Special occasion" }).check();
+  await inputDate(page).fill(eventDay);
+  if (mode === "group")
+    await page.getByLabel("What time do you need to be ready?").fill("13:00");
+  await continueStep(page);
   if (mode === "group") {
     await page
       .getByRole("button", { name: "Add Bridal hair & makeup", exact: true })
@@ -29,26 +34,22 @@ async function submit(
       .click();
   await continueStep(page);
   if (mode === "mobile") {
-    await page.getByText("Wedding venue", { exact: true }).click();
+    await page.getByRole("radio", { name: /Come to my location/ }).check();
     await page.getByLabel("Venue name (optional)").fill("Banksia Hall");
     await page.getByLabel("Street address").fill("15 Banksia Street");
-    await page.getByLabel("Suburb").fill("Sydney");
+    await page.getByLabel("Suburb", { exact: true }).fill("Sydney");
     await page.getByLabel("Postcode").fill("2000");
   }
-  await continueStep(page);
-  await inputDate(page).fill(eventDay);
-  if (mode === "group")
-    await page.getByLabel("What time do you need to be ready?").fill("13:00");
-  else await page.locator(".slot-grid button").first().click();
+  if (mode !== "group") await page.locator(".slot-grid button").first().click();
   await continueStep(page);
   await page.getByLabel("Full name").fill(person);
   await page
-    .getByLabel("Email", { exact: true })
+    .getByLabel("Email address", { exact: true })
     .fill(person.toLowerCase().replaceAll(" ", ".") + "@example.com");
-  await page.getByLabel("Phone or WhatsApp").fill("0412 555 399");
-  await continueStep(page);
-  await page.getByLabel("I’ve read and accept the booking policy.").check();
-  await page.getByRole("button", { name: "Submit booking enquiry" }).click();
+  await page.getByLabel("Phone number").fill("0412 555 399");
+  await page.getByLabel(/I’ve read and accept/).check();
+  await page.getByRole("button", { name: "Review enquiry" }).click();
+  await page.getByRole("button", { name: "Submit my enquiry" }).click();
   await expect(
     page.getByRole("heading", { name: "Enquiry received" }),
   ).toBeVisible();
@@ -137,9 +138,8 @@ test("bridal group enquiry works on a phone-sized viewport", async ({
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await submit(page, "Kim Booker", "group");
-  await expect(page.locator(".book-summary")).toContainText("5h");
-  await expect(page.locator(".book-summary")).toContainText("8:00");
-  await expect(page.locator(".book-summary")).toContainText("1:00");
+  await expect(page.locator(".consultation-receipt")).toContainText("5h");
+  await expect(page.locator(".consultation-receipt")).toContainText("Awaiting studio review");
 });
 test("artist manually creates then reschedules and completes a booking", async ({
   page,
@@ -202,7 +202,7 @@ test("major routes render at desktop, tablet and mobile widths", async ({
     ["/services", "Services & pricing"],
     ["/contact", "Get in touch"],
     ["/book", "Booking enquiry"],
-    ["/login", "Artist sign-in"],
+    ["/login", "Welcome back"],
   ];
   for (const width of [1920, 1440, 1280, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -287,11 +287,7 @@ test("public month status leads to compatible times and the contact step", async
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/book");
-  await page
-    .getByRole("button", { name: "Add Event makeup", exact: true })
-    .click();
-  await continueStep(page);
-  await continueStep(page);
+  await page.getByRole("radio", { name: "Special occasion" }).check();
   const calendar = page.getByRole("region", {
     name: "Appointment availability",
   });
@@ -300,9 +296,118 @@ test("public month status leads to compatible times and the contact step", async
   await day.focus();
   await page.keyboard.press("Enter");
   await expect(calendar.getByRole("button", { pressed: true })).toHaveCount(1);
+  await continueStep(page);
+  await page.getByRole("button", { name: "Add Event makeup", exact: true }).click();
+  await continueStep(page);
   const start = page.locator(".slot-grid button").first();
   await expect(start).toBeVisible();
   await start.click();
   await continueStep(page);
   await expect(page.getByLabel("Full name")).toBeVisible();
+});
+test("one bridal party quote confirms one wedding and keeps the balance due", async ({
+  page,
+  context,
+}) => {
+  await submit(page, "Quote Bride", "group");
+  const owner = await context.newPage();
+  await owner.goto("/admin/enquiries");
+  await owner
+    .getByRole("link", { name: "Quote Bride", exact: true })
+    .first()
+    .click();
+  await owner
+    .getByRole("button", { name: "Create quote", exact: true })
+    .click();
+  await expect(owner.getByLabel("Line 2 quantity")).toHaveValue("2");
+  await owner.getByRole("button", { name: "Add custom charge" }).click();
+  await owner.getByLabel("Line 3 description").fill("Second makeup artist");
+  await owner.getByLabel("Line 3 rate").fill("250");
+  await owner.getByLabel("Deposit required", { exact: true }).check();
+  await owner.getByLabel("Deposit amount", { exact: true }).fill("200");
+  await owner.getByRole("button", { name: "Save quote draft" }).click();
+  await owner.getByRole("button", { name: "Share quote", exact: true }).click();
+  const href = await owner
+    .getByRole("link", { name: "Review private link" })
+    .getAttribute("href");
+  await page.goto(href!);
+  await expect(
+    page.getByText("Second makeup artist", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Accept quote", exact: true }).click();
+  await expect(
+    page.getByText(/Your acceptance has been recorded/),
+  ).toBeVisible();
+  await expect(
+    owner.getByText("Awaiting deposit", { exact: true }),
+  ).toBeVisible();
+  await owner.getByText("Record a manual payment", { exact: true }).click();
+  await owner.getByLabel("Payment amount", { exact: true }).fill("200");
+  await owner
+    .getByRole("button", { name: "Record payment", exact: true })
+    .click();
+  await owner
+    .getByRole("button", {
+      name: "Check availability and confirm wedding",
+      exact: true,
+    })
+    .click();
+  await expect(
+    owner.getByRole("link", { name: "Open wedding booking" }),
+  ).toHaveCount(1);
+  await expect(owner.getByText("$820.00", { exact: true })).toBeVisible();
+  const booking = await owner
+    .getByRole("link", { name: "Open wedding booking" })
+    .getAttribute("href");
+  await owner.goto("/admin/bookings");
+  await expect(
+    owner.locator("table tbody tr").filter({ hasText: "Quote Bride" }),
+  ).toHaveCount(1);
+  await owner.goto("/admin/calendar?day=" + eventDay + "&view=day");
+  await expect(
+    owner.getByText("Quote Bride", { exact: true }).first(),
+  ).toBeVisible();
+  await owner.goto(booking!);
+  await expect(owner.getByText("$820.00", { exact: true })).toBeVisible();
+});
+test("embedded enquiry walks through event, services, location and details", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("link", { name: "Check availability", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/#enquire$/);
+  const form = page.locator("#enquire");
+  await form
+    .getByRole("heading", { name: "Tell us about your special day", exact: true })
+    .waitFor();
+  await form.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(
+    form.getByText("Choose an event date within the booking window."),
+  ).toBeVisible();
+  await form.getByLabel("Event date", { exact: true }).fill(eventDay);
+  await form.getByLabel("What time do you need to be ready?").fill("13:00");
+  await form.getByRole("button", { name: "Continue", exact: true }).click();
+  await form
+    .getByRole("button", { name: "Add Bridal hair & makeup", exact: true })
+    .click();
+  await form
+    .getByRole("button", { name: "Add Bridesmaid makeup", exact: true })
+    .click();
+  await form.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(
+    form.getByRole("heading", { name: "Where shall we get you ready?" }),
+  ).toBeVisible();
+  await form.getByRole("button", { name: "Continue", exact: true }).click();
+  await form.getByLabel("Full name").fill("Embedded Bridal");
+  await form.getByLabel("Email address", { exact: true }).fill("embedded@example.com");
+  await form.getByLabel("Phone number").fill("0412 555 399");
+  await form.getByLabel(/I’ve read and accept/).check();
+  await form.getByRole("button", { name: "Review enquiry" }).click();
+  await form.getByRole("button", { name: "Submit my enquiry" }).click();
+  await expect(
+    form.getByRole("heading", { name: "Enquiry received", exact: true }),
+  ).toBeVisible();
+  await expect(form.getByText(/LB-/)).toBeVisible();
 });

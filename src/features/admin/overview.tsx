@@ -19,6 +19,7 @@ import { timetable } from "@/lib/schedule";
 import { useNow } from "@/lib/use-now";
 import { TodaySchedule } from "./today-schedule";
 import { WeekAtAGlance } from "./week-at-a-glance";
+import type { DashboardData } from "./schedule-query";
 import {
   bookingActivity,
   bookedValue,
@@ -61,7 +62,13 @@ function PanelHeader({
 
 const datePeriods = ["Today", "This week", "This month"] as const;
 
-export function Overview({ workspace }: { workspace: Workspace }) {
+export function Overview({
+  workspace,
+  dashboard,
+}: {
+  workspace: Workspace;
+  dashboard?: DashboardData;
+}) {
   const now = useNow();
   const [period, setPeriod] = useState<OverviewPeriod>("4 weeks");
   const [datePeriod, setDatePeriod] =
@@ -92,7 +99,7 @@ export function Overview({ workspace }: { workspace: Workspace }) {
   const metrics = [
     {
       label: "New enquiries",
-      value: String(fresh.length),
+      value: String(dashboard?.newEnquiries ?? fresh.length),
       detail: "Awaiting first review",
       icon: Inbox,
       href: "/admin/enquiries?status=New",
@@ -125,7 +132,12 @@ export function Overview({ workspace }: { workspace: Workspace }) {
       tone: "sage",
     },
   ];
-  const chart = bookingActivity(workspace, today, period).map((point) => ({
+  const chart = bookingActivity(
+    workspace,
+    today,
+    period,
+    dashboard?.activity,
+  ).map((point) => ({
     label: dateLabel(
       point.date,
       settings,
@@ -136,19 +148,23 @@ export function Overview({ workspace }: { workspace: Workspace }) {
   const breakdown = [
     {
       label: "Completed",
-      count: bookings.filter((item) => item.status === "Completed").length,
+      count:
+        dashboard?.completed ??
+        bookings.filter((item) => item.status === "Completed").length,
       color: "var(--chart-completed)",
       href: "/admin/bookings?status=Completed",
     },
     {
       label: "Upcoming",
-      count: upcoming.length,
+      count: dashboard?.upcoming ?? upcoming.length,
       color: "var(--chart-upcoming)",
       href: "/admin/bookings?scope=upcoming",
     },
     {
       label: "Cancelled",
-      count: bookings.filter((item) => item.status === "Cancelled").length,
+      count:
+        dashboard?.cancelled ??
+        bookings.filter((item) => item.status === "Cancelled").length,
       color: "var(--chart-cancelled)",
       href: "/admin/bookings?status=Cancelled",
     },
@@ -351,7 +367,12 @@ export function Overview({ workspace }: { workspace: Workspace }) {
           now={now}
           segments={segments}
         />
-        <WeekAtAGlance bookings={scheduled} settings={settings} today={today} />
+        <WeekAtAGlance
+          bookings={scheduled}
+          settings={settings}
+          today={today}
+          coverage={dashboard}
+        />
         <section className="surface overview-panel recent-panel">
           <PanelHeader
             title="Enquiries needing attention"

@@ -27,6 +27,7 @@ test("publishes studio copy and makes service edits available on the public site
   await page.getByLabel("Service name").fill("Evening event makeup");
   await page.getByRole("spinbutton", { name: /^Price \(AUD\)/ }).fill("195");
   await page.getByRole("button", { name: "Save service" }).click();
+  await publicPage.getByRole("button", {name:/Evening event makeup/}).click();
   await expect(
     publicPage.getByRole("heading", { name: "Evening event makeup" }),
   ).toBeVisible();
@@ -56,17 +57,18 @@ test("blocked dates offer manual review and phone navigation works by keyboard",
   await dialog.getByRole("button", { name: "Save blocked time" }).click();
   await expect(dialog).toBeHidden();
   await page.goto("/book");
+  await page.getByRole("radio", { name: "Special occasion" }).check();
+  await page.getByLabel("Event date", { exact: true }).fill(date);
+  await page.getByRole("button", { name: "Continue" }).click();
   await page
     .getByRole("button", { name: "Add Event makeup", exact: true })
     .click();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByLabel("Event date", { exact: true }).fill(date);
-  await expect(page.getByText(/no online estimate/)).toBeVisible();
+  await expect(page.getByText(/couldn’t find a time/)).toBeVisible();
   await page.getByLabel("Send a special request for manual review").check();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(
-    page.getByRole("heading", { name: "Your contact information" }),
+    page.getByRole("heading", { name: "Let’s make it personal" }),
   ).toBeVisible();
 });
 

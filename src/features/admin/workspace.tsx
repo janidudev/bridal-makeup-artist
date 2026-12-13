@@ -1,5 +1,4 @@
 "use client";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Empty, Loading } from "@/components/shared";
@@ -12,13 +11,7 @@ import {
   ServiceEditor,
   Services,
 } from "./directories";
-import { Overview } from "./overview";
-import { TodayScheduleFallback } from "./today-schedule";
 import { Notifications, SettingsPage, WebsiteEditor } from "./settings";
-const Calendar = dynamic(
-  () => import("./calendar").then((module) => module.CalendarPage),
-  { ssr: false, loading: () => <Loading /> },
-);
 
 export function WorkspaceView({
   section = "",
@@ -29,13 +22,7 @@ export function WorkspaceView({
 }) {
   const { workspace, error } = useWorkspace();
   const params = useSearchParams();
-  if (!workspace)
-    return section ? (
-      <Loading error={error} />
-    ) : (
-      <TodayScheduleFallback error={error} />
-    );
-  if (!section) return <Overview workspace={workspace} />;
+  if (!workspace) return <Loading error={error} />;
   if (section === "enquiries" || section === "bookings") {
     if (!id)
       return (
@@ -79,7 +66,6 @@ export function WorkspaceView({
       );
   }
   if (!id) {
-    if (section === "calendar") return <Calendar workspace={workspace} />;
     if (section === "website")
       return (
         <div className="mx-auto w-full max-w-4xl">

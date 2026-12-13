@@ -268,6 +268,7 @@ export function SlotActions({
   check,
   checkBlock,
   nextOpening,
+  findingOpening,
   onBlock,
   onBook,
   onClose,
@@ -277,6 +278,7 @@ export function SlotActions({
   check: (start: number, end: number) => string | undefined;
   checkBlock: (start: number, end: number) => string | undefined;
   nextOpening: (after: number) => SelectedRange | undefined;
+  findingOpening?: boolean;
   onBlock: (range: SelectedRange) => void;
   onBook: (range: SelectedRange) => void;
   onClose: () => void;
@@ -333,6 +335,7 @@ export function SlotActions({
           <Button
             variant="outline"
             className="justify-self-start"
+            disabled={findingOpening}
             onClick={() => {
               const range = nextOpening(
                 Number.isFinite(start) ? start : selected.start,

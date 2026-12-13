@@ -92,8 +92,8 @@ export function appointmentListQuery(
         body: JSON.stringify(params),
         signal,
       }),
-    staleTime: 20_000,
-    gcTime: 5 * 60_000,
+    staleTime: 30_000,
+    gcTime: 15 * 60_000,
     placeholderData: keepPreviousData,
   });
 }

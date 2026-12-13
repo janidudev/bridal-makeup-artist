@@ -1,4 +1,5 @@
 "use client";
+import { QuotePanel } from "./quote-panel";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -91,17 +92,33 @@ function fitsOpenWindow(
   );
 }
 
-export function AppointmentList({
-  workspace,
-  kind,
-}: {
+export function AppointmentList(props: {
   workspace?: Workspace;
   kind: "enquiries" | "bookings";
 }) {
   const params = useSearchParams();
+  const initial = initialAppointmentParams(params);
+  return (
+    <AppointmentTable
+      key={props.kind + JSON.stringify(initial)}
+      {...props}
+      initial={initial}
+    />
+  );
+}
+
+function AppointmentTable({
+  workspace,
+  kind,
+  initial,
+}: {
+  workspace?: Workspace;
+  kind: "enquiries" | "bookings";
+  initial: AppointmentParams;
+}) {
+  const params = useSearchParams();
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const [initial] = useState(() => initialAppointmentParams(params));
   const [status, setStatus] = useState(initial.status);
   const [fromDate, setFromDate] = useState(initial.from);
   const [month, setMonth] = useState(initial.month);
@@ -346,6 +363,7 @@ export function AppointmentList({
       </nav>
       {owner && remote.isError && <ErrorText>{remote.error.message}</ErrorText>}
       <DataTable
+        refreshing={remote.isFetching}
         mobileColumns={["customer", "services", "day", "status", "open"]}
         data={list}
         pageSize={owner ? 25 : undefined}
@@ -624,6 +642,7 @@ export function AppointmentEditor({
       const activity = row.activity;
       Object.assign(row, structuredClone(draft), {
         activity,
+        quote: row.quote,
         status: row.status,
         holdUntil: row.holdUntil,
       });
@@ -637,6 +656,7 @@ export function AppointmentEditor({
       : [];
   const saveAction =
     !closed &&
+    !(isEnquiry && item?.quote?.versions.length) &&
     (isEnquiry ? (
       <Button
         disabled={busy}
@@ -756,6 +776,13 @@ export function AppointmentEditor({
         </PageHeader>
       )}
       <ErrorText>{error}</ErrorText>
+      {item && (
+        <QuotePanel
+          enquiryId={isEnquiry ? item.id : item.enquiryId}
+          appointment={material}
+          settings={settings}
+        />
+      )}
       <div className="detail-grid mt-3">
         <div className="surface">
           <section className="form-section scroll-mt-20" id="appointment">
@@ -970,6 +997,25 @@ export function AppointmentEditor({
                     />
                   </Field>
                 ))}
+              {draft.locationStatus && (
+                <div className="callout sm:col-span-2">
+                  <p>
+                    {draft.locationStatus === "undecided"
+                      ? "The customer has not chosen a location."
+                      : "The customer supplied an approximate location."}
+                    {" Confirm the location with them before holding or booking a time."}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mt-2"
+                    disabled={draft.location !== "Salon" && !(draft.address.street.trim() && draft.address.suburb.trim() && draft.address.postcode.trim())}
+                    onClick={() => change({ locationStatus: undefined })}
+                  >
+                    Mark location confirmed
+                  </Button>
+                </div>
+              )}
             </fieldset>
             {customer && (
               <p className="muted small mt-3">

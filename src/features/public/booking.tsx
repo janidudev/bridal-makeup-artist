@@ -1,6 +1,7 @@
 "use client";
+
 import Link from "next/link";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,19 +9,18 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  CircleHelp,
+  Heart,
+  House,
+  LoaderCircle,
+  MapPin,
   Minus,
   Plus,
+  Sparkles,
   Trash2,
 } from "lucide-react";
-import {
-  Duration,
-  Empty,
-  ErrorText,
-  Field,
-  Input,
-  Loading,
-  Media,
-} from "@/components/shared";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
+import { Duration, Field, Input, Loading, Media } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import {
   addressSchema,
@@ -33,21 +33,17 @@ import {
   blankAddress,
   compatible,
   estimateLabel,
+  isTrialService,
   minutesOf,
-  money,
   servicePrice,
   snapshot,
-  travelCharge,
   uid,
   type Appointment,
-  type Location,
   type Workspace,
 } from "@/lib/model";
 import { announceEnquiry, commit, useWorkspace } from "@/lib/repository";
 import { api } from "@/lib/http-client";
-import { useSlotQuery } from "./slot-query";
-import { AvailabilityCalendar } from "./availability-calendar";
-import { candidateStarts } from "@/lib/schedule";
+import { candidateStarts, preliminaryLines } from "@/lib/schedule";
 import { useNow } from "@/lib/use-now";
 import {
   addDays,
@@ -56,836 +52,1117 @@ import {
   localInstants,
   timeLabel,
 } from "@/lib/time";
+import { AvailabilityCalendar } from "./availability-calendar";
+import { MotionProvider, StepTransition } from "./editorial-motion";
+import { useSlotQuery } from "./slot-query";
 
-const labels = ["Services", "Location", "Timing", "Your details", "Review"];
-const locationOptions: { id: Location; label: string }[] = [
-  { id: "Salon", label: "Studio appointment" },
-  { id: "Home", label: "At home" },
-  { id: "Venue", label: "Wedding venue" },
-  { id: "Other", label: "Other location" },
+const events = [
+  { name: "Wedding", icon: Heart },
+  { name: "Engagement", icon: Sparkles },
+  { name: "Bridal trial", icon: House },
+  { name: "Special occasion", icon: Sparkles },
+] as const;
+type Event = (typeof events)[number]["name"];
+const steps = ["Your event", "Services", "Location", "Your details"];
+const headings = [
+  "Tell us about your special day",
+  "Create your beauty experience",
+  "Where shall we get you ready?",
+  "Let’s make it personal",
+  "Review your enquiry",
 ];
-const summaryMedia = "(max-width: 610px)";
-function subscribeToSummary(listener: () => void) {
-  const media = window.matchMedia(summaryMedia);
-  media.addEventListener("change", listener);
-  return () => media.removeEventListener("change", listener);
-}
+const descriptions = [
+  "Every beautiful moment starts with a little planning.",
+  "Choose the services you and your bridal party need.",
+  "Choose where you’d like to get ready.",
+  "You’re almost there. Tell us how we can get in touch.",
+  "Please check everything before submitting.",
+];
+const locationOptions = [
+  {
+    id: "mobile",
+    label: "Come to my location",
+    detail: "Hotel, home or wedding venue.",
+    icon: MapPin,
+  },
+  {
+    id: "studio",
+    label: "Visit your studio",
+    detail: "Get ready at the artist’s studio.",
+    icon: House,
+  },
+  {
+    id: "undecided",
+    label: "I’m not sure yet",
+    detail: "Confirm your location later.",
+    icon: CircleHelp,
+  },
+] as const;
+type Place = (typeof locationOptions)[number]["id"];
+type Receipt = Pick<
+  Appointment,
+  "reference" | "day" | "start" | "readyBy" | "lines"
+>;
+
 export function BookingWizard() {
   const { workspace, error } = useWorkspace("public");
-  return workspace ? (
-    <Wizard workspace={workspace} />
-  ) : (
-    <Loading error={error} />
+  if (!workspace) return <Loading error={error} />;
+  return (
+    <MotionProvider>
+      <Wizard workspace={workspace} />
+    </MotionProvider>
   );
 }
+
 function Wizard({ workspace }: { workspace: Workspace }) {
-  const settings = workspace.settings;
+  const { settings } = workspace;
   const now = useNow();
-  const summaryOpen = useSyncExternalStore(
-    subscribeToSummary,
-    () => !window.matchMedia("(max-width: 610px)").matches,
-    () => true,
-  );
+  const today = dayOf(now, settings.timezone);
+  const lastDay = addDays(today, settings.horizonDays);
+  const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
-  const [maxStep, setMaxStep] = useState(0);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
-  const [location, setLocation] = useState<Location>(
-    settings.mode === "Mobile" ? "Venue" : "Salon",
-  );
-  const [address, setAddress] = useState({ ...blankAddress });
+  const [direction, setDirection] = useState("forward");
+  const [event, setEvent] = useState<Event>("Wedding");
   const [day, setDay] = useState("");
-  const [showAllTimes, setShowAllTimes] = useState(false);
-  const [readyTime, setReadyTime] = useState("");
-  const [readyOccurrence, setReadyOccurrence] = useState(0);
+  const [time, setTime] = useState("");
+  const [occurrence, setOccurrence] = useState(0);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [place, setPlace] = useState<Place>();
+  const [address, setAddress] = useState({ ...blankAddress });
   const [start, setStart] = useState<string>();
+  const [showAll, setShowAll] = useState(false);
   const [manual, setManual] = useState(false);
-  const [eventType, setEventType] = useState("Wedding");
-  const [requirements, setRequirements] = useState("");
   const [notes, setNotes] = useState("");
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [policy, setPolicy] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [receipt, setReceipt] =
-    useState<
-      Pick<Appointment, "id" | "reference" | "day" | "start" | "readyBy">
-    >();
+  const [receipt, setReceipt] = useState<Receipt>();
   const request = useRef<string | undefined>(undefined);
-  const serverEnquiry = useMutation({
-    mutationFn: (input: EnquiryInput) =>
-      api<Pick<Appointment, "id" | "reference" | "day" | "start" | "readyBy">>(
-        "/api/enquiry",
-        { method: "POST", body: JSON.stringify(input) },
-      ),
-    onSuccess: announceEnquiry,
-    gcTime: 0,
-  });
+  const inFlight = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const contact = useForm({
     resolver: zodResolver(contactSchema),
     defaultValues: { name: "", email: "", phone: "" },
     shouldUnregister: false,
   });
-  function chooseDate(date: string) {
-    setDay(date);
-    setStart(undefined);
-    setManual(false);
-    setReadyOccurrence(0);
-    setShowAllTimes(false);
-  }
-  const active = workspace.services.filter(
-    (item) =>
-      item.active &&
-      (settings.mode === "Hybrid" ||
-        item.locations === "Hybrid" ||
-        settings.mode === item.locations),
-  );
-  const chosen = active.filter((item) => quantities[item.id]);
-  const lines = useMemo(
+  const serverEnquiry = useMutation({
+    mutationFn: (input: EnquiryInput) =>
+      api<Receipt>("/api/enquiry", {
+        method: "POST",
+        body: JSON.stringify(input),
+      }),
+    onSuccess: announceEnquiry,
+    gcTime: 0,
+  });
+
+  const active = useMemo(
     () =>
-      workspace.services
-        .filter((item) => item.active && quantities[item.id])
-        .map((item) => snapshot(item, quantities[item.id])),
-    [workspace.services, quantities],
+      workspace.services.filter((service) => {
+        if (
+          !service.active ||
+          !(
+            compatible(service, "Salon", settings.mode) ||
+            compatible(service, "Venue", settings.mode)
+          )
+        )
+          return false;
+        // The existing catalogue has a category and bridal flag. Trials have no separate type field.
+      const trial = isTrialService(service);
+        return event === "Bridal trial"
+          ? trial
+          : !trial && (event === "Wedding" || !service.bridal);
+      }),
+    [workspace.services, settings.mode, event],
   );
-  const bridal = chosen.some((item) => item.bridal);
-  const readyValues =
-    bridal && day && readyTime
-      ? localInstants(day, readyTime, settings.timezone)
+  const chosen = useMemo(
+    () => active.filter((service) => quantities[service.id]),
+    [active, quantities],
+  );
+  const lines = useMemo(
+    () => chosen.map((service) => snapshot(service, quantities[service.id])),
+    [chosen, quantities],
+  );
+  const canStudio =
+    settings.mode !== "Mobile" &&
+    chosen.every((service) => compatible(service, "Salon", settings.mode));
+  const canMobile =
+    settings.mode !== "Salon" &&
+    chosen.every((service) => compatible(service, "Venue", settings.mode));
+  const currentPlace =
+    place === "undecided"
+      ? place
+      : place === "mobile" && canMobile
+        ? place
+        : place === "studio" && canStudio
+          ? place
+          : canStudio
+            ? "studio"
+            : "mobile";
+  const location =
+    currentPlace === "studio" || (currentPlace === "undecided" && canStudio)
+      ? "Salon"
+      : "Venue";
+  const exactAddress = addressSchema.safeParse(address).success;
+  const locationStatus =
+    currentPlace === "undecided"
+      ? "undecided"
+      : currentPlace === "mobile" && !exactAddress
+        ? "approximate"
+        : undefined;
+  const needsReadyBy =
+    event === "Wedding" ||
+    event === "Engagement" ||
+    chosen.some((service) => service.bridal);
+  const instants =
+    needsReadyBy && day && time
+      ? localInstants(day, time, settings.timezone)
       : [];
   const readyBy =
-    readyValues[readyOccurrence] === undefined
+    instants[occurrence] === undefined
       ? undefined
-      : new Date(readyValues[readyOccurrence]).toISOString();
+      : new Date(instants[occurrence]).toISOString();
+  const selectedQuantities = Object.fromEntries(
+    lines.map(({ serviceId, quantity }) => [serviceId, quantity]),
+  );
+  const validDay = day >= today && day <= lastDay;
+  const canCheck =
+    step >= 2 &&
+    step <= 4 &&
+    validDay &&
+    !!lines.length &&
+    !locationStatus &&
+    (!needsReadyBy || !!readyBy);
+  const usedAddress = location === "Salon" ? blankAddress : address;
   const preview = useMemo(
     (): Appointment => ({
-      id: "preview",
+      id: "public-preview",
       reference: "",
-      status: "New",
       customerId: "",
+      status: "New",
       created: "",
+      day,
       lines,
       location,
-      address,
+      address: usedAddress,
+      readyBy,
+      eventType: event,
+      notes: "",
+      requirements: "",
+      photos: [],
+      activity: [],
+      manualReview: false,
+    }),
+    [day, lines, location, usedAddress, readyBy, event],
+  );
+  const baseline = useMemo(
+    (): Appointment => ({
+      ...preview,
+      location: "Salon",
+      address: blankAddress,
+      lines: preliminaryLines,
+      readyBy: undefined,
+    }),
+    [preview],
+  );
+  const quote = useSlotQuery(
+    {
+      quantities: selectedQuantities,
+      location,
+      address: usedAddress,
       day,
       readyBy,
-      eventType: "",
-      requirements: "",
-      notes: "",
-      photos: [],
-      manualReview: false,
-      activity: [],
-    }),
-    [lines, location, address, day, readyBy],
+    },
+    canCheck,
   );
-  const canQuote = Boolean(
-    day && lines.length && (!bridal || readyBy) && step >= 2,
+  const slots = useMemo(
+    () =>
+      quote.online
+        ? quote.starts
+        : canCheck
+          ? candidateStarts(workspace, preview, now)
+          : [],
+    [quote.online, quote.starts, canCheck, workspace, preview, now],
   );
-  const remoteQuote = useSlotQuery(
-    { quantities, location, address, day, readyBy },
-    canQuote,
-  );
-  const slots = remoteQuote.online
-    ? remoteQuote.starts
-    : canQuote
-      ? candidateStarts(workspace, preview, now)
-      : [];
-  const selectedStart = bridal
+  const chosenStart = needsReadyBy
     ? slots[0]
-    : start && slots.includes(start)
-      ? start
-      : undefined;
-  const allowedLocations = locationOptions.filter(
-    (option) =>
-      chosen.every((item) => compatible(item, option.id, settings.mode)) &&
-      (option.id === "Salon"
-        ? settings.mode !== "Mobile"
-        : settings.mode !== "Salon"),
-  );
-  const businessDay = dayOf(now, settings.timezone);
-  const canEdit = step < labels.length;
+    : slots.find((slot) => slot === start);
+  const total = estimateLabel(receipt?.lines ?? lines, settings);
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const locationText =
+    currentPlace === "undecided"
+      ? "To be confirmed"
+      : location === "Salon"
+        ? settings.address || "Studio"
+        : [address.venue, address.street, address.suburb, address.postcode]
+            .filter(Boolean)
+            .join(", ");
 
-  function go(index: number) {
+  function go(next: number) {
     setError("");
-    setStep(index);
-    setMaxStep((value) => Math.max(value, index));
-    requestAnimationFrame(() => heading.current?.focus());
+    setDirection(next < step ? "back" : "forward");
+    setStep(next);
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      const top = heading.current?.getBoundingClientRect().top;
+      if (top !== undefined && (top < 85 || top > innerHeight / 2))
+        heading.current?.scrollIntoView({ block: "start" });
+    });
   }
-  function adjust(id: string, quantity: number) {
-    setQuantities((current) => ({ ...current, [id]: quantity }));
-    setMaxStep(0);
+
+  function clearTiming() {
     setStart(undefined);
+    setManual(false);
+    setShowAll(false);
   }
-  async function next() {
-    setError("");
-    if (step === 0 && (!lines.length || !allowedLocations.length)) {
+
+  async function advance() {
+    if (step === 0 && (!validDay || (needsReadyBy && !readyBy))) {
       setError(
-        lines.length
-          ? "Choose services that are available at the same location."
-          : "Select at least one service to continue.",
+        !validDay
+          ? "Choose an event date within the booking window."
+          : "Choose a valid local ready-by time for your event.",
       );
       return;
     }
-    if (
-      step === 0 &&
-      !allowedLocations.some((option) => option.id === location)
-    )
-      setLocation(allowedLocations[0].id);
-    if (step === 1 && location !== "Salon") {
-      const result = addressSchema.safeParse(address);
-      if (!result.success) {
-        setError(result.error.issues[0].message);
+    if (step === 1 && (!count || (!canStudio && !canMobile))) {
+      setError(
+        !count
+          ? "Select at least one service."
+          : "Choose services that can be provided at the same location.",
+      );
+      return;
+    }
+    if (step === 2) {
+      if (currentPlace === "mobile" && !locationText.trim()) {
+        setError(
+          "Enter a venue, address or suburb, or choose ‘I’m not sure yet’.",
+        );
+        return;
+      }
+      if (!locationStatus && !manual && !chosenStart) {
+        setError(
+          quote.pending
+            ? "We’re still checking times. Please try again in a moment."
+            : "Choose a time or ask the studio to review your request.",
+        );
         return;
       }
     }
-    if (
-      step === 2 &&
-      (!day ||
-        day < businessDay ||
-        day > addDays(businessDay, settings.horizonDays) ||
-        (bridal && !readyBy) ||
-        (!manual && !selectedStart))
-    ) {
-      setError(
-        "Choose a valid date and time, or submit a special request for an unavailable time.",
-      );
-      return;
+    if (step === 3) {
+      if (!(await contact.trigger(undefined, { shouldFocus: true }))) return;
+      if (!policy) {
+        setError("Read and accept the enquiry terms and privacy information.");
+        return;
+      }
     }
-    if (step === 3 && !(await contact.trigger())) return;
     go(step + 1);
   }
+
   async function submit() {
+    if (inFlight.current || !policy) return;
+    inFlight.current = true;
     setError("");
     setBusy(true);
     try {
       request.current ??= uid();
       const input: EnquiryInput = {
         requestId: request.current,
-        quantities,
+        quantities: selectedQuantities,
         location,
-        address,
+        locationStatus,
+        address: usedAddress,
         day,
-        start: selectedStart,
+        start: chosenStart,
         readyBy,
         details: contact.getValues(),
-        eventType: bridal ? eventType : "Special occasion",
-        requirements,
+        eventType: event,
         notes,
+        requirements: "",
         photos,
         policy,
-        manual,
+        manual: manual || !!locationStatus,
       };
-      const saved = remoteQuote.online
+      const accepted = quote.online
         ? await serverEnquiry.mutateAsync(input)
         : await commit((latest) => submitEnquiry(latest, input));
-      setReceipt(saved);
+      setReceipt(accepted);
       go(5);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "The enquiry could not be submitted.",
+          : "We couldn’t submit your enquiry. Please try again.",
       );
     } finally {
       setBusy(false);
+      inFlight.current = false;
     }
   }
-  const summary = (
-    <div className="summary-lines text-sm">
-      {lines.length ? (
-        lines.map((line) => (
-          <div key={line.serviceId}>
-            <span>{line.name}</span>
-            <span>× {line.quantity}</span>
-          </div>
-        ))
-      ) : (
-        <p className="muted">Select a service to see your estimate.</p>
-      )}
-      {lines.length > 0 && (
-        <>
-          <div className="divider">
-            <span>Service duration</span>
-            <strong>
-              <Duration value={minutesOf(preview)} />
-            </strong>
-          </div>
-          {location !== "Salon" && (
-            <div>
-              <span>Estimated travel</span>
-              <strong>
-                {money(travelCharge(preview, settings), settings)}
-              </strong>
-            </div>
-          )}
-          <div>
-            <span>Estimated total</span>
-            <strong>
-              {estimateLabel(lines, settings, travelCharge(preview, settings))}
-            </strong>
-          </div>
-        </>
-      )}
-      {day && (
-        <div>
-          <span>Event date</span>
-          <strong>{dateLabel(day, settings)}</strong>
-        </div>
-      )}
-      {selectedStart && (
-        <div>
-          <span>Proposed start</span>
-          <strong>{timeLabel(selectedStart, settings)}</strong>
-        </div>
-      )}
-      {readyBy && (
-        <div>
-          <span>Ready by</span>
-          <strong>{timeLabel(readyBy, settings)}</strong>
-        </div>
-      )}
-    </div>
-  );
+
   return (
-    <div className="book-layout">
-      <div className="book-main">
-        <h1 className="booking-title">
-          {receipt ? "Enquiry received" : "Booking enquiry"}
-        </h1>
-        {!receipt && (
-          <>
-            <p className="muted mt-2">
-              Share your appointment details and we’ll review your request.
-            </p>
-            <nav aria-label="Booking steps" className="steps">
-              {labels.map((label, index) => (
+    <section className="consultation" aria-label="Booking enquiry">
+      <header className="consultation-header">
+        <p className="ed-kicker">{settings.name}</p>
+        <h1 className="consultation-brand">Booking enquiry</h1>
+      </header>
+      {!receipt && (
+        <ol className="consultation-progress" aria-label="Enquiry progress">
+          {steps.map((label, index) => {
+            const completed = index < step;
+            return (
+              <li key={label} data-completed={completed || undefined}>
                 <button
-                  key={label}
-                  disabled={index > maxStep || index > step}
-                  aria-current={step === index ? "step" : undefined}
+                  type="button"
+                  disabled={!completed || busy}
                   onClick={() => go(index)}
+                  aria-current={index === step ? "step" : undefined}
+                  aria-label={
+                    index + 1 + ". " + label + (completed ? ", completed" : "")
+                  }
                 >
-                  {index + 1}. {label}
+                  <span>
+                    {completed ? (
+                      <Check size={15} aria-hidden="true" />
+                    ) : (
+                      index + 1
+                    )}
+                  </span>
+                  {label}
                 </button>
-              ))}
-            </nav>
-          </>
-        )}
-        <div className={"booking-panel stack" + (receipt ? " mt-5" : "")}>
-          <h2 tabIndex={-1} ref={heading}>
-            {
-              [
-                "Choose your services",
-                "Appointment location",
-                "Date and timing",
-                "Your contact information",
-                "Review your enquiry",
-                "Thank you for getting in touch",
-              ][step]
-            }
-          </h2>
-          {step === 0 && (
-            <>
-              {[...new Set(active.map((service) => service.category))].map(
-                (category) => (
-                  <section key={category}>
-                    <h3>{category}</h3>
-                    <div className="grid gap-2">
-                      {active
-                        .filter((item) => item.category === category)
-                        .map((item) => {
-                          const quantity = quantities[item.id] ?? 0;
-                          return (
-                            <div
-                              key={item.id}
-                              className={
-                                "choice-row" + (quantity ? " selected" : "")
-                              }
-                            >
-                              <div>
-                                <strong>{item.name}</strong>
-                                <p>{item.description}</p>
-                                <p>
-                                  {servicePrice(item, settings)} ·{" "}
-                                  <Duration value={item.minutes} />
-                                </p>
-                              </div>
-                              <div className="quantity">
-                                {quantity ? (
-                                  <>
-                                    <Button
-                                      variant="outline"
-                                      size="icon"
-                                      aria-label={"Remove one " + item.name}
-                                      onClick={() =>
-                                        adjust(item.id, quantity - 1)
-                                      }
-                                    >
-                                      <Minus />
-                                    </Button>
-                                    <span aria-label={"Quantity " + quantity}>
-                                      {quantity}
-                                    </span>
-                                    <Button
-                                      variant="outline"
-                                      size="icon"
-                                      disabled={quantity >= item.max}
-                                      aria-label={"Add one " + item.name}
-                                      onClick={() =>
-                                        adjust(item.id, quantity + 1)
-                                      }
-                                    >
-                                      <Plus />
-                                    </Button>
-                                  </>
-                                ) : (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    aria-label={"Add " + item.name}
-                                    onClick={() => adjust(item.id, 1)}
-                                  >
-                                    <Plus /> Add
-                                  </Button>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                    </div>
-                  </section>
-                ),
-              )}
-              {!active.length && (
-                <Empty title="No services are currently available" />
-              )}
-            </>
-          )}
-          {step === 1 && (
-            <>
-              <div className="grid gap-2">
-                {allowedLocations.map((option) => (
-                  <label
-                    className={
-                      "choice-row " + (location === option.id ? "selected" : "")
-                    }
-                    key={option.id}
-                  >
-                    <span>
-                      <strong>{option.label}</strong>
-                      {option.id === "Salon" && <p>{settings.address}</p>}
-                    </span>
-                    <input
-                      type="radio"
-                      name="location"
-                      checked={location === option.id}
-                      onChange={() => {
-                        setLocation(option.id);
-                        setStart(undefined);
-                        setManual(false);
-                      }}
-                    />
-                  </label>
-                ))}
-              </div>
-              {location !== "Salon" && (
-                <div className="form-grid">
-                  {(
-                    [
-                      "venue",
-                      "street",
-                      "suburb",
-                      "postcode",
-                      "instructions",
-                    ] as const
-                  ).map((key) => (
-                    <Field
-                      key={key}
-                      label={
-                        {
-                          venue: "Venue name (optional)",
-                          street: "Street address",
-                          suburb: "Suburb",
-                          postcode: "Postcode",
-                          instructions: "Access instructions (optional)",
-                        }[key]
-                      }
-                    >
-                      <Input
-                        value={address[key]}
-                        onChange={(e) =>
-                          setAddress((value) => ({
-                            ...value,
-                            [key]: e.target.value,
-                          }))
-                        }
-                      />
-                    </Field>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-          {step === 2 && (
-            <>
-              <div className="form-grid">
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      <form
+        className="consultation-form"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (step === 4) void submit();
+          else if (step < 4) void advance();
+        }}
+      >
+        <StepTransition step={step} direction={direction}>
+          <div className="consultation-step">
+            {receipt && (
+              <svg
+                className="consultation-success"
+                width="54"
+                height="54"
+                viewBox="0 0 54 54"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="27"
+                  cy="27"
+                  r="25"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1"
+                />
+                <m.path
+                  d="m16 27 7 7 15-15"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  initial={reduced ? false : { pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.5 }}
+                />
+              </svg>
+            )}
+            <header className="consultation-step-heading">
+              <h2 tabIndex={-1} ref={heading}>
+                {receipt ? "Enquiry received" : headings[step]}
+              </h2>
+              <p>
+                {receipt
+                  ? "Thank you, " +
+                    contact.getValues("name").trim().split(/\s+/)[0] +
+                    "."
+                  : descriptions[step]}
+              </p>
+            </header>
+
+            {step === 0 && (
+              <>
+                <fieldset>
+                  <legend>Event type</legend>
+                  <div className="consultation-events">
+                    {events.map(({ name, icon: Icon }) => (
+                      <label key={name} className="consultation-choice">
+                        <input
+                          type="radio"
+                          name="event"
+                          checked={event === name}
+                          onChange={() => {
+                            setEvent(name);
+                            clearTiming();
+                          }}
+                        />
+                        <Icon size={19} aria-hidden="true" />
+                        <span>{name}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
                 <Field label="Event date">
                   <Input
                     type="date"
-                    min={businessDay}
-                    max={addDays(businessDay, settings.horizonDays)}
+                    min={today}
+                    max={lastDay}
                     value={day}
-                    onChange={(e) => chooseDate(e.target.value)}
-                  />
-                </Field>
-                {bridal && (
-                  <Field label="What time do you need to be ready?">
-                    <Input
-                      type="time"
-                      value={readyTime}
-                      onChange={(e) => {
-                        setReadyTime(e.target.value);
-                        setReadyOccurrence(0);
-                        setManual(false);
-                      }}
-                    />
-                  </Field>
-                )}
-              </div>
-              <AvailabilityCalendar
-                workspace={workspace}
-                item={preview}
-                quantities={quantities}
-                bridal={bridal}
-                readyTime={readyTime}
-                now={now}
-                onSelect={chooseDate}
-              />
-              {readyValues.length > 1 && (
-                <Field label="Which occurrence of this local time?">
-                  <select
-                    value={readyOccurrence}
-                    onChange={(e) => setReadyOccurrence(Number(e.target.value))}
-                  >
-                    <option value={0}>First occurrence</option>
-                    <option value={1}>Second occurrence</option>
-                  </select>
-                </Field>
-              )}
-              {day &&
-                (!bridal || readyTime) &&
-                (remoteQuote.pending ? (
-                  <p role="status" className="muted small">
-                    Checking available times…
-                  </p>
-                ) : slots.length ? (
-                  <div>
-                    <h3>
-                      {bridal
-                        ? "Proposed appointment start"
-                        : "Choose a preferred start"}
-                    </h3>
-                    <div className="slot-grid" id="available-start-times">
-                      {(showAllTimes
-                        ? slots
-                        : slots.filter(
-                            (value, index) =>
-                              index < 6 || value === selectedStart,
-                          )
-                      ).map((value) => (
-                        <Button
-                          key={value}
-                          variant={
-                            selectedStart === value ? "default" : "outline"
-                          }
-                          size="sm"
-                          aria-pressed={selectedStart === value}
-                          onClick={() => {
-                            setStart(value);
-                            setManual(false);
-                          }}
-                        >
-                          {timeLabel(value, settings)}
-                        </Button>
-                      ))}
-                    </div>
-                    {slots.length > 6 && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        aria-controls="available-start-times"
-                        aria-expanded={showAllTimes}
-                        onClick={() => {
-                          setShowAllTimes(!showAllTimes);
-                        }}
-                      >
-                        {showAllTimes
-                          ? "Show fewer times"
-                          : "Show all " + slots.length + " times"}
-                      </Button>
-                    )}
-                    <p className="muted mt-2 small">
-                      Times are shown in {settings.timezone} and require
-                      confirmation.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="callout">
-                    {remoteQuote.error ??
-                      "There’s no online estimate for your selections."}{" "}
-                    You can send a special request for the artist to review.
-                  </div>
-                ))}
-              {day && (
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={manual}
-                    onChange={(e) => setManual(e.target.checked)}
-                  />
-                  Send a special request for manual review
-                </label>
-              )}
-            </>
-          )}
-          {step === 3 && (
-            <>
-              <div className="form-grid">
-                <Field
-                  label="Full name"
-                  error={contact.formState.errors.name?.message}
-                >
-                  <Input autoComplete="name" {...contact.register("name")} />
-                </Field>
-                <Field
-                  label="Email"
-                  error={contact.formState.errors.email?.message}
-                >
-                  <Input
-                    type="email"
-                    autoComplete="email"
-                    {...contact.register("email")}
-                  />
-                </Field>
-                <Field
-                  label="Phone or WhatsApp"
-                  error={contact.formState.errors.phone?.message}
-                >
-                  <Input
-                    type="tel"
-                    autoComplete="tel"
-                    {...contact.register("phone")}
-                  />
-                </Field>
-                {bridal && (
-                  <Field label="Event type">
-                    <select
-                      value={eventType}
-                      onChange={(e) => setEventType(e.target.value)}
-                    >
-                      {[
-                        "Wedding",
-                        "Bridal trial",
-                        "Special occasion",
-                        "Other",
-                      ].map((value) => (
-                        <option key={value}>{value}</option>
-                      ))}
-                    </select>
-                  </Field>
-                )}
-                {bridal && (
-                  <Field label="Special requirements">
-                    <textarea
-                      maxLength={1000}
-                      value={requirements}
-                      onChange={(e) => setRequirements(e.target.value)}
-                    />
-                  </Field>
-                )}
-                <Field label="Additional notes (optional)">
-                  <textarea
-                    maxLength={1500}
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                  />
-                </Field>
-              </div>
-              <details className="studio-disclosure">
-                <summary>Attach inspiration photos (optional)</summary>
-                <Field
-                  label="Inspiration photos (optional)"
-                  hint="Up to three JPG, PNG or WebP files, 5 MB each."
-                >
-                  <Input
-                    type="file"
-                    disabled={photoBusy || photos.length >= 3}
-                    multiple
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={async (e) => {
-                      const files = Array.from(e.target.files ?? []);
-                      e.target.value = "";
-                      setError("");
-                      setPhotoBusy(true);
-                      try {
-                        const next = await Promise.all(
-                          files.slice(0, 3 - photos.length).map(readPhoto),
-                        );
-                        setPhotos((current) =>
-                          [...current, ...next].slice(0, 3),
-                        );
-                      } catch (err) {
-                        setError(
-                          err instanceof Error
-                            ? err.message
-                            : "Photos could not be read.",
-                        );
-                      } finally {
-                        setPhotoBusy(false);
-                      }
+                    onChange={(e) => {
+                      setDay(e.target.value);
+                      setOccurrence(0);
+                      clearTiming();
                     }}
                   />
                 </Field>
-                <div className="flex flex-wrap gap-2">
-                  {photos.map((photo, index) => (
-                    <div key={index} className="relative">
-                      <Media
-                        src={photo}
-                        alt={"Inspiration " + (index + 1)}
-                        className="w-20 h-20 rounded-lg object-cover"
-                      />
-                      <Button
-                        className="absolute top-0 right-0 !min-h-7 !w-7 !min-w-7"
-                        variant="outline"
-                        size="icon"
-                        aria-label={"Remove image " + (index + 1)}
-                        onClick={() =>
-                          setPhotos((current) =>
-                            current.filter((_, i) => i !== index),
-                          )
-                        }
+                <AvailabilityCalendar
+                  workspace={workspace}
+                  item={baseline}
+                  quantities={{}}
+                  bridal={false}
+                  readyTime=""
+                  now={now}
+                  preliminary
+                  onSelect={(selected) => {
+                    setDay(selected);
+                    setOccurrence(0);
+                    clearTiming();
+                  }}
+                />
+                {needsReadyBy ? (
+                  <Field
+                    label="What time do you need to be ready?"
+                    hint="Choose when your hair and makeup need to be finished."
+                  >
+                    <Input
+                      type="time"
+                      value={time}
+                      onChange={(e) => {
+                        setTime(e.target.value);
+                        setOccurrence(0);
+                        clearTiming();
+                      }}
+                    />
+                  </Field>
+                ) : (
+                  <p className="consultation-note">
+                    You’ll choose an appointment time after selecting your
+                    services and location.
+                  </p>
+                )}
+                {instants.length > 1 && (
+                  <Field label="Which occurrence of this local time?">
+                    <select
+                      value={occurrence}
+                      onChange={(e) => {
+                        setOccurrence(Number(e.target.value));
+                        clearTiming();
+                      }}
+                    >
+                      <option value={0}>First occurrence</option>
+                      <option value={1}>Second occurrence</option>
+                    </select>
+                  </Field>
+                )}
+              </>
+            )}
+
+            {step === 1 && (
+              <>
+                <ul className="consultation-services">
+                  {active.map((service) => {
+                    const quantity = quantities[service.id] ?? 0;
+                    return (
+                      <li
+                        key={service.id}
+                        data-selected={quantity > 0 || undefined}
                       >
-                        <Trash2 />
-                      </Button>
-                    </div>
+                        <div>
+                          <h3>{service.name}</h3>
+                          <p>{service.description}</p>
+                          <strong>{servicePrice(service, settings)}</strong>
+                        </div>
+                        <div
+                          className="consultation-quantity"
+                          aria-label={service.name + " quantity"}
+                        >
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            disabled={!quantity}
+                            aria-label={"Remove one " + service.name}
+                            onClick={() => {
+                              setQuantities((old) => ({
+                                ...old,
+                                [service.id]: quantity - 1,
+                              }));
+                              clearTiming();
+                            }}
+                          >
+                            <Minus />
+                          </Button>
+                          <m.span
+                            key={quantity}
+                            initial={reduced ? false : { scale: 0.88 }}
+                            animate={{ scale: 1 }}
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 28,
+                            }}
+                          >
+                            {quantity}
+                          </m.span>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            disabled={quantity >= service.max}
+                            aria-label={
+                              (quantity ? "Add one " : "Add ") + service.name
+                            }
+                            onClick={() => {
+                              setQuantities((old) => ({
+                                ...old,
+                                [service.id]: quantity + 1,
+                              }));
+                              clearTiming();
+                            }}
+                          >
+                            <Plus />
+                          </Button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {!active.length && (
+                  <p className="consultation-note">
+                    No services are listed for this event type. Choose another
+                    event or{" "}
+                    <a href={"mailto:" + settings.email}>contact the studio</a>.
+                  </p>
+                )}
+                <div className="consultation-estimate" role="status">
+                  <span>
+                    {count} {count === 1 ? "service" : "services"} · Estimated
+                    service total
+                  </span>
+                  <m.strong
+                    key={total}
+                    initial={reduced ? false : { opacity: 0.68, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.14 }}
+                  >
+                    {total}
+                  </m.strong>
+                  <p>
+                    Final pricing will be confirmed by the studio.
+                    {canMobile && " Travel may be quoted separately."}
+                  </p>
+                </div>
+              </>
+            )}
+
+            {step === 2 && (
+              <>
+                <fieldset>
+                  <legend className="sr-only">Getting-ready location</legend>
+                  <div className="consultation-places">
+                    {locationOptions
+                      .filter(({ id }) =>
+                        id === "studio"
+                          ? canStudio
+                          : id === "mobile"
+                            ? canMobile
+                            : canStudio || canMobile,
+                      )
+                      .map(({ id, label, detail, icon: Icon }) => (
+                        <label key={id} className="consultation-choice">
+                          <input
+                            type="radio"
+                            name="place"
+                            checked={currentPlace === id}
+                            onChange={() => {
+                              setPlace(id);
+                              clearTiming();
+                            }}
+                          />
+                          <Icon size={19} aria-hidden="true" />
+                          <span>
+                            <strong>{label}</strong>
+                            <small>
+                              {id === "studio" && settings.address
+                                ? settings.address
+                                : detail}
+                            </small>
+                          </span>
+                        </label>
+                      ))}
+                  </div>
+                </fieldset>
+                <AnimatePresence initial={false}>
+                  {currentPlace === "mobile" && (
+                    <m.div
+                      className="consultation-address"
+                      initial={reduced ? false : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={reduced ? undefined : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.19 }}
+                    >
+                      <Field
+                        label="Venue name (optional)"
+                        hint="A venue name or suburb is enough for an approximate location."
+                      >
+                        <Input
+                          maxLength={120}
+                          value={address.venue}
+                          onChange={(e) => {
+                            setAddress({ ...address, venue: e.target.value });
+                            clearTiming();
+                          }}
+                        />
+                      </Field>
+                      <Field label="Street address">
+                        <Input
+                          autoComplete="street-address"
+                          maxLength={160}
+                          value={address.street}
+                          onChange={(e) => {
+                            setAddress({ ...address, street: e.target.value });
+                            clearTiming();
+                          }}
+                        />
+                      </Field>
+                      <div className="consultation-pair">
+                        <Field label="Suburb">
+                          <Input
+                            autoComplete="address-level2"
+                            maxLength={120}
+                            value={address.suburb}
+                            onChange={(e) => {
+                              setAddress({
+                                ...address,
+                                suburb: e.target.value,
+                              });
+                              clearTiming();
+                            }}
+                          />
+                        </Field>
+                        <Field label="Postcode">
+                          <Input
+                            autoComplete="postal-code"
+                            inputMode="numeric"
+                            maxLength={16}
+                            value={address.postcode}
+                            onChange={(e) => {
+                              setAddress({
+                                ...address,
+                                postcode: e.target.value,
+                              });
+                              clearTiming();
+                            }}
+                          />
+                        </Field>
+                      </div>
+                    </m.div>
+                  )}
+                </AnimatePresence>
+                <div className="consultation-timing" aria-live="polite">
+                  {locationStatus ? (
+                    <p className="consultation-note">
+                      The studio will review your date and discuss the location
+                      with you before confirming a time.
+                    </p>
+                  ) : quote.pending ? (
+                    <p className="consultation-note">
+                      Checking times for your services…
+                    </p>
+                  ) : slots.length ? (
+                    <>
+                      <h3>
+                        {needsReadyBy
+                          ? "Suggested start time"
+                          : "Choose an appointment time"}
+                      </h3>
+                      <div className="slot-grid">
+                        {(showAll
+                          ? slots
+                          : slots.filter(
+                              (slot, index) =>
+                                index < 6 || slot === chosenStart,
+                            )
+                        ).map((slot) => (
+                          <Button
+                            key={slot}
+                            type="button"
+                            variant={
+                              chosenStart === slot ? "default" : "outline"
+                            }
+                            aria-pressed={chosenStart === slot}
+                            onClick={() => {
+                              setStart(slot);
+                              setManual(false);
+                            }}
+                          >
+                            {timeLabel(slot, settings)}
+                          </Button>
+                        ))}
+                      </div>
+                      {slots.length > 6 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          aria-expanded={showAll}
+                          onClick={() => setShowAll(!showAll)}
+                        >
+                          {showAll ? "Show fewer times" : "Show all times"}
+                        </Button>
+                      )}
+                    </>
+                  ) : (
+                    <p className="consultation-note">
+                      {quote.error
+                        ? "We couldn’t check exact times."
+                        : "We couldn’t find a time for your selections."}{" "}
+                      You can ask the studio to review your request.
+                    </p>
+                  )}
+                  {!locationStatus && !quote.pending && (
+                    <label className="consultation-check">
+                      <input
+                        type="checkbox"
+                        checked={manual}
+                        onChange={(e) => setManual(e.target.checked)}
+                      />
+                      Send a special request for manual review
+                    </label>
+                  )}
+                </div>
+              </>
+            )}
+
+            {step === 3 && (
+              <>
+                <div className="consultation-contact">
+                  {(
+                    [
+                      ["name", "Full name", "text", "name"],
+                      ["email", "Email address", "email", "email"],
+                      ["phone", "Phone number", "tel", "tel"],
+                    ] as const
+                  ).map(([name, label, type, autoComplete]) => {
+                    const message = contact.formState.errors[name]?.message;
+                    return (
+                      <div key={name} className="field">
+                        <label htmlFor={"consultation-" + name}>{label}</label>
+                        <Input
+                          id={"consultation-" + name}
+                          autoComplete={autoComplete}
+                          type={type}
+                          aria-invalid={!!message}
+                          aria-describedby={
+                            message ? "consultation-error-" + name : undefined
+                          }
+                          required
+                          {...contact.register(name)}
+                        />
+                        {message && (
+                          <small
+                            role="alert"
+                            className="field-error"
+                            id={"consultation-error-" + name}
+                          >
+                            {message}
+                          </small>
+                        )}
+                      </div>
+                    );
+                  })}
+                  <Field label="Anything else we should know? (optional)">
+                    <textarea
+                      maxLength={1500}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                    />
+                  </Field>
+                </div>
+                <details>
+                  <summary>Attach inspiration photos (optional)</summary>
+                  <Field
+                    label="Inspiration photos"
+                    hint="Up to three JPG, PNG or WebP images, 5 MB per file."
+                  >
+                    <Input
+                      type="file"
+                      disabled={photoBusy || photos.length >= 3}
+                      multiple
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={async (e) => {
+                        const files = Array.from(e.target.files ?? []);
+                        e.target.value = "";
+                        setError("");
+                        setPhotoBusy(true);
+                        try {
+                          const next = await Promise.all(
+                            files.slice(0, 3 - photos.length).map(readPhoto),
+                          );
+                          setPhotos((current) =>
+                            [...current, ...next].slice(0, 3),
+                          );
+                        } catch (err) {
+                          setError(
+                            err instanceof Error
+                              ? err.message
+                              : "Photos could not be read.",
+                          );
+                        } finally {
+                          setPhotoBusy(false);
+                        }
+                      }}
+                    />
+                  </Field>
+                  <div className="flex flex-wrap gap-2">
+                    {photos.map((photo, index) => (
+                      <div key={index} className="relative">
+                        <Media
+                          src={photo}
+                          alt={"Inspiration " + (index + 1)}
+                          className="size-20 rounded-lg object-cover"
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          className="absolute right-0 top-0"
+                          aria-label={"Remove image " + (index + 1)}
+                          onClick={() =>
+                            setPhotos((current) =>
+                              current.filter((_, i) => i !== index),
+                            )
+                          }
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+                <p className="consultation-note">
+                  No payment is required today. Your artist will review your
+                  enquiry and provide a personalised quotation.
+                </p>
+                <div className="consultation-agreement">
+                  <label className="consultation-check">
+                    <input
+                      type="checkbox"
+                      checked={policy}
+                      onChange={(e) => setPolicy(e.target.checked)}
+                    />
+                    I’ve read and accept the enquiry terms and privacy
+                    information.
+                  </label>
+                  <div>
+                    {settings.policy && (
+                      <a
+                        href="#enquiry-terms"
+                        onClick={() => openPolicy("enquiry-terms")}
+                      >
+                        Enquiry terms
+                      </a>
+                    )}
+                    <a
+                      href="#enquiry-privacy"
+                      onClick={() => openPolicy("enquiry-privacy")}
+                    >
+                      Privacy information
+                    </a>
+                  </div>
+                </div>
+              </>
+            )}
+
+            {step === 4 && (
+              <>
+                <div className="consultation-review">
+                  {[
+                    <Fragment key="event">
+                      {event} · {dateLabel(day, settings)}
+                      <br />
+                      {readyBy
+                        ? "Ready by " + timeLabel(readyBy, settings)
+                        : chosenStart && timeLabel(chosenStart, settings)}
+                    </Fragment>,
+                    <ul key="services">
+                      {lines.map((line) => (
+                        <li key={line.serviceId}>
+                          <span>
+                            {line.quantity} × {line.name}
+                          </span>
+                          <strong>{estimateLabel([line], settings)}</strong>
+                        </li>
+                      ))}
+                    </ul>,
+                    <Fragment key="location">
+                      {locationText}
+                      {locationStatus === "approximate" && (
+                        <>
+                          <br />
+                          Approximate location
+                        </>
+                      )}
+                    </Fragment>,
+                    <Fragment key="contact">
+                      {contact.getValues("name")}
+                      <br />
+                      {contact.getValues("email")}
+                      <br />
+                      {contact.getValues("phone")}
+                      {notes && (
+                        <div className="consultation-review-notes">{notes}</div>
+                      )}
+                    </Fragment>,
+                  ].map((content, index) => (
+                    <m.section
+                      key={steps[index]}
+                      initial={reduced ? false : { opacity: 0.8, y: 3 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{
+                        duration: 0.14,
+                        delay: reduced ? 0 : 0.02 * index,
+                      }}
+                    >
+                      <header>
+                        <h3>
+                          {
+                            [
+                              "Your event",
+                              "Your services",
+                              "Location",
+                              "Contact details",
+                            ][index]
+                          }
+                        </h3>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          disabled={busy}
+                          aria-label={"Edit " + steps[index].toLowerCase()}
+                          onClick={() => go(index)}
+                        >
+                          Edit
+                        </Button>
+                      </header>
+                      <div>{content}</div>
+                    </m.section>
                   ))}
                 </div>
-              </details>
-            </>
-          )}
-          {step === 4 && (
-            <>
-              <div className="summary-lines">
-                {summary}
-                <div>
-                  <span>Location</span>
-                  <strong>
-                    {location === "Salon"
-                      ? settings.address
-                      : [
-                          address.venue,
-                          address.street,
-                          address.suburb,
-                          address.postcode,
-                        ]
-                          .filter(Boolean)
-                          .join(", ")}
-                  </strong>
+                <div className="consultation-estimate">
+                  <span>Estimated total</span>
+                  <strong>{total}</strong>
                 </div>
-                <div>
-                  <span>Customer</span>
-                  <strong>{contact.getValues("name")}</strong>
-                </div>
-                <div>
-                  <span>Email</span>
-                  <strong>{contact.getValues("email")}</strong>
-                </div>
-                <div>
-                  <span>Phone</span>
-                  <strong>{contact.getValues("phone")}</strong>
-                </div>
-                {requirements && (
+                <p className="consultation-note">
+                  Sending this enquiry does not confirm a booking. The studio
+                  will contact you before reserving your appointment.
+                </p>
+              </>
+            )}
+
+            {receipt && (
+              <>
+                <dl className="consultation-receipt">
                   <div>
-                    <span>Special requirements</span>
-                    <strong>{requirements}</strong>
+                    <dt>Enquiry reference</dt>
+                    <dd>{receipt.reference}</dd>
                   </div>
-                )}
-                {notes && (
                   <div>
-                    <span>Notes</span>
-                    <strong>{notes}</strong>
+                    <dt>Event date</dt>
+                    <dd>{dateLabel(receipt.day, settings)}</dd>
                   </div>
-                )}
-              </div>
-              <p className="callout">{settings.policy}</p>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={policy}
-                  onChange={(e) => setPolicy(e.target.checked)}
-                />
-                I’ve read and accept the booking policy.
-              </label>
-            </>
-          )}
-          {receipt && (
-            <>
-              <div className="flex items-center gap-2 font-semibold">
-                <Check size={19} /> Reference {receipt.reference}
-              </div>
-              <p>
-                We’ve received your enquiry for{" "}
-                {dateLabel(receipt.day, settings)}. Your appointment is awaiting
-                artist confirmation.
-              </p>
-              <p>
-                The studio will use the contact details you provided to discuss
-                availability and pricing.
-              </p>
-              <div className="flex flex-wrap gap-2">
+                  <div>
+                    <dt>Service duration</dt>
+                    <dd>
+                      <Duration value={minutesOf(receipt)} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Estimated service total</dt>
+                    <dd>{total}</dd>
+                  </div>
+                  <div>
+                    <dt>Status</dt>
+                    <dd>Awaiting studio review</dd>
+                  </div>
+                </dl>
+                <p>
+                  The studio will review your plans and get in touch using the
+                  contact details you supplied.
+                </p>
                 <Button asChild>
-                  <Link href="/">Back to the website</Link>
+                  <Link href="/#home">
+                    Return to website <ArrowRight />
+                  </Link>
                 </Button>
-                <Button variant="outline" asChild>
-                  <a href={"mailto:" + settings.email}>Contact the studio</a>
-                </Button>
-              </div>
-            </>
-          )}
-          <ErrorText>{error}</ErrorText>
-          {canEdit && (
-            <div className="booking-actions">
-              <div>
-                {step > 0 && (
-                  <Button
-                    variant="outline"
-                    disabled={busy}
-                    onClick={() => go(step - 1)}
-                  >
-                    <ArrowLeft /> Back
-                  </Button>
-                )}
-              </div>
-              {step < 4 ? (
-                <Button disabled={photoBusy} onClick={next}>
-                  Continue <ArrowRight />
-                </Button>
+              </>
+            )}
+            {error && (
+              <p className="consultation-error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
+        </StepTransition>
+        {!receipt && (
+          <footer className="consultation-actions">
+            {step > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => go(step - 1)}
+              >
+                <ArrowLeft /> Back
+              </Button>
+            ) : (
+              <span />
+            )}
+            <p aria-live="polite">
+              {step < 4 ? "Step " + (step + 1) + " of 4" : "Final review"}
+            </p>
+            <Button type="submit" disabled={busy || photoBusy}>
+              {busy ? (
+                <>
+                  <LoaderCircle className="consultation-spinner" /> Submitting…
+                </>
               ) : (
-                <Button disabled={busy || !policy} onClick={submit}>
-                  {busy ? "Submitting…" : "Submit booking enquiry"}{" "}
+                <>
+                  {step === 4
+                    ? "Submit my enquiry"
+                    : step === 3
+                      ? "Review enquiry"
+                      : "Continue"}{" "}
                   <ArrowRight />
-                </Button>
+                </>
               )}
-            </div>
-          )}
-        </div>
-      </div>
-      <details className="book-summary" open={summaryOpen}>
-        <summary>Your booking summary</summary>
-        {summary}
-      </details>
-    </div>
+            </Button>
+          </footer>
+        )}
+      </form>
+    </section>
   );
+}
+
+function openPolicy(id: string) {
+  const details = document.getElementById(id);
+  if (details instanceof HTMLDetailsElement) details.open = true;
 }

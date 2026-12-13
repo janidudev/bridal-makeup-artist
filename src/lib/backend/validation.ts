@@ -1,3 +1,4 @@
+import { quoteStateSchema } from "@/lib/quote-state";
 import { z } from "zod";
 import { contactSchema } from "@/lib/commands";
 const text = (max = 1000) => z.string().max(max);
@@ -145,7 +146,7 @@ export const websiteSchema = z.object({
     .max(100),
   portfolio: z.array(z.object({ id, src: image, alt: text(200) })).max(40),
 });
-const service = z.object({
+export const serviceSchema = z.object({
   id,
   name: text(120),
   category: text(120),
@@ -160,13 +161,14 @@ const service = z.object({
   bridal: z.boolean(),
   image: image.optional(),
 });
-const customer = contactSchema.extend({
+export const customerSchema = contactSchema.extend({
   id,
   preferences: text(3000),
   requirements: text(3000),
   notes: text(5000),
 });
 const appointment = z.object({
+  quote: quoteStateSchema.optional(),
   id,
   reference: text(40),
   customerId: id,
@@ -176,6 +178,7 @@ const appointment = z.object({
   created: timestamp,
   lines: z.array(line).min(1).max(30),
   location,
+  locationStatus: z.enum(["approximate", "undecided"]).optional(),
   address,
   day,
   start: timestamp.optional(),
@@ -219,8 +222,8 @@ const notice = z.object({
 export const workspaceSchema = z.object({
   settings: settingsSchema,
   website: websiteSchema,
-  customers: z.array(customer).max(12000),
-  services: z.array(service).max(500),
+  customers: z.array(customerSchema).max(12000),
+  services: z.array(serviceSchema).max(500),
   enquiries: z.array(appointment).max(12000),
   bookings: z.array(appointment).max(12000),
   blocks: z.array(blockSchema).max(5000),
@@ -243,9 +246,11 @@ export const availabilityQuerySchema = timingSchema
   .extend({
     month: z.literal(true).optional(),
     readyTime: clock.optional(),
+    preliminary: z.literal(true).optional(),
   })
-  .refine((query) => !query.month || query.day.endsWith("-01"));
+  .refine((query) => (!query.month || query.day.endsWith("-01")) && (!query.preliminary || Boolean(query.month)));
 export const enquirySchema = timingSchema.extend({
+  locationStatus: z.enum(["approximate", "undecided"]).optional(),
   requestId: z.uuid(),
   start: timestamp.optional(),
   details: contactSchema,

@@ -35,6 +35,7 @@ export function notificationSummaryQuery(id: string) {
         signal,
       }),
     staleTime: 20_000,
+    gcTime: 5 * 60_000,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });

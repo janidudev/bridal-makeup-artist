@@ -1,3 +1,4 @@
+import type { QuoteState } from "./quote-state";
 export type Mode = "Salon" | "Mobile" | "Hybrid";
 export type Location = "Salon" | "Home" | "Venue" | "Other";
 export type Status =
@@ -24,6 +25,9 @@ export interface Service {
   active: boolean;
   bridal: boolean;
   image?: string;
+}
+export function isTrialService(service: Pick<Service, "name" | "category">) {
+  return /\btrial\b/i.test(service.name + " " + service.category);
 }
 export interface Line {
   serviceId: string;
@@ -57,6 +61,7 @@ export interface Activity {
   note?: string;
 }
 export interface Appointment {
+  quote?: QuoteState;
   id: string;
   reference: string;
   customerId: string;
@@ -66,6 +71,7 @@ export interface Appointment {
   created: string;
   lines: Line[];
   location: Location;
+  locationStatus?: "approximate" | "undecided";
   address: Address;
   day: string;
   start?: string;
@@ -188,7 +194,7 @@ export const blankAddress: Address = {
   instructions: "",
 };
 export const uid = () => globalThis.crypto.randomUUID();
-export const minutesOf = (item: Appointment) =>
+export const minutesOf = (item: Pick<Appointment, "duration" | "lines">) =>
   item.duration ??
   item.lines.reduce((total, line) => total + line.minutes * line.quantity, 0);
 export const priceOf = (item: Pick<Appointment, "agreedPrice" | "lines">) =>

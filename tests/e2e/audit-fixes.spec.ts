@@ -57,7 +57,7 @@ test("mobile record lists, hours, overview and navigation fit at 320 and 390 pix
     await expect(trigger).toBeFocused();
     await trigger.click();
     await menu.getByRole("link", { name: "Portfolio" }).click();
-    await expect(page).toHaveURL(/\/portfolio$/);
+    await expect(page).toHaveURL(/\/#portfolio$/);
     await expect(menu).toBeHidden();
   }
 });

@@ -84,3 +84,31 @@ The subsequent provider migration replaces the original Auth and Storage decisio
 - Added standalone PostgreSQL migrations, indexed lookups, bounded public scheduling reads and atomic enquiry persistence. The local PostgreSQL-compatible suite uses a disposable database.
 - Added hydrated TanStack Query reads for the public website, the admin shell, the four admin lists and configuration. Added bounded workspace search and notification reads, visible-tab polling and read-status updates. The overview, calendar and remaining record editors continue to use the workspace adapter.
 - Added Redis rate limiting with a database fallback, a transactional outbox, QStash job routes and Resend delivery and webhook handling. The local suite checks deduplication and recovery using provider test doubles. Hosted credentials, domain verification, backup restoration and live provider checks remain pending. [Deployment and recovery](backend/DEPLOYMENT_GUIDE.md)
+
+## Navigation and backend performance
+
+- Recorded production-build navigation, payload, browser and PostgreSQL measurements with fictional history. Collected live public probes from Sydney and Negombo. [Baseline](performance/PERFORMANCE_BASELINE.md)
+- Added isolated Overview and Calendar routes, bounded reads, authenticated caching, sidebar prefetching and calendar period prefetching. Kept initial shell hydration and added full-document Overview hydration.
+- Batched transactional appointment writes and fixed enquiry submission around existing appointments with projected activity. Retained authoritative scheduling validation and reservation constraints.
+- Added a repeatable benchmark that checks shell persistence and authenticated range reads. The results document records the budgets reached and the remaining gaps. [Audit](performance/PERFORMANCE_AUDIT.md) · [Results](performance/PERFORMANCE_RESULTS.md) · [Regression checks](performance/PERFORMANCE_REGRESSION_TESTS.md)
+- Lint, strict TypeScript, 25 unit and integration tests, 30 browser tests and the production build passed. The isolated PostgreSQL benchmark verified enquiry submission, confirmation, creation and rescheduling. Sidebar checks also passed at 100, 1,000 and 10,000 historical bookings and under mobile throttling.
+
+## Authentication refinement, 13 December 2026
+
+Added Manrope sign-in form, visibility control, immediate pending state, duplicate protection and inline errors. JSON authentication removes the form redirect response chain. Concurrent rate-limit/owner lookup preserves authorization before session creation. Sign-out cancels pending requests, displays progress and retains secure revocation/cache clearing. Persisted history restores revalidate protected pages. See AUTHENTICATION_OPTIMISATION.md for measured local results and limitations. Unit/integration checks passed 37 tests. Production build passed. Extended production browser verification passed, including delayed sign-in, one submission, logout failure/retry, protected-page rejection and browser history. Fixed the redirect race discovered during this test. Final warm sign-in API median 99 ms and logout API median 15 ms. Live deployment measurements and a matched before/after baseline remain pending.
+
+## Bounded directory writes and background mutations, 13 December 2026
+
+Implemented service/customer record queries and optimistic mutations, pending-row overlays, safe rollback, in-memory draft recovery, idempotent retries, row-level compare-and-swap and session-generation isolation. Editors fetch bounded context, with customer history pagination. Website publishing and non-scheduling profile updates have bounded transaction paths. Added and applied additive migration 004_directory_mutations.sql to the configured database.
+
+Verified 42 unit/integration tests, lint, strict TypeScript and production build. Browser regression suite passed 29 checks, with the remaining responsive-route check passing after updating its stale sign-in-heading assertion. Authenticated PostgreSQL rehearsal passed delayed saves, duplicate submissions, conflicting writes, anonymous rejection, actual lock-timeout recovery, customer create/delete, and service rollback/draft recovery/retry. Final local service save median 11 ms, pending row visible at 99 ms with 1.8 seconds of artificial server latency. See root PERFORMANCE_AUDIT.md for exact baseline comparison and limits.
+
+Scheduling-affecting writes remain server-confirmed, and appointment detail/editor migration away from the workspace adapter remains incomplete. Hosted latency, real media-processing latency and exhaustive live-infrastructure failure testing remain unverified. No deployment performed.
+
+## Bridal Studio V2 public website
+
+Implemented the 12-section editorial landing page, 30 licensed stock photographs, a keyboard-accessible portfolio, services and mobile navigation, reduced-motion alternatives and the shared embedded enquiry. Preserved the standalone booking route. Checked the demo at four viewport widths and recorded desktop and mobile interactions. Rehearsed authoritative availability and persisted enquiries in a disposable PostgreSQL production-mode run. See PUBLIC_WEBSITE_REVIEW.md and ASSET_MANIFEST.md for performance results, remaining live checks and photography provenance.
+
+## Customer enquiry consultation
+
+Unified the landing-page and standalone enquiry into an event-first four-step wizard with an editable review and a persisted receipt. Added preliminary calendar availability, separate trial selection, location review, and delivery verification against the transactional outbox. Recorded both viewport journeys and tested responsiveness across seven widths. See ENQUIRY_ENGINE_V2.md for scheduling behaviour and verification.

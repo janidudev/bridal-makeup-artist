@@ -4,6 +4,7 @@ import { useId, type ReactNode, type InputHTMLAttributes } from "react";
 import { Button } from "./ui/button";
 import { Dialog } from "./ui/dialog";
 import { ScheduleInput } from "./schedule-input";
+import styles from "./workspace-skeleton.module.css";
 export function Field({
   label,
   children,
@@ -25,7 +26,11 @@ export function Field({
   );
 }
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
-  if (props.type === "date" || props.type === "time" || props.type === "datetime-local")
+  if (
+    props.type === "date" ||
+    props.type === "time" ||
+    props.type === "datetime-local"
+  )
     return <ScheduleInput {...props} />;
   return (
     <input
@@ -83,6 +88,64 @@ export function Empty({ title, detail }: { title: string; detail?: string }) {
   );
 }
 export function Loading({ error }: { error?: string }) {
+  if (!error) {
+    return (
+      <div
+        className={styles.workspace}
+        role="status"
+        aria-label="Loading workspace"
+        aria-busy="true"
+      >
+        <span className="sr-only">Loading workspace</span>
+        <div aria-hidden="true">
+          <div className={styles.heading}>
+            <div className={styles.headingCopy}>
+              <span className={`${styles.bone} ${styles.title}`} />
+              <span className={`${styles.bone} ${styles.subtitle}`} />
+            </div>
+            <span className={`${styles.bone} ${styles.action}`} />
+          </div>
+          <div className={styles.metrics}>
+            {[0, 1, 2, 3].map((item) => (
+              <div className={styles.card} key={item}>
+                <span className={`${styles.bone} ${styles.label}`} />
+                <span className={`${styles.bone} ${styles.value}`} />
+                <span className={`${styles.bone} ${styles.caption}`} />
+              </div>
+            ))}
+          </div>
+          <div className={styles.panels}>
+            <div className={styles.card}>
+              <span className={`${styles.bone} ${styles.panelTitle}`} />
+              <div className={styles.toolbar}>
+                <span className={`${styles.bone} ${styles.search}`} />
+                <span className={`${styles.bone} ${styles.filter}`} />
+              </div>
+              {[0, 1, 2, 3, 4].map((item) => (
+                <div className={styles.row} key={item}>
+                  <span className={`${styles.bone} ${styles.avatar}`} />
+                  <div className={styles.rowCopy}>
+                    <span className={`${styles.bone} ${styles.label}`} />
+                    <span className={`${styles.bone} ${styles.caption}`} />
+                  </div>
+                  <span className={`${styles.bone} ${styles.badge}`} />
+                </div>
+              ))}
+            </div>
+            <div className={styles.card}>
+              <span className={`${styles.bone} ${styles.panelTitle}`} />
+              {[0, 1, 2, 3].map((item) => (
+                <div className={styles.schedule} key={item}>
+                  <span className={`${styles.bone} ${styles.caption}`} />
+                  <span className={`${styles.bone} ${styles.appointment}`} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="empty" role={error ? "alert" : "status"}>
       {error ? (
@@ -96,8 +159,7 @@ export function Loading({ error }: { error?: string }) {
         </>
       ) : (
         <>
-          <span className="spinner" />
-          <strong>Loading workspace</strong>
+          <span className="sr-only">Loading workspace</span>
         </>
       )}
     </div>

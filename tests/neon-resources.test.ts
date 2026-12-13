@@ -5,6 +5,7 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { blankAddress } from "@/lib/model";
+import { checkSchedule } from "@/lib/commands";
 import { seed } from "@/lib/seed";
 import { appointmentDefaults } from "@/features/admin/appointment-query";
 import { readAppointmentList } from "@/lib/studio/appointments";
@@ -283,4 +284,44 @@ it("loads scoped Neon resources and enqueues an idempotent enquiry email inside 
     } finally {
       await restored.close();
     }
+}, 20_000);
+
+it("returns preliminary date indicators and saves an unresolved location without a reservation", async () => {
+  const { workspace } = await getWorkspace();
+  const now = Date.now();
+  const day = addDays(dayOf(now, workspace.settings.timezone), 24);
+  const input = {
+    day,
+    quantities: { event: 1 },
+    location: "Venue" as const,
+    address: { ...blankAddress, suburb: "Sydney" },
+    locationStatus: "approximate" as const,
+    start: instant(day, "13:00", workspace.settings.timezone),
+    requestId: crypto.randomUUID(),
+    details: { name: "Location Review", email: "location-review@example.com", phone: "0412 345 002" },
+    photos: [],
+    eventType: "Special occasion",
+    requirements: "",
+    notes: "",
+    policy: true,
+    manual: false,
+  };
+  const preliminary = await readQuote({
+    day: day.slice(0, 7) + "-01",
+    quantities: {},
+    location: "Salon",
+    address: blankAddress,
+    month: true,
+    preliminary: true,
+  }, now);
+  expect(preliminary).toHaveProperty("days." + day);
+  expect(preliminary).not.toHaveProperty("starts");
+  const enquiry = await persistEnquiry(input);
+  expect(enquiry).toMatchObject({ locationStatus: "approximate", manualReview: true, status: "New" });
+  expect(enquiry.start).toBeUndefined();
+  expect((await persistEnquiry(input)).id).toBe(enquiry.id);
+  const current = (await getWorkspace()).workspace;
+  expect(() => checkSchedule(current, { ...enquiry, start: input.start })).toThrow("Confirm the appointment location");
+  expect((await db.query("select appointment_id from studio.reservations where appointment_id=$1", [enquiry.id])).rows).toEqual([]);
+  expect((await db.query("select event_key from studio.email_outbox where split_part(event_key, ':', 1)=$1", [enquiry.id])).rows).toHaveLength(2);
 }, 20_000);

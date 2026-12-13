@@ -34,19 +34,50 @@ export async function POST(
   { params }: { params: Promise<{ operation: string }> },
 ) {
   if (!productionMode) return json({ error: "Unavailable in demo mode." }, 404);
+  const { operation } = await params;
+  const started = performance.now();
+  const wantsJson = request.headers.get("accept")?.includes("application/json");
+  const signInResponse = (ok: boolean, authResponse?: Response) => {
+    if (!wantsJson)
+      return redirect(ok ? "/admin" : "/login?status=invalid", authResponse);
+    const response = json(
+      ok ? { signedIn: true } : { error: "Check your email and password." },
+      ok ? 200 : 401,
+    );
+    response.headers.set(
+      "Server-Timing",
+      `auth;dur=${(performance.now() - started).toFixed(1)}`,
+    );
+    for (const cookie of authResponse?.headers.getSetCookie() ?? [])
+      response.headers.append("Set-Cookie", cookie);
+    return response;
+  };
+  const jsonSignOut =
+    operation === "sign-out" &&
+    request.headers.get("accept")?.includes("application/json");
   try {
     sameOrigin(request);
-    const { operation } = await params;
     const api = studioAuth().api;
     const headers = request.headers;
     if (operation === "sign-out") {
       const result = await api.signOut({ headers, asResponse: true });
+      if (jsonSignOut) {
+        if (!result.ok)
+          return json({ error: "Could not sign out. Please try again." }, 503);
+        const response = json({ signedOut: true });
+        response.headers.set(
+          "Server-Timing",
+          `auth;dur=${(performance.now() - started).toFixed(1)}`,
+        );
+        for (const cookie of result.headers.getSetCookie())
+          response.headers.append("Set-Cookie", cookie);
+        return response;
+      }
       return redirect(
         result.ok ? "/login" : "/login?status=unavailable",
         result,
       );
     }
-    await rateLimit(request, "auth");
     const fields = await request.formData();
     const email = String(fields.get("email") ?? "")
       .trim()
@@ -54,26 +85,32 @@ export async function POST(
       .slice(0, 254);
     const password = String(fields.get("password") ?? "");
     if (operation === "sign-in") {
-      if (password.length > 128) return redirect("/login?status=invalid");
-      const [owner] =
-        await sql()`select 1 from studio.auth_users u join studio.artists a
-        on a.auth_user_id::text=u.id where u.email=${email} and a.active`;
-      if (!owner) return redirect("/login?status=invalid");
+      if (!email || !password || password.length > 128)
+        return signInResponse(false);
+      const [, [owner]] = await Promise.all([
+        rateLimit(request, "auth"),
+        sql()`select 1 from studio.auth_users u join studio.artists a
+        on a.auth_user_id::text=u.id where u.email=${email} and a.active`,
+      ]);
+      if (!owner) return signInResponse(false);
       const result = await api.signInEmail({
         headers,
         body: { email, password },
         asResponse: true,
       });
-      return redirect(result.ok ? "/admin" : "/login?status=invalid", result);
+      return signInResponse(result.ok, result);
     }
     if (operation === "request-reset") {
-      const [owner] =
-        await sql()`select 1 from studio.auth_users u join studio.artists a
-        on a.auth_user_id::text=u.id where u.email=${email} and a.active`;
+      const [, [owner]] = await Promise.all([
+        rateLimit(request, "auth"),
+        sql()`select 1 from studio.auth_users u join studio.artists a
+        on a.auth_user_id::text=u.id where u.email=${email} and a.active`,
+      ]);
       if (owner) await api.requestPasswordReset({ headers, body: { email } });
       return redirect("/login?status=requested");
     }
     if (operation === "update-password") {
+      await rateLimit(request, "auth");
       const token = String(fields.get("token") ?? "");
       if (!/^[a-zA-Z0-9_-]{12,160}$/.test(token))
         return redirect("/login?status=expired");
@@ -95,6 +132,18 @@ export async function POST(
   } catch (error) {
     if (error instanceof HttpError && error.status === 403)
       return json({ error: error.message }, 403);
+    if (wantsJson && operation === "sign-in")
+      return json(
+        {
+          error:
+            error instanceof HttpError
+              ? error.message
+              : "Sign-in is temporarily unavailable. Please try again.",
+        },
+        error instanceof HttpError ? error.status : 503,
+      );
+    if (jsonSignOut)
+      return json({ error: "Could not sign out. Please try again." }, 503);
     return redirect("/login?status=unavailable");
   }
 }

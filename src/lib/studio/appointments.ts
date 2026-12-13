@@ -27,6 +27,24 @@ export async function readAppointmentList(
       : input.status
         ? [input.status]
         : [];
+  const lineNames =
+    input.sort === "services"
+      ? db`
+    (select string_agg(line->>'name',', ' order by ordinal)
+      from jsonb_array_elements(a.data->'lines') with ordinality l(line,ordinal))`
+      : db`null::text`;
+  const estimate =
+    input.sort === "estimate"
+      ? db`
+    coalesce((a.data->>'agreedPrice')::bigint,(
+      select sum((line->>'price')::bigint*(line->>'quantity')::bigint)
+      from jsonb_array_elements(a.data->'lines') l(line)),0)
+    + case when a.data->>'location'='Salon' then 0
+      else coalesce((a.data->>'travelFee')::bigint,
+        coalesce((config.settings->>'travelFee')::bigint,0)
+        + round(coalesce((a.data->>'distance')::numeric,0)*coalesce((config.settings->>'perKm')::numeric,0)))
+      end`
+      : db`null::numeric`;
   const [result] = await db<
     {
       rows: AppointmentListData["rows"];
@@ -36,18 +54,9 @@ export async function readAppointmentList(
   >`
     with config as (select settings from studio.business where id=1),
     matched as (
-      select a.id,a.status,a.position,a.data,c.data->>'name' as customer_name,
+      select a.id,a.status,a.position,c.data->>'name' as customer_name,
         a.data->>'day' as event_day,
-        (select string_agg(line->>'name',', ' order by ordinal)
-          from jsonb_array_elements(a.data->'lines') with ordinality l(line,ordinal)) as line_names,
-        coalesce((a.data->>'agreedPrice')::bigint,(
-          select sum((line->>'price')::bigint*(line->>'quantity')::bigint)
-          from jsonb_array_elements(a.data->'lines') l(line)),0)
-        + case when a.data->>'location'='Salon' then 0
-          else coalesce((a.data->>'travelFee')::bigint,
-            coalesce((config.settings->>'travelFee')::bigint,0)
-            + round(coalesce((a.data->>'distance')::numeric,0)*coalesce((config.settings->>'perKm')::numeric,0)))
-          end as estimate
+        ${lineNames} as line_names, ${estimate} as estimate
       from studio.appointments a join studio.customers c on c.id=a.customer_id
       left join config on true
       where a.kind=${kind}
@@ -67,11 +76,11 @@ export async function readAppointmentList(
     select (select count(*)::integer from matched) as total,
       (select settings from config) as settings,
       coalesce((select jsonb_agg(jsonb_build_object(
-        'id',id,'reference',data->'reference','day',data->'day','lines',data->'lines',
-        'status',status,'customerName',customer_name,'location',data->'location','manualReview',data->'manualReview'
-      ) || jsonb_strip_nulls(jsonb_build_object('start',data->'start','holdUntil',data->'holdUntil',
-        'agreedPrice',data->'agreedPrice','travelFee',data->'travelFee','distance',data->'distance')) order by sequence)
-        from visible),'[]') as rows`;
+        'id',visible.id,'reference',a.data->'reference','day',a.data->'day','lines',a.data->'lines',
+        'status',visible.status,'customerName',customer_name,'location',a.data->'location','manualReview',a.data->'manualReview'
+      ) || jsonb_strip_nulls(jsonb_build_object('start',a.data->'start','holdUntil',a.data->'holdUntil',
+        'agreedPrice',a.data->'agreedPrice','travelFee',a.data->'travelFee','distance',a.data->'distance')) order by sequence)
+        from visible join studio.appointments a on a.id=visible.id),'[]') as rows`;
   const {
     locale,
     timezone,

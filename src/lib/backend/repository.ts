@@ -1,9 +1,11 @@
+import { paymentSummary, quotedAppointment } from "@/lib/quote-state";
 import "server-only";
 import { DomainError } from "@/lib/domain-error";
 import type { TransactionSql } from "postgres";
 import { isDeepStrictEqual } from "node:util";
 import {
   compatible,
+  blankAddress,
   snapshot,
   minutesOf,
   type Appointment,
@@ -17,7 +19,7 @@ import {
   type EnquiryInput,
   submitEnquiry,
 } from "@/lib/commands";
-import { candidateStarts, monthAvailability, timetable } from "@/lib/schedule";
+import { candidateStarts, monthAvailability, preliminaryLines, timetable } from "@/lib/schedule";
 import { addDays, dayOf } from "@/lib/time";
 import { seed } from "@/lib/seed";
 import { sql } from "./server";
@@ -149,7 +151,7 @@ export function availabilityMonth(
   );
 }
 export async function readQuote(
-  input: Timing & { month?: true; readyTime?: string },
+  input: Timing & { month?: true; readyTime?: string; preliminary?: true },
   now: number,
 ) {
   return sql().begin(
@@ -173,24 +175,32 @@ export async function readQuote(
 }
 async function quoteContext(
   tx: TransactionSql,
-  input: Timing & { month?: true },
+  input: Timing & { month?: true; preliminary?: true },
   now: number,
 ) {
-  const [studio] = await tx<{ settings: Workspace["settings"] }[]>`
-      select settings from studio.business where id=1`;
+  const [studio] = await tx<
+    {
+      settings: Workspace["settings"];
+      definitions: Workspace["services"];
+    }[]
+  >`
+      select settings, coalesce((
+        select jsonb_agg(data order by position,id) from studio.services
+        where id=any(${Object.keys(input.quantities)}::text[]) and data->>'active'='true'
+      ),'[]') as definitions
+      from studio.business where id=1`;
   if (!studio)
     throw new DomainError(
       "The studio has not published its booking settings yet.",
     );
-  const definitions = await tx<{ data: Workspace["services"][number] }[]>`
-      select data from studio.services
-      where id=any(${Object.keys(input.quantities)}::text[]) and data->>'active'='true'`;
   const workspace = {
     ...initialWorkspace(),
     settings: studio.settings,
-    services: definitions.map(({ data }) => data),
+    services: studio.definitions,
   };
-  const item = timingAppointment(workspace, input, now, input.month);
+  const item: Appointment = input.preliminary
+    ? { ...newAppointment(), day: input.day, location: "Salon", address: { ...blankAddress }, lines: preliminaryLines }
+    : timingAppointment(workspace, input, now, input.month);
   const zone = workspace.settings.timezone;
   const first = input.month ? input.day.slice(0, 7) + "-01" : input.day;
   // Include overnight service time and enough padding for preparation and travel.
@@ -272,14 +282,14 @@ function timingAppointment(
   const bridal = requiresDeadline(workspace, { lines });
   if (
     !month &&
-    bridal &&
+    (bridal || timing.readyBy) &&
     (!timing.readyBy || dayOf(timing.readyBy, zone) !== timing.day)
   )
     throw new DomainError("Enter a ready-by time on the event date.");
   return {
     ...newAppointment(),
     ...timing,
-    readyBy: bridal ? timing.readyBy : undefined,
+    readyBy: timing.readyBy,
     lines,
   };
 }
@@ -291,6 +301,7 @@ function scheduleShape(row: Appointment) {
     readyBy,
     duration,
     location,
+    locationStatus,
     address,
     inbound,
     outbound,
@@ -304,6 +315,7 @@ function scheduleShape(row: Appointment) {
     readyBy,
     duration,
     location,
+    locationStatus,
     address,
     inbound,
     outbound,
@@ -324,11 +336,18 @@ export function validateScheduleChange(
   now: number,
 ) {
   const identifiers = new Set<string>();
+  const customerIds = new Set(next.customers.map(({ id }) => id));
+  const nextBookings = new Map(next.bookings.map((row) => [row.id, row]));
+  const nextEnquiries = new Map(next.enquiries.map((row) => [row.id, row]));
+  const previousBookings = new Map(before.bookings.map((row) => [row.id, row]));
+  const previousEnquiries = new Map(
+    before.enquiries.map((row) => [row.id, row]),
+  );
   for (const row of [...next.enquiries, ...next.bookings]) {
     if (identifiers.has(row.id))
       throw new DomainError("Duplicate appointment identifier.");
     identifiers.add(row.id);
-    if (!next.customers.some((customer) => customer.id === row.customerId))
+    if (!customerIds.has(row.customerId))
       throw new DomainError("Every appointment needs a valid customer.");
   }
   if (
@@ -348,7 +367,7 @@ export function validateScheduleChange(
   )
     throw new DomainError("Invalid appointment status.");
   for (const old of before.bookings) {
-    const entry = next.bookings.find((row) => row.id === old.id);
+    const entry = nextBookings.get(old.id);
     if (!entry)
       throw new DomainError(
         "Cancel bookings instead of deleting their history.",
@@ -367,19 +386,33 @@ export function validateScheduleChange(
       throw new DomainError("This booking is closed.");
   }
   for (const row of next.bookings) {
+    const enquiry = row.enquiryId
+      ? nextEnquiries.get(row.enquiryId)
+      : undefined;
     if (
       row.enquiryId &&
-      !next.enquiries.some(
-        (enquiry) =>
-          enquiry.id === row.enquiryId &&
-          enquiry.status === "Accepted" &&
-          enquiry.customerId === row.customerId,
-      )
+      (enquiry?.status !== "Accepted" || enquiry.customerId !== row.customerId)
     )
       throw new DomainError(
         "A converted booking requires its accepted enquiry.",
       );
-    const previous = before.bookings.find((item) => item.id === row.id);
+    const previous = previousBookings.get(row.id);
+    if (!previous && enquiry?.quote?.versions.length) {
+      if (paymentSummary(enquiry.quote).depositRemaining > 0)
+        throw new DomainError(
+          "The required quote deposit has not been recorded.",
+        );
+      const accepted = quotedAppointment(row, enquiry.quote.versions.at(-1)!);
+      if (
+        !isDeepStrictEqual(accepted.lines, row.lines) ||
+        accepted.day !== row.day ||
+        accepted.readyBy !== row.readyBy ||
+        accepted.agreedPrice !== row.agreedPrice ||
+        row.travelFee !== 0 ||
+        !isDeepStrictEqual(accepted.address, row.address)
+      )
+        throw new DomainError("The booking must match the accepted quote.");
+    }
     if (
       row.status === "Confirmed" &&
       (!previous || changed(scheduleShape(previous), scheduleShape(row)))
@@ -387,7 +420,7 @@ export function validateScheduleChange(
       checkSchedule(next, row, row.id);
   }
   for (const row of next.enquiries) {
-    const old = before.enquiries.find((item) => item.id === row.id);
+    const old = previousEnquiries.get(row.id);
     const active = row.holdUntil && Date.parse(row.holdUntil) > now;
     if (
       active &&
@@ -405,7 +438,8 @@ export function validateScheduleChange(
       checkSchedule(next, row, row.id);
     }
   }
-  const reservations = timetable(next, now).segments;
+  const schedule = timetable(next, now);
+  const reservations = schedule.segments;
   const existingBlocks = new Map(before.blocks.map((row) => [row.id, row]));
   for (const block of next.blocks) {
     if (
@@ -426,12 +460,13 @@ export function validateScheduleChange(
     )
   )
     throw new DomainError("Invalid appointment schedule.");
+  return schedule;
 }
 async function apply(
   tx: TransactionSql,
   before: Workspace,
   next: Workspace,
-  now: number,
+  schedule: ReturnType<typeof timetable>,
 ) {
   await tx`update studio.business set settings=${tx.json(next.settings as never)},website=${tx.json(next.website as never)},revision=revision+1,updated_at=now() where id=1`;
   const remove = async (
@@ -440,8 +475,9 @@ async function apply(
     rows: { id: string }[],
     previous: { id: string }[],
   ) => {
+    const retained = new Set(rows.map(({ id }) => id));
     const removed = previous
-      .filter((row) => !rows.some((item) => item.id === row.id))
+      .filter((row) => !retained.has(row.id))
       .map((row) => row.id);
     if (removed.length)
       await tx`delete from studio.${tx(table)} where id=any(${removed}::text[])`;
@@ -471,20 +507,43 @@ async function apply(
       tx`insert into studio.services (id,data,position) values (${row.id},${tx.json(row as never)},${position}) on conflict (id) do update set data=excluded.data,position=excluded.position`,
   );
   for (const kind of ["enquiries", "bookings"] as const) {
-    await sync(next[kind], before[kind], async (row, position) => {
-      await tx`insert into studio.appointments (id,kind,position,customer_id,enquiry_id,request_id,starts_at,hold_until,status,data,created_at)
-      values (${row.id},${kind},${position},${row.customerId},${row.enquiryId ?? null},${row.requestId ?? null},${row.start ?? null},${row.holdUntil ?? null},${row.status},${tx.json(row as never)},${row.created})
-      on conflict(id) do update set position=excluded.position,customer_id=excluded.customer_id,enquiry_id=excluded.enquiry_id,request_id=excluded.request_id,starts_at=excluded.starts_at,hold_until=excluded.hold_until,status=excluded.status,data=excluded.data`;
-      await tx`delete from studio.appointment_items where appointment_id=${row.id}`;
-      if (row.lines.length)
-        await tx`insert into studio.appointment_items (appointment_id,position,snapshot)
-        select ${row.id},(ordinality-1)::integer,value from jsonb_array_elements(${tx.json(row.lines as never)}::jsonb) with ordinality`;
-      await tx`delete from studio.activity where appointment_id=${row.id}`;
-      if (row.activity.length)
-        await tx`insert into studio.activity (id,appointment_id,position,occurred_at,data)
-        select value->>'id',${row.id},(ordinality-1)::integer,(value->>'at')::timestamptz,value
-        from jsonb_array_elements(${tx.json(row.activity as never)}::jsonb) with ordinality`;
-    });
+    const original = before[kind];
+    const records = next[kind];
+    const previous = new Map(original.map((row) => [row.id, row]));
+    const edited = records.flatMap((data, position) =>
+      changed(previous.get(data.id), data)
+        ? [{ id: data.id, position, data }]
+        : [],
+    );
+    if (edited.length) {
+      const rows = tx.json(edited);
+      const ids = edited.map(({ id }) => id);
+      await tx`insert into studio.appointments
+        (id,kind,position,customer_id,enquiry_id,request_id,starts_at,hold_until,status,data,created_at)
+        select id,${kind},position,data->>'customerId',data->>'enquiryId',(data->>'requestId')::uuid,
+          (data->>'start')::timestamptz,(data->>'holdUntil')::timestamptz,data->>'status',data,(data->>'created')::timestamptz
+        from jsonb_to_recordset(${rows}::jsonb) as r(id text,position integer,data jsonb)
+        on conflict(id) do update set position=excluded.position,customer_id=excluded.customer_id,
+          enquiry_id=excluded.enquiry_id,request_id=excluded.request_id,starts_at=excluded.starts_at,
+          hold_until=excluded.hold_until,status=excluded.status,data=excluded.data`;
+      await tx`delete from studio.appointment_items where appointment_id=any(${ids}::text[])`;
+      await tx`insert into studio.appointment_items (appointment_id,position,snapshot)
+        select r.id,(line.ordinality-1)::integer,line.value
+        from jsonb_to_recordset(${rows}::jsonb) as r(id text,data jsonb)
+        cross join lateral jsonb_array_elements(r.data->'lines') with ordinality as line(value,ordinality)`;
+      await tx`delete from studio.activity where appointment_id=any(${ids}::text[])`;
+      await tx`insert into studio.activity (id,appointment_id,position,occurred_at,data)
+        select event.value->>'id',r.id,(event.ordinality-1)::integer,(event.value->>'at')::timestamptz,event.value
+        from jsonb_to_recordset(${rows}::jsonb) as r(id text,data jsonb)
+        cross join lateral jsonb_array_elements(r.data->'activity') with ordinality as event(value,ordinality)`;
+    }
+    if (
+      records.length !== original.length ||
+      records.some((row, index) => row.id !== original[index]?.id)
+    )
+      await tx`update studio.appointments a set position=(ordering.ordinality-1)::integer
+        from unnest(${records.map(({ id }) => id)}::text[]) with ordinality as ordering(id,ordinality)
+        where a.id=ordering.id and a.kind=${kind} and a.position<>ordering.ordinality-1`;
     await remove("appointments", next[kind], before[kind]);
   }
   await sync(
@@ -504,7 +563,7 @@ async function apply(
   await remove("customers", next.customers, before.customers);
   await remove("services", next.services, before.services);
   await tx`delete from studio.reservations`;
-  const { segments, items } = timetable(next, now);
+  const { segments, items } = schedule;
   if (segments.length) {
     const holds = new Map(items.map((row) => [row.id, row.holdUntil]));
     const rows = segments.map((row) => ({
@@ -546,9 +605,22 @@ export async function saveWorkspace(revision: number, next: Workspace) {
         throw new RevisionConflict(
           "The workspace changed. Review the latest details and retry.",
         );
+      for (const old of previous.workspace.enquiries) {
+        const updated = next.enquiries.find((row) => row.id === old.id);
+        if (!isDeepStrictEqual(old.quote, updated?.quote))
+          throw new DomainError(
+            "Use the quote actions to change quote versions or payments.",
+          );
+      }
+      for (const row of next.enquiries)
+        if (
+          row.quote &&
+          !previous.workspace.enquiries.find((old) => old.id === row.id)?.quote
+        )
+          throw new DomainError("Create quotes through the quote actions.");
       const now = Date.now();
-      validateScheduleChange(previous.workspace, next, now);
-      await apply(tx, previous.workspace, next, now);
+      const schedule = validateScheduleChange(previous.workspace, next, now);
+      await apply(tx, previous.workspace, next, schedule);
       return { revision: revision + 1, workspace: next };
     });
   } catch (error) {
@@ -580,8 +652,8 @@ export async function persistEnquiry(input: EnquiryInput) {
           or studio.normalized_phone(data->>'phone')=${phoneKey(input.details.phone)}
         order by created_at desc,id`;
       workspace.customers = matches.map(({ data }) => data);
-      const starts = candidateStarts(workspace, item, now);
-      if (!input.manual && (!input.start || !starts.includes(input.start)))
+      const starts = input.locationStatus ? [] : candidateStarts(workspace, item, now);
+      if (!input.locationStatus && !input.manual && (!input.start || !starts.includes(input.start)))
         throw new DomainError(
           "The selected estimate changed. Choose another time or submit a special request.",
         );
@@ -632,5 +704,30 @@ export function receipt(item: Appointment) {
     start: item.start,
     readyBy: item.readyBy,
     minutes: minutesOf(item),
+    lines: item.lines,
   };
+}
+
+export async function executeWorkspaceCommand<T>(
+  command: (workspace: Workspace) => T,
+  afterApply?: (
+    tx: TransactionSql,
+    workspace: Workspace,
+    result: T,
+  ) => Promise<void>,
+) {
+  return sql().begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(724301)`;
+    const previous = await getWorkspace(tx);
+    const next = structuredClone(previous.workspace);
+    const result = command(next);
+    const schedule = validateScheduleChange(
+      previous.workspace,
+      next,
+      Date.now(),
+    );
+    await apply(tx, previous.workspace, next, schedule);
+    if (afterApply) await afterApply(tx, next, result);
+    return result;
+  });
 }

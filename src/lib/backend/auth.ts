@@ -1,8 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { Resend } from "resend";
-import { studioEmailHtml } from "@/lib/studio/email-template";
 import { environment } from "./config";
 import { studioQueryDb } from "./db";
 import * as schema from "./auth-schema";
@@ -30,6 +28,10 @@ function makeAuth() {
       resetPasswordTokenExpiresIn: 30 * 60,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async ({ user, token }) => {
+        const [{ Resend }, { studioEmailHtml }] = await Promise.all([
+          import("resend"),
+          import("@/lib/studio/email-template"),
+        ]);
         const reset = new URL("/reset-password", origin);
         reset.searchParams.set("token", token);
         const text =

@@ -1,0 +1,166 @@
+.workspace {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: clamp(20px, 3vw, 40px);
+}
+
+.bone {
+  display: block;
+  flex-shrink: 0;
+  border-radius: 6px;
+  background: var(--studio-line, #e3e9e4);
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+.heading,
+.toolbar,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.heading {
+  margin-bottom: 28px;
+}
+.headingCopy {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+.title {
+  width: min(240px, 85%);
+  height: 30px;
+}
+.subtitle {
+  width: min(340px, 95%);
+  height: 14px;
+}
+.action {
+  width: 136px;
+  height: 42px;
+  border-radius: 9px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--studio-line, #e3e9e4);
+  border-radius: var(--studio-radius, 17px);
+  background: var(--studio-white, #fff);
+}
+.label {
+  width: min(120px, 80%);
+  height: 14px;
+}
+.value {
+  width: 76px;
+  height: 34px;
+  margin-block: 20px 14px;
+}
+.caption {
+  width: min(90px, 65%);
+  height: 11px;
+}
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.panelTitle {
+  width: min(180px, 80%);
+  height: 20px;
+  margin-bottom: 24px;
+}
+.toolbar {
+  padding-bottom: 18px;
+}
+.search {
+  width: min(260px, 70%);
+  height: 36px;
+}
+.filter {
+  width: 64px;
+  height: 36px;
+}
+.row {
+  min-height: 72px;
+  padding-block: 16px;
+  border-top: 1px solid var(--studio-line, #e3e9e4);
+}
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.rowCopy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+.badge {
+  width: 66px;
+  height: 24px;
+  border-radius: 20px;
+}
+.schedule {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+.appointment {
+  width: 100%;
+  height: 56px;
+  border-radius: 10px;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (max-width: 900px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .workspace {
+    padding: 18px;
+  }
+  .heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .action {
+    width: 76px;
+    height: 36px;
+  }
+  .metrics {
+    gap: 12px;
+  }
+  .card {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bone {
+    animation: none;
+  }
+}

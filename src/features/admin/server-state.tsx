@@ -100,20 +100,54 @@ export function NotificationRefresh() {
     const last = previous.current;
     previous.current = data.revisions;
     if (!last) return;
-    for (const [topic, version] of Object.entries(data.revisions)) {
-      if ((last[topic] ?? 0) === version) continue;
-      void client.invalidateQueries({ queryKey: ["admin", id, topic] });
-      if (topic === "enquiries" || topic === "settings")
-        void client.invalidateQueries({ queryKey: ["admin", id, "shell"] });
-      if (["website", "services", "settings"].includes(topic))
-        void client.invalidateQueries({ queryKey: ["public", "studio"] });
-      if (
+    const changed = Object.entries(data.revisions)
+      .filter(([topic, version]) => (last[topic] ?? 0) !== version)
+      .map(([topic]) => topic);
+    const targets = new Set(changed);
+    if (
+      changed.some((topic) =>
+        [
+          "blocks",
+          "bookings",
+          "enquiries",
+          "services",
+          "settings",
+          "customers",
+        ].includes(topic),
+      )
+    ) {
+      targets.add("dashboard");
+      targets.add("calendar");
+    }
+    if (changed.some((topic) => ["settings", "enquiries"].includes(topic)))
+      targets.add("shell");
+    if (
+      changed.some((topic) =>
+        ["bookings", "enquiries", "customers"].includes(topic),
+      )
+    )
+      targets.add("search");
+    if (targets.size)
+      void client.invalidateQueries({
+        predicate: ({ queryKey }) =>
+          queryKey[0] === "admin" &&
+          queryKey[1] === id &&
+          targets.has(String(queryKey[2])),
+      });
+    if (
+      changed.some((topic) =>
+        ["website", "services", "settings"].includes(topic),
+      )
+    )
+      void client.invalidateQueries({ queryKey: ["public", "studio"] });
+    if (
+      changed.some((topic) =>
         ["blocks", "bookings", "enquiries", "services", "settings"].includes(
           topic,
-        )
+        ),
       )
-        void client.invalidateQueries({ queryKey: ["public", "availability"] });
-    }
+    )
+      void client.invalidateQueries({ queryKey: ["public", "availability"] });
   }, [data, client, id]);
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { enAU } from "date-fns/locale";
 import {
@@ -20,6 +21,8 @@ import {
 import type { Appointment, Settings } from "@/lib/model";
 import { addDays, dateLabel, dateRange } from "@/lib/time";
 import { overviewRange } from "./overview-data";
+import { bookingCountsQuery } from "./schedule-query";
+import { useOwnerScope } from "./server-state";
 import styles from "./week-at-a-glance.module.css";
 
 type View = "week" | "month";
@@ -36,10 +39,12 @@ export function WeekAtAGlance({
   bookings,
   settings,
   today,
+  coverage,
 }: {
   bookings: Appointment[];
   settings: Settings;
   today: string;
+  coverage?: { from: string; to: string };
 }) {
   const [view, setView] = useState<View>("week");
   const [anchor, setAnchor] = useState<string>();
@@ -53,6 +58,14 @@ export function WeekAtAGlance({
   const month = view === "month";
   const days = dateRange(from, to);
   const [monday, sunday] = overviewRange(from, "This week");
+  const owner = useOwnerScope();
+  const needsCounts = Boolean(
+    coverage && (from < coverage.from || to > coverage.to),
+  );
+  const counts = useQuery({
+    ...bookingCountsQuery(owner, from, to),
+    enabled: Boolean(owner) && needsCounts,
+  });
   const bookingCounts = new Map<string, number>();
   for (const item of bookings) {
     if (item.day >= from && item.day <= to) {
@@ -184,8 +197,15 @@ export function WeekAtAGlance({
         aria-label={month ? "Days this month" : "Days this week"}
       >
         {days.map((date, index) => {
-          const count = bookingCounts.get(date) ?? 0;
-          const countLabel = count + (count === 1 ? " booking" : " bookings");
+          const count = needsCounts
+            ? (counts.data?.[date] ?? 0)
+            : (bookingCounts.get(date) ?? 0);
+          const waiting = needsCounts && !counts.data;
+          const countLabel = waiting
+            ? counts.isError
+              ? "Booking count unavailable"
+              : "Loading bookings"
+            : count + (count === 1 ? " booking" : " bookings");
           const isToday = date === today;
           const isSelected = date === selected;
           const column =
@@ -224,7 +244,7 @@ export function WeekAtAGlance({
                     {Number(date.slice(-2))}
                   </time>
                   <span className={styles.count}>
-                    <span>{count}</span>
+                    <span>{waiting ? "–" : count}</span>
                     <span className={styles.countWord}>
                       {count === 1 ? " booking" : " bookings"}
                     </span>

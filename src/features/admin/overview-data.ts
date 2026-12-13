@@ -14,10 +14,16 @@ export function bookingActivity(
   workspace: Workspace,
   today: string,
   period: OverviewPeriod,
+  activity?: Record<string, number>,
 ) {
-  const dates = workspace.bookings
-    .filter((item) => item.status !== "Cancelled")
-    .map((item) => item.day);
+  const counts =
+    activity ??
+    workspace.bookings.reduce<Record<string, number>>((days, item) => {
+      if (item.status !== "Cancelled")
+        days[item.day] = (days[item.day] ?? 0) + 1;
+      return days;
+    }, {});
+  const dates = Object.entries(counts);
   if (period === "4 weeks") {
     const start = addDays(today, -13);
     return Array.from({ length: 4 }, (_, index) => {
@@ -26,7 +32,11 @@ export function bookingActivity(
       return {
         date: from,
         month: false,
-        count: dates.filter((day) => day >= from && day <= to).length,
+        count: dates.reduce(
+          (total, [day, count]) =>
+            day >= from && day <= to ? total + count : total,
+          0,
+        ),
       };
     });
   }
@@ -39,7 +49,11 @@ export function bookingActivity(
     return {
       date,
       month: true,
-      count: dates.filter((day) => day.startsWith(date.slice(0, 7))).length,
+      count: dates.reduce(
+        (total, [day, count]) =>
+          day.startsWith(date.slice(0, 7)) ? total + count : total,
+        0,
+      ),
     };
   });
 }

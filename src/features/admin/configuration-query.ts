@@ -44,5 +44,5 @@ export const configurationQuery = (owner: string, page: ConfigurationPage) =>
     queryFn: ({ signal }) =>
       api<Configuration>("/api/admin/configuration/" + page, { signal }),
     staleTime: 5 * 60_000,
-    gcTime: 15 * 60_000,
+    gcTime: 30 * 60_000,
   });

@@ -16,11 +16,15 @@ import {
   Clock3,
   ClipboardList,
   LogOut,
+  LoaderCircle,
 } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+import { endOwnerSession, leaveOwnerSession } from "@/lib/sign-out";
 import { GlobalSearch } from "./global-search";
 import {
   useAdminShell,
@@ -34,6 +38,11 @@ import { Media } from "@/components/shared";
 import { useWorkspace } from "@/lib/repository";
 import { notificationFeed } from "@/lib/notices";
 import { useNow } from "@/lib/use-now";
+import { appointmentDefaults, appointmentListQuery } from "./appointment-query";
+import { directoryDefaults, directoryQuery } from "./directory-query";
+import { configurationQuery } from "./configuration-query";
+import { calendarQuery, dashboardQuery } from "./schedule-query";
+import { dayOf } from "@/lib/time";
 const nav = [
   {
     label: "Workspace",
@@ -77,6 +86,8 @@ function Shell({
   production: boolean;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const { compact, open, toggle, toggleMobile, close } = useSidebar();
   const owner = useOwnerScope();
   const { workspace } = useWorkspace("admin", !owner);
@@ -101,6 +112,60 @@ function Shell({
         0)
       : 0);
   const now = useNow();
+  function prefetchDestination(slug: string) {
+    const destination = "/admin" + (slug ? "/" + slug : "");
+    if (pathname === destination) return;
+    router.prefetch(destination, { kind: "full" });
+    if (!owner) return;
+    switch (slug) {
+      case "":
+        void queryClient.prefetchQuery(dashboardQuery(owner));
+        break;
+      case "calendar":
+        void import("./calendar").catch(() => {
+          // The calendar route retries its own chunk when opened.
+        });
+        void queryClient.prefetchQuery(
+          calendarQuery(
+            owner,
+            dayOf(Date.now(), profile?.timezone ?? "Australia/Sydney").slice(
+              0,
+              7,
+            ),
+          ),
+        );
+        break;
+      case "bookings":
+      case "enquiries":
+        void queryClient.prefetchQuery(
+          appointmentListQuery(owner, slug, appointmentDefaults),
+        );
+        break;
+      case "customers":
+      case "services":
+        void queryClient.prefetchQuery(
+          directoryQuery(owner, slug, directoryDefaults),
+        );
+        break;
+      case "availability":
+      case "website":
+      case "settings":
+        void queryClient.prefetchQuery(configurationQuery(owner, slug));
+        break;
+    }
+  }
+  useEffect(() => {
+    if (!owner || !window.matchMedia("(hover: hover)").matches) return;
+    const timer = window.setTimeout(() => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      const kind = pathname === "/admin/bookings" ? "enquiries" : "bookings";
+      router.prefetch("/admin/" + kind, { kind: "full" });
+      void queryClient.prefetchQuery(
+        appointmentListQuery(owner, kind, appointmentDefaults),
+      );
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, [owner, pathname, queryClient, router]);
   const unread = owner
     ? Boolean(notificationSummary?.unreadCount)
     : workspace && notificationFeed(workspace, now).some((n) => !n.read);
@@ -151,6 +216,9 @@ function Shell({
                     <Link
                       className={"nav-link" + (page === slug ? " current" : "")}
                       href={"/admin" + (slug ? "/" + slug : "")}
+                      prefetch={false}
+                      onMouseEnter={() => prefetchDestination(slug)}
+                      onFocus={() => prefetchDestination(slug)}
                       onClick={close}
                       aria-current={page === slug ? "page" : undefined}
                       title={label}
@@ -251,6 +319,34 @@ function Account({
   production: boolean;
   small?: boolean;
 }) {
+  const queryClient = useQueryClient();
+  const signingOut = useRef(false);
+  const [pending, setPending] = useState(false);
+  async function signOut() {
+    if (signingOut.current) return;
+    signingOut.current = true;
+    setPending(true);
+    void queryClient.cancelQueries({ queryKey: ["admin"] });
+    try {
+      await endOwnerSession();
+    } catch {
+      signingOut.current = false;
+      setPending(false);
+      toast.error("Could not sign out. Please try again.");
+      return;
+    }
+    // Notify other tabs only after the session has actually been revoked.
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel(STUDIO_CHANGES);
+      channel.postMessage("session-ended");
+      channel.close();
+    }
+    void queryClient.cancelQueries({ queryKey: ["admin"] });
+    queryClient.removeQueries({ queryKey: ["admin"] });
+    queryClient.getMutationCache().clear();
+    // A full navigation disposes private layout state and prefetched router entries.
+    leaveOwnerSession();
+  }
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
@@ -293,22 +389,23 @@ function Account({
             </Link>
           </DropdownMenu.Item>
           {production && (
-            <DropdownMenu.Item asChild>
-              <form
-                action="/api/auth/sign-out"
-                method="post"
-                onSubmit={() => {
-                  if (typeof BroadcastChannel !== "undefined") {
-                    const channel = new BroadcastChannel(STUDIO_CHANGES);
-                    channel.postMessage("session-ended");
-                    channel.close();
-                  }
-                }}
-              >
-                <button className="flex items-center gap-2">
-                  <LogOut size={15} /> Sign out
-                </button>
-              </form>
+            <DropdownMenu.Item
+              disabled={pending}
+              onSelect={(event) => {
+                event.preventDefault();
+                void signOut();
+              }}
+              className="flex items-center gap-2"
+            >
+              {pending ? (
+                <LoaderCircle
+                  size={18}
+                  className="animate-spin motion-reduce:animate-none"
+                />
+              ) : (
+                <LogOut size={18} />
+              )}
+              {pending ? "Signing out..." : "Sign out"}
             </DropdownMenu.Item>
           )}
         </DropdownMenu.Content>

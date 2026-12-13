@@ -22,7 +22,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { BlockEditor } from "./block-editor";
-import { Empty, PageHeader } from "@/components/shared";
+import { Empty, Loading, PageHeader } from "@/components/shared";
+import { useWorkspace } from "@/lib/repository";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -205,7 +206,31 @@ function chip(
   );
 }
 
-export function CalendarPage({ workspace }: { workspace: Workspace }) {
+type CalendarProps = {
+  workspace: Workspace;
+  onSelectedDay?: (day: string) => void;
+  onPeriodIntent?: (day: string) => void;
+  loadingRange?: boolean;
+  rangeError?: string;
+};
+
+export function CalendarSurface(
+  props: Omit<CalendarProps, "workspace"> & { workspace?: Workspace },
+) {
+  return props.workspace ? (
+    <CalendarPage {...props} workspace={props.workspace} />
+  ) : (
+    <Loading error={props.rangeError} />
+  );
+}
+
+export function CalendarPage({
+  workspace,
+  onSelectedDay,
+  onPeriodIntent,
+  loadingRange,
+  rangeError,
+}: CalendarProps) {
   const search = useSearchParams();
   const now = useNow();
   const stored = useMemo(
@@ -243,6 +268,15 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
     search.get("block") ? {} : undefined,
   );
   const [detail, setDetail] = useState<StudioEvent>();
+  const editing = Boolean(
+    onSelectedDay && (booking || block || change || selected),
+  );
+  const editor = useWorkspace("admin", editing);
+  const editWorkspace = onSelectedDay
+    ? editing
+      ? editor.workspace
+      : undefined
+    : workspace;
   const calendar = useRef<EventCalendarApi<StudioEvent> | null>(null);
   const settings = useMemo(
     () => ({
@@ -252,6 +286,25 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
     [stored.timeFormat, workspace.settings],
   );
   const zone = settings.timezone;
+  function selectDate(value: Date) {
+    setDate(value);
+    onSelectedDay?.(dayOf(value, zone));
+  }
+  function prefetchPeriod(direction: -1 | 1) {
+    if (!onPeriodIntent) return;
+    const day = dayOf(date, zone);
+    if (view !== "month") {
+      const length = view === "agenda" ? agendaDays : view === "week" ? 7 : 1;
+      onPeriodIntent(addDays(day, direction * length));
+      return;
+    }
+    const [year, month] = day.split("-").map(Number);
+    onPeriodIntent(
+      new Date(Date.UTC(year, month - 1 + direction, 1))
+        .toISOString()
+        .slice(0, 10),
+    );
+  }
   const zoneAbbreviation = new Intl.DateTimeFormat(settings.locale, {
     timeZone: zone,
     timeZoneName: "short",
@@ -271,6 +324,13 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
   const reservationTimetable = useMemo(
     () => timetable(workspace, expiredHoldThrough),
     [workspace, expiredHoldThrough],
+  );
+  const editTimetable = useMemo(
+    () =>
+      editWorkspace && editWorkspace !== workspace
+        ? timetable(editWorkspace, now)
+        : reservationTimetable,
+    [editWorkspace, workspace, now, reservationTimetable],
   );
   const all = useMemo(
     () =>
@@ -318,13 +378,15 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
   const choices = [...desktopViews];
   const dateTimePattern = settings.timeFormat === "24h" ? "HH:mm" : "h:mm a";
   const check = (from: number, to: number) =>
-    checkCalendarRange(
-      workspace,
-      from,
-      to,
-      Date.now(),
-      reservationTimetable.segments,
-    );
+    loadingRange
+      ? "The calendar is loading this date."
+      : checkCalendarRange(
+          workspace,
+          from,
+          to,
+          Date.now(),
+          reservationTimetable.segments,
+        );
   function showBooking(range: SelectedRange & { copy?: Appointment }) {
     setSelected(undefined);
     setBooking(range);
@@ -356,8 +418,21 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
     );
   function nextOpening(after: number) {
     const first = dayOf(Math.max(now, after), zone);
-    for (let offset = 0; offset <= workspace.settings.horizonDays; offset++) {
-      const range = opening(addDays(first, offset), after);
+    if (!editWorkspace) return;
+    for (
+      let offset = 0;
+      offset <= editWorkspace.settings.horizonDays;
+      offset++
+    ) {
+      const range = findCalendarOpening(
+        editWorkspace,
+        addDays(first, offset),
+        after,
+        defaultDuration,
+        snap,
+        now,
+        editTimetable.segments,
+      );
       if (range) return range;
     }
   }
@@ -439,7 +514,7 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
         className="calendar-day-link"
         aria-label={`Open ${dateLabel(key, settings, { weekday: "long", day: "numeric", month: "long" })}`}
         onClick={() => {
-          setDate(day);
+          selectDate(day);
           setView("day");
         }}
       >
@@ -451,7 +526,11 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
   }
 
   return (
-    <section className="studio-calendar-page" aria-label="Studio calendar">
+    <section
+      className="studio-calendar-page"
+      aria-label="Studio calendar"
+      aria-busy={loadingRange || undefined}
+    >
       <PageHeader
         title="Calendar"
         description="Plan appointments, travel and time away from the studio."
@@ -459,7 +538,10 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
         <Button variant="outline" onClick={() => setBlock({})}>
           <Ban /> Block time
         </Button>
-        <Button onClick={() => beginOnDay(dayOf(date, zone))}>
+        <Button
+          disabled={loadingRange}
+          onClick={() => beginOnDay(dayOf(date, zone))}
+        >
           <Plus /> New booking
         </Button>
       </PageHeader>
@@ -473,7 +555,7 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
             setView(value as CalendarPreferences["view"]);
         }}
         date={date}
-        onDateChange={setDate}
+        onDateChange={selectDate}
         views={choices}
         timeZone={zone}
         scrollbars={mobile && view === "week" ? "native" : "custom"}
@@ -492,9 +574,9 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
         agendaDayCount={agendaDays}
         fixedWeeks={false}
         interactions={{
-          selectSlot: true,
-          drag: true,
-          resize: view === "day" || view === "week",
+          selectSlot: !loadingRange,
+          drag: !loadingRange,
+          resize: !loadingRange && (view === "day" || view === "week"),
         }}
         canDropEvent={(update) =>
           needsLocalDay(update.start) || needsLocalDay(update.event.start)
@@ -618,7 +700,7 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
         onSlotClick={(slot) => {
           const day = dayOf(slot.date, zone);
           if (slot.dateHeader || needsLocalDay(slot.date)) {
-            setDate(slot.date);
+            selectDate(slot.date);
             setView("day");
           } else if (slot.view === "month") {
             beginOnDay(day);
@@ -701,8 +783,14 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
             <div className="calendar-date-cluster">
               <div className="calendar-nav-buttons">
                 <EventCalendarNavToday>Today</EventCalendarNavToday>
-                <EventCalendarNavPrev />
-                <EventCalendarNavNext />
+                <EventCalendarNavPrev
+                  onMouseEnter={() => prefetchPeriod(-1)}
+                  onFocus={() => prefetchPeriod(-1)}
+                />
+                <EventCalendarNavNext
+                  onMouseEnter={() => prefetchPeriod(1)}
+                  onFocus={() => prefetchPeriod(1)}
+                />
               </div>
               <EventCalendarTitle className="calendar-period" />
               <EventCalendarDatePicker mode="single" aria-label="Go to date" />
@@ -798,7 +886,9 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
             </div>
           </div>
         </EventCalendarNav>
-        {view === "agenda" ? (
+        {loadingRange || rangeError ? (
+          <Loading error={rangeError} />
+        ) : view === "agenda" ? (
           <CalendarAgenda
             date={date}
             events={events}
@@ -858,19 +948,32 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
         <SlotActions
           selected={selected}
           settings={settings}
-          check={check}
+          check={(start, end) =>
+            editWorkspace
+              ? checkCalendarRange(
+                  editWorkspace,
+                  start,
+                  end,
+                  Date.now(),
+                  editTimetable.segments,
+                )
+              : "Loading the booking schedule."
+          }
           nextOpening={nextOpening}
+          findingOpening={!editWorkspace}
           checkBlock={(start, end) =>
-            !Number.isFinite(start) ||
-            !Number.isFinite(end) ||
-            end <= start ||
-            end - start > 24 * 60 * minute
-              ? "Choose a start and end time within a 24-hour period."
-              : reservationTimetable.segments.some(
-                    (row) => start < row.end && end > row.start,
-                  )
-                ? "This block overlaps an appointment, travel or an active hold."
-                : undefined
+            !editWorkspace
+              ? "Loading the booking schedule."
+              : !Number.isFinite(start) ||
+                  !Number.isFinite(end) ||
+                  end <= start ||
+                  end - start > 24 * 60 * minute
+                ? "Choose a start and end time within a 24-hour period."
+                : editTimetable.segments.some(
+                      (row) => start < row.end && end > row.start,
+                    )
+                  ? "This block overlaps an appointment, travel or an active hold."
+                  : undefined
           }
           onBook={showBooking}
           onClose={() => setSelected(undefined)}
@@ -883,17 +986,32 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
           }}
         />
       )}
-      {booking && (
+      {editing && !editWorkspace && (booking || block || change) && (
+        <Dialog
+          open
+          title="Loading appointment details"
+          onChange={(open) => {
+            if (!open) {
+              closeBooking();
+              setBlock(undefined);
+              setChange(undefined);
+            }
+          }}
+        >
+          <Loading error={editor.error} />
+        </Dialog>
+      )}
+      {booking && editWorkspace && (
         <CalendarBookingDrawer
-          workspace={workspace}
+          workspace={editWorkspace}
           range={booking}
           copy={booking.copy}
           onClose={closeBooking}
         />
       )}
-      {change && (
+      {change && editWorkspace && (
         <BookingChangeDialog
-          workspace={workspace}
+          workspace={editWorkspace}
           update={change}
           onClose={() => setChange(undefined)}
         />
@@ -916,9 +1034,9 @@ export function CalendarPage({ workspace }: { workspace: Workspace }) {
           }}
         />
       )}
-      {block && (
+      {block && editWorkspace && (
         <BlockEditor
-          workspace={workspace}
+          workspace={editWorkspace}
           block={block}
           onClose={() => setBlock(undefined)}
         />

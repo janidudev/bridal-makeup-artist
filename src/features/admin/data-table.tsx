@@ -18,13 +18,14 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/shared";
 export type Column<T extends object> = LegacyColumnDef<T>;
-export function DataTable<T extends object>({
+export function DataTable<T extends { id: string }>({
   data,
   columns,
   controls,
   empty = "No matching records",
   pageSize = 10,
   mobileColumns,
+  refreshing,
   remote,
 }: {
   data: T[];
@@ -33,6 +34,7 @@ export function DataTable<T extends object>({
   empty?: string;
   pageSize?: number;
   mobileColumns?: string[];
+  refreshing?: boolean;
   remote?: {
     page: number;
     total: number;
@@ -46,6 +48,7 @@ export function DataTable<T extends object>({
   const table = useLegacyTable({
     data,
     columns,
+    getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
@@ -73,7 +76,12 @@ export function DataTable<T extends object>({
     }),
   });
   return (
-    <div className="data-box">
+    <div className="data-box" aria-busy={refreshing || undefined}>
+      {refreshing && (
+        <span className="sr-only" role="status">
+          Updating results
+        </span>
+      )}
       {controls && <div className="table-tools">{controls}</div>}
       {data.length ? (
         <>

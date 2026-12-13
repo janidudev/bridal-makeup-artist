@@ -131,13 +131,9 @@ function emailEvent(
     return "Enquiry declined";
   if (item.status === "Confirmed" && item.start !== old.start)
     return "Booking rescheduled";
-  const latest = item.activity.at(-1);
-  if (
-    !latest ||
-    latest.id === old.activity.at(-1)?.id ||
-    item.status !== "Awaiting response"
-  )
-    return;
+  if (item.status !== "Awaiting response") return;
+  const latest = item.activity?.at(-1);
+  if (!latest || latest.id === old.activity?.at(-1)?.id) return;
   if (latest.label === "Propose alternative") return "Alternative proposed";
   if (latest.label === "Request information")
     return "Additional information requested";

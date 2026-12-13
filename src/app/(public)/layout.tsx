@@ -1,3 +1,6 @@
+import { editorialFonts } from "@/features/public/editorial-fonts";
+import "./editorial.css";
+import "@/features/public/consultation.css";
 import { PublicShell } from "@/features/public/site";
 import { PublicStudioHydration } from "@/features/public/hydration";
 export default function PublicLayout({
@@ -7,7 +10,9 @@ export default function PublicLayout({
 }) {
   return (
     <PublicStudioHydration>
-      <PublicShell>{children}</PublicShell>
+      <div className={editorialFonts}>
+        <PublicShell>{children}</PublicShell>
+      </div>
     </PublicStudioHydration>
   );
 }

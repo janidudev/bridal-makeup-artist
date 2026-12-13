@@ -1,7 +1,6 @@
 import "server-only";
 import { del, get, put } from "@vercel/blob";
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 import { DomainError } from "@/lib/domain-error";
 import { readMediaScope } from "@/lib/studio/reads";
 import { environment } from "./config";
@@ -28,6 +27,7 @@ export async function persistImage(
     throw new DomainError("Choose an image up to 5 MB.");
   let image: Buffer;
   try {
+    const { default: sharp } = await import("sharp");
     const decoder = sharp(input, {
       limitInputPixels: 25_000_000,
       failOn: "warning",

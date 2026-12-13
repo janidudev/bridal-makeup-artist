@@ -1,6 +1,10 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useIsMutating,
+} from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import {
   createContext,
@@ -9,6 +13,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { leaveOwnerSession } from "./sign-out";
 import { ApiError } from "./http-client";
 
 export const STUDIO_CHANGES = "studio-query-changes";
@@ -48,6 +53,20 @@ export function makeQueryClient() {
   });
 }
 
+function PendingWriteGuard() {
+  const pending = useIsMutating();
+  useEffect(() => {
+    if (!pending) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [pending]);
+  return null;
+}
+
 export function StudioQueryProvider({
   children,
   mode,
@@ -66,16 +85,32 @@ export function StudioQueryProvider({
       const changed = topics.filter((topic) => message.includes(topic));
       const admin = new Set<string>(changed);
       if (
+        changed.some((topic) => topic === "enquiries" || topic === "bookings")
+      )
+        admin.add("quotes");
+      if (
+        changed.some((topic) =>
+          [
+            "bookings",
+            "enquiries",
+            "blocks",
+            "services",
+            "settings",
+            "customers",
+          ].includes(topic),
+        )
+      ) {
+        admin.add("calendar");
+        admin.add("dashboard");
+      }
+      if (
         changed.some((topic) =>
           ["bookings", "enquiries", "blocks", "services", "settings"].includes(
             topic,
           ),
         )
-      ) {
-        admin.add("calendar");
-        admin.add("dashboard");
+      )
         void client.invalidateQueries({ queryKey: ["public", "availability"] });
-      }
       if (
         changed.some((topic) =>
           ["website", "services", "settings"].includes(topic),
@@ -109,8 +144,7 @@ export function StudioQueryProvider({
       client.removeQueries({ queryKey: ["admin"] });
       client.getMutationCache().clear();
       // Leaving the protected layout also disposes legacy editor state.
-      if (window.location.pathname.startsWith("/admin"))
-        window.location.replace("/login");
+      if (window.location.pathname.startsWith("/admin")) leaveOwnerSession();
     };
     if (channel)
       channel.onmessage = ({ data }) => {
@@ -127,8 +161,14 @@ export function StudioQueryProvider({
       )
         clearPrivate();
     });
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted && window.location.pathname.startsWith("/admin"))
+        window.location.reload();
+    };
+    window.addEventListener("pageshow", restore);
     window.addEventListener("studio-resources-changed", onResourceChange);
     return () => {
+      window.removeEventListener("pageshow", restore);
       unsubscribe();
       channel?.close();
       window.removeEventListener("studio-resources-changed", onResourceChange);
@@ -136,6 +176,7 @@ export function StudioQueryProvider({
   }, [client]);
   return (
     <QueryClientProvider client={client}>
+      <PendingWriteGuard />
       <StudioMode.Provider value={mode}>{children}</StudioMode.Provider>
       {process.env.NODE_ENV === "development" &&
         !process.env.NEXT_PUBLIC_DISABLE_QUERY_DEVTOOLS && (

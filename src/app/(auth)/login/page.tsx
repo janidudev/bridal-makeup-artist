@@ -1,3 +1,6 @@
+import "@fontsource-variable/manrope";
+import { SignInForm } from "@/features/auth/sign-in-form";
+import { Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/shared";
@@ -17,9 +20,15 @@ export default async function Login({
 }) {
   const { status, reset } = await searchParams;
   return (
-    <main className="studio-auth mx-auto mt-18 max-w-sm px-4">
-      <div className="surface p-6 stack">
-        <h1 className="text-2xl font-semibold">Artist sign-in</h1>
+    <main className="studio-auth auth-page">
+      <div className="auth-card stack">
+        <span className="auth-brand">
+          <Sparkles size={20} /> Bridal Studio
+        </span>
+        <div className="auth-heading">
+          <h1>Welcome back</h1>
+          <p>Sign in to manage your appointments and enquiries.</p>
+        </div>
         {productionMode ? (
           <>
             {status && notices[status] && (
@@ -27,25 +36,7 @@ export default async function Login({
                 {notices[status]}
               </p>
             )}
-            <form method="post" action="/api/auth/sign-in" className="stack">
-              <Field label="Email">
-                <Input
-                  type="email"
-                  name="email"
-                  required
-                  autoComplete="username"
-                />
-              </Field>
-              <Field label="Password">
-                <Input
-                  type="password"
-                  name="password"
-                  required
-                  autoComplete="current-password"
-                />
-              </Field>
-              <Button type="submit">Sign in</Button>
-            </form>
+            <SignInForm />
             <details id="password-reset" open={reset === "1"}>
               <summary className="muted cursor-pointer">
                 Forgot your password?

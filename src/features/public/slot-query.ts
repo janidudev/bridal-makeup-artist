@@ -10,11 +10,16 @@ type Timing = Pick<
   EnquiryInput,
   "quantities" | "location" | "address" | "day" | "readyBy"
 >;
-type AvailabilityInput = Timing & { month?: true; readyTime?: string };
+type AvailabilityInput = Timing & {
+  month?: true;
+  readyTime?: string;
+  preliminary?: true;
+};
+const noStarts: string[] = [];
 
 export function useSlotQuery(input: Timing, enabled: boolean) {
   const response = useAvailabilityQuery<{ starts: string[] }>(input, enabled);
-  return { ...response, starts: response.data?.starts ?? [] };
+  return { ...response, starts: response.data?.starts ?? noStarts };
 }
 
 export function useAvailabilityQuery<T>(
@@ -29,6 +34,7 @@ export function useAvailabilityQuery<T>(
           readyBy: input.readyBy,
           readyTime: input.readyTime,
           month: input.month,
+          preliminary: input.preliminary,
           location: input.location,
           address: { ...input.address, instructions: "" },
           quantities: Object.fromEntries(

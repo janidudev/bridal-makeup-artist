@@ -30,6 +30,7 @@ export function AvailabilityCalendar({
   readyTime,
   now,
   onSelect,
+  preliminary = false,
 }: {
   workspace: Workspace;
   item: Appointment;
@@ -38,6 +39,7 @@ export function AvailabilityCalendar({
   readyTime: string;
   now: number;
   onSelect: (day: string) => void;
+  preliminary?: boolean;
 }) {
   const settings = workspace.settings;
   const today = dayOf(now, settings.timezone);
@@ -57,6 +59,7 @@ export function AvailabilityCalendar({
       location: item.location,
       address: item.address,
       month: true,
+      preliminary: preliminary ? true : undefined,
       readyTime: readyTime || undefined,
     },
     true,
@@ -114,7 +117,33 @@ export function AvailabilityCalendar({
           {query.error} Select a date to check its times separately.
         </p>
       )}
-      <div className="public-availability-grid">
+      {preliminary && (
+        <p className="muted small">
+          General studio availability. We’ll check your exact options after you select services and a location.
+        </p>
+      )}
+      <div
+        className="public-availability-grid"
+        key={first}
+        onKeyDown={(event) => {
+          if (!(event.target instanceof HTMLButtonElement)) return;
+          const offsets: Record<string, number> = {
+            ArrowLeft: -1,
+            ArrowRight: 1,
+            ArrowUp: -7,
+            ArrowDown: 7,
+          };
+          const offset = offsets[event.key];
+          const day = event.target.dataset.date;
+          if (!offset || !day) return;
+          event.preventDefault();
+          event.currentTarget
+            .querySelector<HTMLButtonElement>(
+              '[data-date="' + addDays(day, offset) + '"]:not(:disabled)',
+            )
+            ?.focus();
+        }}
+      >
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
           <span key={day} aria-hidden="true">
             {day}
@@ -135,6 +164,7 @@ export function AvailabilityCalendar({
                 dateLabel(day, settings) + (state ? ", " + labels[state] : "")
               }
               data-state={state}
+              data-date={day}
               disabled={day < today || day > max}
               onClick={() => {
                 setBrowsed(undefined);

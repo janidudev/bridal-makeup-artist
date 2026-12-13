@@ -1,45 +1,54 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, Mail, MapPin, Menu, Phone } from "lucide-react";
+import { BridalImage, bridalPortfolio, sectionPhotos } from "./bridal-assets";
+import { GalleryImage } from "./editorial-interactions";
+import { editorialLinks } from "./editorial-navigation";
+import { publicSeed } from "./editorial-demo-data";
+import { ArrowRight, Mail, MapPin, Menu, Phone, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/reui/ui/popover";
+import { Dialog } from "radix-ui";
+import { BrandMarquee } from "./editorial-motion";
 import { Button } from "@/components/ui/button";
-import { Duration, Empty, Loading, Media } from "@/components/shared";
+import { Duration, Loading, Media } from "@/components/shared";
 import { servicePrice, type Workspace } from "@/lib/model";
+import { useStudioMode } from "@/lib/query-provider";
 import { useWorkspace } from "@/lib/repository";
-const links = [
-  { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/services", label: "Services & pricing" },
-  { href: "/contact", label: "Contact" },
-];
+const links = editorialLinks.map(([label, id]) => ({ label, href: "/#" + id }));
 export function PublicShell({ children }: { children: ReactNode }) {
-  const { workspace, error } = useWorkspace("public");
+  const { workspace: saved, error } = useWorkspace("public");
+  const mode = useStudioMode();
+  const workspace = saved ?? (mode === "demo" ? publicSeed : undefined);
   const path = usePathname();
   const [menuPath, setMenuPath] = useState<string>();
   if (!workspace) return <Loading error={error} />;
   const { settings, website } = workspace;
-  const nav = links.map((link) => (
-    <Link
-      key={link.href}
-      href={link.href}
-      aria-current={path === link.href ? "page" : undefined}
-    >
-      {link.label}
-    </Link>
-  ));
+  const visibleLinks = links;
+  const nav = visibleLinks
+    .filter((link) => link.label !== "Enquire")
+    .map((link) => (
+      <Link
+        key={link.href}
+        href={link.href}
+        aria-current={
+          path === link.href || (path === "/" && link.href === "/#home")
+            ? "page"
+            : undefined
+        }
+      >
+        {link.label}
+      </Link>
+    ));
   return (
     <div
-      className={"public-shell" + (path === "/book" ? " public-booking" : "")}
+      className={
+        "public-shell editorial-shell" +
+        (path === "/book" ? " public-booking" : "")
+      }
       style={{ "--accent": settings.accent } as CSSProperties}
     >
       <header className="public-header">
+        <nav aria-label="Explore the studio">{nav.slice(0, 4)}</nav>
         <Link href="/" className="public-brand flex items-center gap-2">
           {settings.logo && (
             <Media
@@ -50,14 +59,16 @@ export function PublicShell({ children }: { children: ReactNode }) {
           )}
           {settings.name}
         </Link>
-        <nav aria-label="Studio website">{nav}</nav>
+        <nav aria-label="Services and enquiries" className="ed-nav-right">
+          {nav.slice(4)}
+          <Link href="/#enquire">Enquire</Link>
+        </nav>
         <div className="public-menu-trigger">
-          <Popover
-            modal
+          <Dialog.Root
             open={menuPath === path}
             onOpenChange={(open) => setMenuPath(open ? path : undefined)}
           >
-            <PopoverTrigger asChild>
+            <Dialog.Trigger asChild>
               <Button
                 size="icon"
                 variant="outline"
@@ -65,54 +76,115 @@ export function PublicShell({ children }: { children: ReactNode }) {
               >
                 <Menu aria-hidden="true" />
               </Button>
-            </PopoverTrigger>
-            <PopoverContent
-              align="end"
-              aria-label="Studio menu"
-              className="public-menu-popup"
-            >
-              <nav aria-label="Mobile studio website">
-                {[...links, { href: "/book", label: "Enquire" }].map((link) => (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={path === link.href ? "page" : undefined}
-                    onClick={() => setMenuPath(undefined)}
-                  >
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-            </PopoverContent>
-          </Popover>
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="v2-menu-overlay" />
+              <Dialog.Content className="v2-menu" aria-describedby={undefined}>
+                <Dialog.Title className="sr-only">Studio menu</Dialog.Title>
+                <div className="v2-menu-title">
+                  <span>{settings.name}</span>
+                  <Dialog.Close asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      aria-label="Close menu"
+                    >
+                      <X size={18} />
+                    </Button>
+                  </Dialog.Close>
+                </div>
+                <nav aria-label="Mobile studio website">
+                  {[
+                    ...visibleLinks.filter((link) => link.label !== "Enquire"),
+                    { href: "/#enquire", label: "Enquire" },
+                  ].map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      aria-current={
+                        path === link.href ||
+                        (path === "/" && link.href === "/#home")
+                          ? "page"
+                          : undefined
+                      }
+                      onClick={() => setMenuPath(undefined)}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
         </div>
         <Button asChild variant={path === "/book" ? "outline" : "default"}>
-          <Link href={path === "/book" ? "/services" : "/book"}>
+          <Link href={path === "/book" ? "/#services" : "/#enquire"}>
             {path === "/book" ? "View services" : "Enquire"}
             {path !== "/book" && <ArrowRight />}
           </Link>
         </Button>
       </header>
       <main>{children}</main>
-      <footer className="public-content public-footer">
-        <div>
-          <Link href="/">{settings.name}</Link>
-          <span className="ml-3">
-            {settings.mode === "Mobile"
-              ? "Mobile appointments"
-              : "Studio appointments"}
-          </span>
+      <footer className="ed-footer">
+        <BrandMarquee name={settings.name} />
+        {sectionPhotos("footer").length > 0 && (
+          <div className="ed-footer-photos">
+            {sectionPhotos("footer").map((photo) => (
+              <div className="v2-footer-photo" key={photo.src}>
+                <BridalImage
+                  photo={{ ...photo, alt: "" }}
+                  sizes="(max-width: 700px) 25vw, 160px"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="ed-footer-info">
+          <nav aria-label="Studio links">
+            {nav}
+            <Link href="/#enquire">Enquire</Link>
+          </nav>
+          <div className="stack">
+            {settings.email && (
+              <a href={"mailto:" + settings.email}>{settings.email}</a>
+            )}
+            {settings.mode !== "Mobile" && settings.address && (
+              <span>{settings.address}</span>
+            )}
+            {website.instagram && <a href={website.instagram}>Instagram</a>}
+            {website.whatsapp && (
+              <a href={"https://wa.me/" + website.whatsapp.replace(/\D/g, "")}>
+                WhatsApp
+              </a>
+            )}
+          </div>
+          <div className="stack">
+            <details id="enquiry-privacy">
+              <summary>Enquiry privacy</summary>
+              <p>
+                We use your contact, appointment and any inspiration details you
+                submit to respond to your enquiry and arrange your booking.
+              </p>
+            </details>
+            {settings.policy && (
+              <details id="enquiry-terms">
+                <summary>Booking policy</summary>
+                <p>{settings.policy}</p>
+              </details>
+            )}
+            {settings.cancellation && (
+              <details>
+                <summary>Cancellation policy</summary>
+                <p>{settings.cancellation}</p>
+              </details>
+            )}
+            <Link href="/admin">Artist workspace</Link>
+          </div>
         </div>
-        <nav aria-label="Studio links" className="flex gap-3 flex-wrap">
-          {nav}
-          {website.instagram && <a href={website.instagram}>Instagram</a>}
-          {website.whatsapp && (
-            <a href={"https://wa.me/" + website.whatsapp.replace(/\D/g, "")}>
-              WhatsApp
-            </a>
-          )}
-        </nav>
-        <Link href="/admin">Artist workspace</Link>
+        <p className="v2-footer-legal">
+          © {settings.name} · Stock images are used for illustration. Enquiry
+          details are used to respond to booking requests.
+        </p>
       </footer>
     </div>
   );
@@ -148,49 +220,7 @@ export function SitePage({ page }: { page: string }) {
   const { workspace, error } = useWorkspace("public");
   if (!workspace) return <Loading error={error} />;
   const { settings, website } = workspace;
-  const visual = website.portfolio[0];
-  if (page === "home")
-    return (
-      <div className="public-content">
-        <section className="public-hero">
-          <div>
-            <p className="public-eyebrow">Bridal hair & makeup</p>
-            <h1>{website.headline}</h1>
-            <p>{website.intro}</p>
-            <div className="flex gap-2 flex-wrap">
-              <Button asChild>
-                <Link href="/book">
-                  Enquire about your date <ArrowRight />
-                </Link>
-              </Button>
-              <Button variant="outline" asChild>
-                <Link href="/portfolio">View portfolio</Link>
-              </Button>
-            </div>
-          </div>
-          {visual && <Media src={visual.src} alt={visual.alt} />}
-        </section>
-        <section className="public-section">
-          <h2>Services & pricing</h2>
-          <Cards workspace={workspace} />
-        </section>
-        {website.testimonials.length > 0 && (
-          <section className="public-section">
-            <h2>From past brides</h2>
-            <div className="service-public">
-              {website.testimonials.map((item) => (
-                <article key={item.id}>
-                  <blockquote className="text-base leading-relaxed">
-                    “{item.quote}”
-                  </blockquote>
-                  <p>{item.name}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
-    );
+  const [visual] = sectionPhotos("artist");
   const titles: Record<string, string> = {
     about: "About the studio",
     portfolio: "Bridal portfolio",
@@ -205,24 +235,37 @@ export function SitePage({ page }: { page: string }) {
           <div>
             <p className="public-lead whitespace-pre-line">{website.about}</p>
             <Button asChild>
-              <Link href="/book">
+              <Link href="/#enquire">
                 Enquire <ArrowRight />
               </Link>
             </Button>
           </div>
-          {visual && <Media src={visual.src} alt={visual.alt} />}
+          <figure>
+            <div className="relative aspect-[4/5] overflow-hidden [&_img]:object-cover">
+              <BridalImage photo={visual} sizes="(max-width: 700px) 90vw, 44vw" />
+            </div>
+            <figcaption className="v2-photo-note">Stock imagery illustrating the artistry process</figcaption>
+          </figure>
         </div>
       )}
       {page === "portfolio" && (
-        <div className="portfolio-grid mt-6">
-          {website.portfolio.length ? (
-            website.portfolio.map((item) => (
-              <Media key={item.id} src={item.src} alt={item.alt} />
-            ))
-          ) : (
-            <Empty title="Portfolio coming soon" />
-          )}
-        </div>
+        <>
+          <p className="public-lead">
+            Published studio images appear first. Stock images are marked as editorial inspiration.
+          </p>
+          <div className="v2-gallery mt-6">
+            {bridalPortfolio(website.portfolio).map((photo) => (
+              <div className="v2-gallery-cell" key={photo.src}>
+                <GalleryImage src={photo.src} alt={photo.alt}>
+                  <div className="relative aspect-[4/5] [&_img]:object-cover">
+                    <BridalImage photo={photo} sizes="(max-width: 700px) 44vw, 24vw" />
+                  </div>
+                </GalleryImage>
+                {photo.stock && <span className="v2-photo-note">Editorial inspiration</span>}
+              </div>
+            ))}
+          </div>
+        </>
       )}
       {page === "services" && (
         <>
@@ -231,7 +274,7 @@ export function SitePage({ page }: { page: string }) {
           </p>
           <Cards workspace={workspace} />
           <Button className="mt-5" asChild>
-            <Link href="/book">
+            <Link href="/#enquire">
               Start an enquiry <ArrowRight />
             </Link>
           </Button>
@@ -268,7 +311,7 @@ export function SitePage({ page }: { page: string }) {
             </a>
           )}
           <Button className="justify-self-start" asChild>
-            <Link href="/book">
+            <Link href="/#enquire">
               Submit an enquiry <ArrowRight />
             </Link>
           </Button>

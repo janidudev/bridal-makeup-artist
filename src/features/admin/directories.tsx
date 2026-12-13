@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -39,6 +39,11 @@ import {
   type DirectoryKind,
   type DirectoryParams,
 } from "./directory-query";
+import {
+  usePendingRecords,
+  overlayPendingRows,
+  useRecordMutation,
+} from "./record-mutation";
 import { useOwnerScope } from "./server-state";
 
 function useRemoteDirectory<T extends DirectoryKind>(
@@ -87,6 +92,7 @@ function useRemoteDirectory<T extends DirectoryKind>(
 }
 
 export function Customers({ workspace }: { workspace?: Workspace }) {
+  const pending = usePendingRecords("customers");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"" | "upcoming" | "none">("");
   const { query, remote } = useRemoteDirectory("customers", search, filter);
@@ -113,7 +119,11 @@ export function Customers({ workspace }: { workspace?: Workspace }) {
   const settings = query.data?.settings ?? workspace?.settings;
   if (!settings) return <Loading error={query.error?.message} />;
   const rows = remote
-    ? (query.data?.rows ?? [])
+    ? overlayPendingRows<CustomerListRow>(
+        query.data?.rows ?? [],
+        pending,
+        !search && !filter && remote.page === 1,
+      )
     : local.map((customer) => ({
         ...customer,
         total: history(customer.id).length,
@@ -187,6 +197,7 @@ export function Customers({ workspace }: { workspace?: Workspace }) {
       </PageHeader>
       {query.isError && <ErrorText>{query.error.message}</ErrorText>}
       <DataTable
+        refreshing={query.isFetching}
         mobileColumns={["name", "contact", "total", "next", "open"]}
         data={rows}
         columns={columns}
@@ -218,13 +229,19 @@ export function Customers({ workspace }: { workspace?: Workspace }) {
 export function CustomerEditor({
   workspace,
   item,
+  draft,
 }: {
   workspace: Workspace;
   item?: Customer;
+  draft?: Customer;
 }) {
   const router = useRouter();
+  const owner = useOwnerScope();
+  const mutation = useRecordMutation("customers");
+  const saving = useRef(false);
   const [values, setValues] = useState(
     () =>
+      draft ??
       item ?? {
         id: uid(),
         name: "",
@@ -245,9 +262,30 @@ export function CustomerEditor({
     (row) => row.customerId === values.id,
   );
   async function save(erase = false) {
+    if (saving.current) return;
+    saving.current = true;
     setBusy(true);
     setError("");
+    let queued = false;
     try {
+      if (owner) {
+        const record = erase
+          ? values
+          : {
+              ...values,
+              ...contactSchema.parse({ ...values, email: values.email.trim() }),
+            };
+        queued = true;
+        mutation.mutate({
+          kind: "customers",
+          requestId: crypto.randomUUID(),
+          record,
+          previous: item ?? null,
+          remove: erase,
+        });
+        router.push("/admin/customers");
+        return;
+      }
       if (erase)
         await commit((latest) => {
           if (
@@ -290,7 +328,10 @@ export function CustomerEditor({
         err instanceof Error ? err.message : "The customer could not be saved.",
       );
     } finally {
-      setBusy(false);
+      if (!queued) {
+        saving.current = false;
+        setBusy(false);
+      }
     }
   }
   return (
@@ -428,6 +469,7 @@ export function CustomerEditor({
   );
 }
 export function Services({ workspace }: { workspace?: Workspace }) {
+  const pending = usePendingRecords("services");
   const [search, setSearch] = useState("");
   const [active, setActive] = useState<"" | "Active" | "Inactive">("");
   const { query, remote } = useRemoteDirectory("services", search, active);
@@ -440,7 +482,13 @@ export function Services({ workspace }: { workspace?: Workspace }) {
         .includes(search.toLowerCase().trim()) &&
       (!active || row.active === (active === "Active")),
   );
-  const rows = remote ? (query.data?.rows ?? []) : local;
+  const rows = remote
+    ? overlayPendingRows<ServiceListRow>(
+        query.data?.rows ?? [],
+        pending,
+        !search && !active && remote.page === 1,
+      )
+    : local;
   const columns: Column<ServiceListRow>[] = [
     {
       accessorKey: "name",
@@ -451,6 +499,11 @@ export function Services({ workspace }: { workspace?: Workspace }) {
           href={"/admin/services/" + row.original.id}
         >
           {row.original.name}
+          {row.original.pendingRequest && (
+            <span className="muted small ml-2" role="status">
+              Saving...
+            </span>
+          )}
         </Link>
       ),
     },
@@ -499,7 +552,8 @@ export function Services({ workspace }: { workspace?: Workspace }) {
         </Button>
       </PageHeader>
       {query.isError && <ErrorText>{query.error.message}</ErrorText>}
-      <DataTable
+      <DataTable<ServiceListRow>
+        refreshing={query.isFetching}
         mobileColumns={["name", "price", "minutes", "active", "open"]}
         data={rows}
         columns={columns}
@@ -531,13 +585,19 @@ export function Services({ workspace }: { workspace?: Workspace }) {
 export function ServiceEditor({
   workspace,
   item,
+  draft,
 }: {
-  workspace: Workspace;
+  workspace: Pick<Workspace, "settings">;
   item?: Service;
+  draft?: Service;
 }) {
   const router = useRouter();
+  const owner = useOwnerScope();
+  const mutation = useRecordMutation("services");
+  const saving = useRef(false);
   const [values, setValues] = useState<Service>(
     () =>
+      draft ??
       item ?? {
         id: uid(),
         name: "",
@@ -558,8 +618,11 @@ export function ServiceEditor({
   const change = (part: Partial<Service>) =>
     setValues((current) => ({ ...current, ...part }));
   async function save() {
+    if (saving.current) return;
+    saving.current = true;
     setBusy(true);
     setError("");
+    let queued = false;
     try {
       if (
         !values.name.trim() ||
@@ -576,6 +639,18 @@ export function ServiceEditor({
         throw new Error(
           "Enter a name, category, valid duration, quantity and price.",
         );
+      if (owner) {
+        queued = true;
+        mutation.mutate({
+          kind: "services",
+          requestId: crypto.randomUUID(),
+          record: values,
+          previous: item ?? null,
+          remove: false,
+        });
+        router.push("/admin/services");
+        return;
+      }
       await commit((latest) => {
         const old = latest.services.find((row) => row.id === values.id);
         const record = {
@@ -593,7 +668,10 @@ export function ServiceEditor({
         err instanceof Error ? err.message : "The service could not be saved.",
       );
     } finally {
-      setBusy(false);
+      if (!queued) {
+        saving.current = false;
+        setBusy(false);
+      }
     }
   }
   return (

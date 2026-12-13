@@ -9,7 +9,7 @@ Implements the three optimizations approved after [BASELINE_AUDIT.md](BASELINE_A
 | 3 | P1 Real-user Web Vitals (reporting) | **Done and verified on a production build.** |
 | 4 | Mobile admin optimization | **Done, with a narrow result.** Enquiries first visit −26% on emulated mobile; Overview, Calendar and Bookings unchanged. See [MOBILE_OPTIMIZATION_REPORT.md](MOBILE_OPTIMIZATION_REPORT.md) |
 | 5 | Web Vitals persistent storage in Neon | **Done and verified end to end on a disposable database (25 of 25 checks).** The migration has **not** been applied to production |
-| 6 | Verify enquiry `LB-A66C7D` | **Done, read-only.** Not an e2e artifact; submitter identity unknown. See [ENQUIRY_VERIFICATION_REPORT.md](ENQUIRY_VERIFICATION_REPORT.md) |
+| 6 | Verify one unexplained live enquiry | **Done, read-only.** Not an e2e artifact; submitter identity unknown. The detailed write-up contains customer data and is kept outside the repository |
 
 On hold as instructed: public page caching redesign, Vercel and Neon region migration. No Vercel or Neon setting was changed and the production database was only read (SELECT inside read-only transactions). Nothing has been deployed or committed.
 
@@ -32,7 +32,7 @@ These do not alter `BASELINE_AUDIT.md`; they record where later evidence changed
 
 ### Safety note: do not run e2e against the live-mode server
 
-Public-form tests can submit real enquiries to the live database. After the mistaken run I checked the live database: **nothing was written during it.** The newest enquiry, `LB-A66C7D`, was investigated in full in [ENQUIRY_VERIFICATION_REPORT.md](ENQUIRY_VERIFICATION_REPORT.md): it is **not** an e2e artifact (wrong event date, non-test contact, same contact as an enquiry the owner later handled by hand), and no E2E execution overlaps its timestamp. Who submitted it remains unknown.
+Public-form tests can submit real enquiries to the live database. After the mistaken run I checked the live database: **nothing was written during it.** The newest enquiry was investigated read-only (the write-up contains customer data and is kept outside the repository): it is **not** an e2e artifact (wrong event date, non-test contact, same contact as an enquiry the owner later handled by hand), and no E2E execution overlaps its timestamp. Who submitted it remains unknown.
 
 ---
 
@@ -241,9 +241,9 @@ Two mistakes in my own test harness were found and fixed during this work (a tes
 ### Rollback
 Remove `after(() => storeVitals(...))` in `src/app/api/vitals/route.ts` to stop writing; drop the schema with `drop schema telemetry cascade` if it was applied.
 
-## Phase 6: Enquiry `LB-A66C7D`
+## Phase 6: One unexplained live enquiry
 
-Read-only; full details in [ENQUIRY_VERIFICATION_REPORT.md](ENQUIRY_VERIFICATION_REPORT.md). **Not produced by any E2E run** (event date 9 days out vs 44 to 45 days in every test, non-test contact, shares a customer with an enquiry the owner handled manually, no E2E execution overlaps its timestamp). **Submitter identity: unknown.** No duplicates or test enquiries exist. The record was not touched.
+Read-only; the detailed write-up contains customer data and is deliberately not stored in this repository. **Not produced by any E2E run** (event date 9 days out vs 44 to 45 days in every test, non-test contact, shares a customer with an enquiry the owner handled manually, no E2E execution overlaps its timestamp). **Submitter identity: unknown.** No duplicates or test enquiries exist. The record was not touched.
 
 ---
 
@@ -288,7 +288,7 @@ When the full unit suite runs in parallel, a worker occasionally crashes with a 
 
 ## Open items and decisions for you
 1. **Migrations:** production has 001 to 004 only. Decide when to run `pnpm db:migrate`, knowing it applies 005, 006, 007 and 008 together. Back up first.
-2. **Enquiry `LB-A66C7D`:** ask whoever uses that contact whether they submitted it; I did not touch it.
+2. **The unexplained live enquiry:** ask whoever uses that contact whether they submitted it; I did not touch it.
 3. **Flaky tests:** decide whether to stabilise `calendar.spec.ts:194` and `enquiry-v2.spec.ts:3` (they fail on the original code too).
 4. **Mobile:** the remaining Overview and Calendar cost needs a chart or vendored-calendar decision, and a real-device test (none was available).
 5. **After deployment:** confirm `/api/vitals` returns 204 from the real hostname (`APP_ORIGIN` must match exactly), run `pnpm vitals:report` after a few days, and repeat the idle-connection probe against the deployment.

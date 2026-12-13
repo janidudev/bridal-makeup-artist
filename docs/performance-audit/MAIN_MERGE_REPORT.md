@@ -36,7 +36,7 @@ So every approved change was extracted from the **original working tree** (read-
 
 - `appointment-list.tsx` is an untracked file from an earlier refactor of `appointments.tsx`, and `data-table.tsx` also carries an earlier, unrelated mobile-only rendering change. Neither can be isolated onto `HEAD` without importing that refactor.
 - What I committed is **only the table-library migration**, re-applied by script to `HEAD`'s `data-table.tsx` (imports, `features`, `useTable`, `getAllCells`, `table.state`). The memoised appointment columns are **not** included. The migration is where the reported saving comes from (`table-core` 102 KB → 28 KB raw), but **the 26% / 12% timings in `MOBILE_OPTIMIZATION_REPORT.md` were measured on the full working tree, not on this subset, and were not re-measured.**
-- `MOBILE_OPTIMIZATION_REPORT.md` and `IMPLEMENTATION_REPORT.md` therefore describe the appointment-list change that is not in the tree, and `IMPLEMENTATION_REPORT.md` links to `ENQUIRY_VERIFICATION_REPORT.md`, which I left out (it concerns a real customer enquiry). That link is broken on this branch.
+- `MOBILE_OPTIMIZATION_REPORT.md` and `IMPLEMENTATION_REPORT.md` therefore describe the appointment-list change that is not in the tree, and the links to the excluded `ENQUIRY_VERIFICATION_REPORT.md` (it concerns a real customer enquiry) were removed, together with the enquiry's reference code, from `IMPLEMENTATION_REPORT.md` and `CHECKLIST_STATUS.md`.
 
 ### How mixed files were isolated
 

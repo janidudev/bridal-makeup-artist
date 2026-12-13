@@ -1,108 +1,109 @@
 # Main merge report
 
-Date: 14 December 2026 · **Status: the approved changes are committed on a ready branch. `main` has NOT been updated** because merging would collide with uncommitted work in the original workspace (section 4). Nothing was pushed, deployed or applied to any database.
+Date: 14 December 2026 · **Status: promoted. `main` now contains the approved, verified performance improvements.** Nothing was pushed, deployed or applied to any database.
 
 | Item | Value |
 | --- | --- |
-| Integration branch | `perf/integrate-verified-optimizations` in worktree `E:\2026-2027 Clients\Bridal Makeup artists\bridal-main-integration` |
-| Base | `348e934` (current tip of `main`, unchanged) |
+| `main` before | `348e934` |
 | Feature commit | `4a3e427` `perf: integrate verified application optimizations` (79 files) |
-| Report commit | the commit that adds this file, on the same branch |
-| Original workspace | still on `main` at `348e934`, still 154 uncommitted entries, nothing staged, no file touched |
+| Documentation commits | `c23514d` merge report · `2c9353b` remove the excluded enquiry report link and reference code |
+| **Promoted code state** | `main` = `2c9353b` (compare-and-swap from `348e934`), then this report's own follow-up commit (documentation only, same procedure) |
+| Integration branch | `perf/integrate-verified-optimizations` (kept), worktree `E:\2026-2027 Clients\Bridal Makeup artists\bridal-main-integration` |
 
-## 1. Where the approved work actually lived
+The final `main` commit hash is the latest commit on `main` (`git log -1 main`). It is not written here because a file cannot contain the hash of the commit that holds it.
 
-Your brief assumed the source was `perf/sidebar-navigation-phase-0-1`. It is not a usable source:
+## 1. Where the approved work lived
 
-- That worktree was seeded at about midnight. Afterwards the other task kept working in the **original** workspace (mobile table work, Web Vitals storage migration `008`, report updates). Those changes exist only in the original working tree.
-- Nothing from the approved list is committed anywhere: `HEAD` (`348e934`) contains none of it.
+The source branch `perf/sidebar-navigation-phase-0-1` was stale: the other task kept working in the original workspace after it was seeded (mobile table work, Web Vitals storage migration `008`, report updates), and none of the approved work was committed anywhere. Every approved change was therefore extracted from the **original working tree**, read-only. No sidebar Phase 1 code is included.
 
-So every approved change was extracted from the **original working tree** (read-only), not from the source branch. The source branch contributes nothing to this commit, which also keeps the sidebar Phase 1 changes out.
+## 2. Features integrated
 
-## 2. Features integrated (verified against source and reports)
-
-| # | Feature | In the commit | Evidence |
+| # | Feature | Files | Evidence |
 | --- | --- | --- | --- |
-| 1 | Public JavaScript bundle | `components/display.tsx` (new), `shared.tsx` (helper extraction hunks only), `gallery-image.tsx`, `brand-marquee.tsx`, `site.tsx` (3 import hunks), `editorial-motion.tsx`, `editorial-interactions.tsx`, `editorial-preview.tsx`, `quote-review.tsx`, `login`, `reset-password`, `sign-in-form.tsx`, `app/layout.tsx`, `admin/layout.tsx` (Toaster moved) | `IMPLEMENTATION_REPORT.md` Phase 1 |
+| 1 | Public JavaScript bundle | `components/display.tsx`, `shared.tsx` (extraction hunks only), `gallery-image.tsx`, `brand-marquee.tsx`, `site.tsx` (3 import hunks), `editorial-motion.tsx`, `editorial-interactions.tsx`, `editorial-preview.tsx`, `quote-review.tsx`, login, reset-password, `sign-in-form.tsx`, `app/layout.tsx`, `admin/layout.tsx` | `IMPLEMENTATION_REPORT.md` Phase 1 |
 | 2 | DB idle timeout 20 s → 120 s | `lib/backend/db.ts` | Phase 2 |
-| 3 | Web Vitals reporting | `web-vitals-route.ts`, `web-vitals.ts`, `components/web-vitals.tsx`, `app/layout.tsx` mount | Phase 3 |
-| 4 | Vitals API endpoint and Neon storage | `app/api/vitals/route.ts`, `lib/backend/vitals-store.ts`, migration `008_web_vitals_events.sql`, `database/reports/web_vitals_percentiles.sql`, `scripts/web-vitals-report.mjs`, `package.json` (`vitals:report` only) | Phase 5 |
-| 5, 6 | Mobile Enquiries and Customers first-visit JS | `features/admin/data-table.tsx`: `useLegacyTable` → `useTable` with only the used features registered | Phase 4, `MOBILE_OPTIMIZATION_REPORT.md` |
+| 3 | Web Vitals reporting | `web-vitals-route.ts`, `web-vitals.ts`, `components/web-vitals.tsx` | Phase 3 |
+| 4 | Vitals endpoint and Neon storage | `app/api/vitals/route.ts`, `lib/backend/vitals-store.ts`, migration `008`, `database/reports/web_vitals_percentiles.sql`, `scripts/web-vitals-report.mjs`, `vitals:report` script | Phase 5 |
+| 5, 6 | Mobile Enquiries and Customers first-visit JS (**partial**) | `features/admin/data-table.tsx`: `useLegacyTable` → `useTable` with only the used features registered | Phase 4, `MOBILE_OPTIMIZATION_REPORT.md` |
 | 7 | Tests | `tests/web-vitals.test.ts`, `tests/vitals-store.test.ts` | |
-| 8 | Docs | checklist, `BASELINE_AUDIT`, `CHECKLIST_STATUS`, `IMPLEMENTATION_REPORT`, `MOBILE_OPTIMIZATION_REPORT`, `OPTIMIZATION_ROADMAP`, `evidence/` (46 files), this report | |
+| 8 | Docs | checklist, five audit reports, 46 evidence files, this report | |
 | 9 | Migration file | `008_web_vitals_events.sql` (file only) | |
 
-### Important caveats on items 5 and 6 (partial)
-
-- `appointment-list.tsx` is an untracked file from an earlier refactor of `appointments.tsx`, and `data-table.tsx` also carries an earlier, unrelated mobile-only rendering change. Neither can be isolated onto `HEAD` without importing that refactor.
-- What I committed is **only the table-library migration**, re-applied by script to `HEAD`'s `data-table.tsx` (imports, `features`, `useTable`, `getAllCells`, `table.state`). The memoised appointment columns are **not** included. The migration is where the reported saving comes from (`table-core` 102 KB → 28 KB raw), but **the 26% / 12% timings in `MOBILE_OPTIMIZATION_REPORT.md` were measured on the full working tree, not on this subset, and were not re-measured.**
-- `MOBILE_OPTIMIZATION_REPORT.md` and `IMPLEMENTATION_REPORT.md` therefore describe the appointment-list change that is not in the tree, and the links to the excluded `ENQUIRY_VERIFICATION_REPORT.md` (it concerns a real customer enquiry) were removed, together with the enquiry's reference code, from `IMPLEMENTATION_REPORT.md` and `CHECKLIST_STATUS.md`.
+### Caveats on items 5 and 6
+- `appointment-list.tsx` is an untracked file from an earlier refactor and `data-table.tsx` also carried an unrelated mobile-only rendering change, so neither could be isolated onto the old `HEAD`. Only the table-library migration was re-applied by script. **The memoised appointment columns are not included.** The saving comes from the migration (`table-core` 102 KB → 28 KB raw), but the 26 % and 12 % timings in `MOBILE_OPTIMIZATION_REPORT.md` were measured on the full working tree and were **not** re-measured on this subset.
+- `MOBILE_OPTIMIZATION_REPORT.md` and `IMPLEMENTATION_REPORT.md` describe the appointment-list change, which is not in the tree.
+- The detailed enquiry write-up (`ENQUIRY_VERIFICATION_REPORT.md`) concerns a real customer enquiry and is deliberately not in the repository. Its links, and the enquiry's reference code, were removed from `IMPLEMENTATION_REPORT.md` and `CHECKLIST_STATUS.md`. No customer personal information is in the committed docs; all existing audit evidence files were kept unchanged.
 
 ### How mixed files were isolated
 
-Whole-file copies (new or fully approved files) were byte-copied from the original; mixed files were rebuilt on `HEAD` from selected hunks:
-
 | File | Kept | Left out (unrelated) |
 | --- | --- | --- |
-| `site.tsx` | 3 import hunks | 8 (fonts, back-to-top link, etc.) |
+| `site.tsx` | 3 import hunks | 8 (fonts, back-to-top link, …) |
 | `editorial-motion.tsx` | 2 (BrandMarquee extraction) | 4 (reduced-motion edits) |
 | `shared.tsx` | 6 (helper extraction) | 7 (Badge statuses, `Confirm` variant) |
 | `package.json` | `vitals:report` | `services:seed` |
 | `data-table.tsx` | migration only | mobile conditional rendering |
 
-74 of the 79 committed files are byte-identical to the original's working copies; the five above differ because the original holds additional unrelated edits.
-
 ## 3. Excluded
 
-Sidebar Phase 1 (`NavPending`, `studio.css` pending style, `admin/loading.tsx`) and the three sidebar audit reports and their evidence; the appointment-list column memoisation; public caching; calendar; overview chart; region migration. Also left out because they are not in your list: `ACTIVE_APPLICATION_DIAGNOSTIC.md`, `ENQUIRY_VERIFICATION_REPORT.md`, `docs/performance/*`, `docs/SYSTEM_FEATURES.md`, the predictive-prefetch and profiling layer (`prefetch.tsx`, `prefetch-scheduler.ts`, `query-profile.ts`, `rendering-profile.tsx`), measurement tooling config (`next.config.ts`, `.gitignore`, `eslint.config.mjs`, `tsconfig.json`, `playwright.config.ts`, `scripts/benchmark-navigation.mjs`), migrations `006` and `007`, and all other feature work (quotes, enquiry approval, booking wizard, email, calendar, etc.).
+Sidebar Phase 1 (`NavPending`, pending style, `admin/loading.tsx`) and the sidebar audit reports and evidence; appointment-list column memoisation; public caching redesign; calendar and overview chart work; region migration; `ACTIVE_APPLICATION_DIAGNOSTIC.md`; `ENQUIRY_VERIFICATION_REPORT.md`; `docs/performance/*`; `docs/SYSTEM_FEATURES.md`; the predictive-prefetch and profiling layer; measurement tooling config (`next.config.ts`, `.gitignore`, `eslint.config.mjs`, `tsconfig.json`, `playwright.config.ts`, `scripts/benchmark-navigation.mjs`); migrations `006` and `007`; all other feature work.
 
-## 4. Why `main` was not updated
+## 4. Promotion and safety checks
 
-| Preflight | Result |
-| --- | --- |
-| `main` moved since base? | No (`348e934`) |
-| Approved commit already committed? | No |
-| Approved files that are dirty or untracked in the original workspace | **79 of 79** |
-| Identical uncommitted copies in the original | 74 of 79 (the rest are the five mixed files) |
-| Anything staged in the original | No |
-| Verdict | A merge or fast-forward into `main` there would stop on "local changes would be overwritten", or on untracked files that would be overwritten. Per your rule, I did not attempt it, force it, stash, reset or clean. |
-
-### Safest remaining procedure
-
-Run in the original workspace when the other task is idle. Both options change only `main` and the index, never working files.
-
-**Option A, keeps this exact commit hash:**
-1. Confirm nothing is staged: `git diff --cached --quiet && echo ok`.
-2. `git update-ref refs/heads/main 4a3e427 348e934` (fails if `main` has moved).
-3. `git read-tree HEAD` (updates the index only).
-After this, the 74 identical files become clean and tracked, and the five mixed files show only their unrelated remaining changes. **I have not executed this procedure**; it is standard plumbing but untested here.
-
-**Option B, new hash, same tree:** `git diff 348e934 4a3e427 | git apply --cached` then `git commit -C 4a3e427`.
-
-Then rerun the verification below on the result. The other task's uncommitted work stays as working-tree changes.
-
-## 5. Verification (in the integration worktree, on the committed subset)
+Checked immediately before the update, in the original workspace:
 
 | Check | Result |
 | --- | --- |
-| `tsc --noEmit` | Pass (after `next typegen`, which a fresh checkout needs for `RouteContext`) |
-| ESLint, whole repo | Pass, 0 errors, 0 warnings |
-| Unit tests | **55 / 55** with `--no-file-parallelism`. A default parallel run crashed two PGlite workers (`database.test.ts`: exit code 2147483651) with 10 of 12 files passing: the known memory-pressure crash from `IMPLEMENTATION_REPORT.md`, not a failure of any assertion |
-| Production build | Pass (`/api/vitals` listed) |
-| E2E, demo mode, production build, all DB and secret variables blanked | **35 / 35 pass.** `HEAD`'s suite has 35 tests; the original working tree's extra 15 belong to unrelated work that is not in this commit. No flaky failure occurred in this run |
-| Web Vitals storage proof (`evidence/vitals-storage-e2e.mjs`, disposable local PostgreSQL) | **20 of 21 checks pass, 1 fails, twice, and identically in the earlier worktree as a control.** Passing: schema and columns, indexes, row-level security, constraints, valid and invalid beacons, one-statement batching, DNT and GPC, route patterns only, no token leakage, retention, table-missing failure isolation, pause and recovery. **Failing: the harness's own connection closes (`CONNECTION_CLOSED`) at its `truncate` step after a 61 s wait, so the later checks (500,000-row cap, report script on 500k rows, database-stopped isolation) were not re-verified here.** The report's "25 of 25" was obtained earlier in the original tree and is not reproduced by me on this subset. Cause of the harness failure not found |
+| On `main`, `HEAD` = `348e934` | yes |
+| Staged changes | none |
+| Merge, rebase, cherry-pick, revert, `index.lock` | none |
+| Branch descends from `348e934` | yes (3 commits at that time) |
+| Branch changes only approved paths | 80 paths, all under `src/`, `tests/`, `docs/`, `database/`, plus `scripts/web-vitals-report.mjs` and `package.json` |
+| Other task idle | **Best evidence only, not proof:** no file in the original was modified in the previous 15 minutes and no test, benchmark, build or browser-automation process was running. Only your `next dev` and an old `next start` run from that folder; neither is affected by an index update |
 
-## 6. Remaining uncommitted state
+Commands run in the original workspace, exactly:
 
-Original workspace: unchanged, 154 entries (modified and untracked), including the 74 identical approved copies, the five mixed files, the other task's work, and the sidebar audit documents. The earlier seeded worktree `bridal-navigation-perf` (branch `perf/sidebar-navigation-phase-0-1`) still holds the uncommitted Phase 1 sidebar change and the navigation measurement tooling, awaiting your content-delay decision. Nothing in either worktree was deleted. The old audit reports and evidence are all still in place.
+1. `git update-ref refs/heads/main 2c9353b 348e934` (compare-and-swap)
+2. `git read-tree HEAD` (index only)
+
+No stash, reset, restore, clean, checkout or delete was run. Before and after, a SHA-256 manifest of all 220 uncommitted files shows **0 files whose content changed**.
+
+### Reconciliation (measured)
+
+| Category | Count | Meaning |
+| --- | ---: | --- |
+| Became clean (identical to the new `HEAD`) | 72 | the approved files the original already held |
+| Still modified | 7 | five mixed files (`package.json`, `shared.tsx`, `data-table.tsx`, `editorial-motion.tsx`, `site.tsx`) now show only their unrelated hunks; `IMPLEMENTATION_REPORT.md` and `CHECKLIST_STATUS.md` show the old text that still has the enquiry link and reference code |
+| In `HEAD` but missing from the original folder | 1 | this report; it exists only on the branch, so the original showed it as deleted until a copy was added (see below) |
+
+Do not run `git commit -a` or `git checkout -- .` in the original workspace.
+
+## 5. Final verification (at `main`'s code commit `2c9353b`, in the integration worktree)
+
+Run there so the original folder's `.next` and your dev server were not disturbed. The original working tree contains unrelated work, so a build there would not test `main`.
+
+| Check | Result |
+| --- | --- |
+| `tsc --noEmit` | pass |
+| ESLint, whole repository | pass, 0 errors, 0 warnings |
+| Unit tests | **55 / 55** with `--no-file-parallelism`. A parallel run crashed two PGlite workers earlier (the known memory-pressure crash), so that file pair needs serial execution on this machine |
+| Production build | pass, `/api/vitals` listed |
+| E2E demo mode | not rerun after promotion (only documentation changed since); **35 / 35** on code commit `4a3e427` |
+| Web Vitals storage harness | **20 of 21** checks pass on `4a3e427`. It fails at its own `truncate` step (`CONNECTION_CLOSED` after a 61 s wait), identically in the earlier worktree, cause not found. The 500,000-row cap, report-script and database-down checks were therefore **not** re-verified here; the earlier 25/25 result came from the original working tree |
+
+No flaky E2E test failed in the promoted-commit run, but the working-tree suite's two known flaky tests (`calendar.spec.ts:194`, `enquiry-v2.spec.ts:3`) are **not part of this tree** and remain unfixed in the original.
+
+## 6. Remaining uncommitted work (original workspace)
+
+About 148 files remain uncommitted: the other task's feature work (quotes, enquiry approval, booking wizard, email, calendar, appointment-list refactor, predictive prefetch and profiling layer), its 15 extra E2E tests, measurement tooling config, migrations `006` and `007`, the unrelated hunks of the five mixed files, unrelated docs and `docs/performance/*`, and the sidebar audit documents. The sidebar Phase 1 change and navigation measurement tooling remain uncommitted in worktree `bridal-navigation-perf`, awaiting your content-delay decision. Nothing was deleted anywhere.
 
 ## 7. Database migration status
 
 - `008_web_vitals_events.sql` is committed as a file. **Not executed.** `pnpm db:migrate` was not run; production Neon was not touched.
-- Production has migrations 001 to 004 applied (per `IMPLEMENTATION_REPORT.md`, read-only check at that time; not rechecked). `pnpm db:migrate` applies all pending files in order, so it would apply `005` and `008` together from this branch. **Do not run it until you have decided to apply them.**
-- This branch has `001` to `005` and `008`; `006` and `007` exist only in the original workspace. The runner records migrations by name, so adding `006` and `007` later works, but the numbering gap is intentional and should be filled before anyone is surprised by it.
-- Telemetry code is safe to run before `008` is applied (it fails quietly and pauses writes for a minute, as tested).
+- Production has migrations 001 to 004 applied (per `IMPLEMENTATION_REPORT.md`, not rechecked). `pnpm db:migrate` applies every pending file in order, so from this tree it would apply `005` and `008` together. Do not run it until you have decided to.
+- `main` has `001` to `005` and `008`; `006` and `007` exist only in the original working tree. The runner records migrations by name, so adding them later works, but the numbering gap is real.
+- Telemetry is safe to deploy before `008`: writes fail quietly and pause for a minute (tested).
 
 ## 8. Is `main` ready for local testing?
 
-`main` itself: **no change, still the old tip.** The branch `perf/integrate-verified-optimizations` is ready and verified for local testing (checkout in its worktree and run `pnpm dev` or `pnpm build && pnpm start`). To get a consolidated `main`, apply section 4 once the original workspace is free.
+Yes for the approved scope: `main` builds, type-checks, lints and passes 55 unit tests. It is **not** the full application you run today: it lacks the other task's uncommitted features, so the dev server in the original folder (which has them) is still the one to use for daily work. Nothing was pushed.

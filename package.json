@@ -9,6 +9,7 @@
     "start": "next start",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate-db.mjs",
     "owner:create": "node --env-file-if-exists=.env scripts/provision-owner.mjs",
+    "services:seed": "node --env-file-if-exists=.env scripts/seed-services.mjs",
     "vitals:report": "node --env-file-if-exists=.env scripts/web-vitals-report.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

@@ -2,7 +2,14 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  appendFile,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { registerHooks } from "node:module";
 import { setTimeout as delay } from "node:timers/promises";
 import { createServer } from "node:net";
@@ -37,10 +44,14 @@ const samples = Number(process.env.BRIDAL_BENCH_SAMPLES ?? 5);
 assert.ok(
   Number.isInteger(historical) && historical >= 1 && historical <= 10_000,
 );
-assert.ok(Number.isInteger(samples) && samples >= 2 && samples <= 25);
+assert.ok(Number.isInteger(samples) && samples >= 2 && samples <= 100);
 const network = process.env.BRIDAL_BENCH_NETWORK ?? "loopback";
 assert.ok(["loopback", "mobile"].includes(network));
 const rowMarker = network === "mobile" ? ".mobile-record" : "table tbody tr";
+const coreOnly = process.env.BRIDAL_BENCH_CORE_ONLY === "1";
+const coreRoutes = ["Bookings", "Calendar", "Overview"];
+const chromeTrace = process.env.BRIDAL_BENCH_CHROME_TRACE;
+const captureProfiles = process.env.NEXT_PUBLIC_STUDIO_RENDER_PROFILE === "1";
 
 const email = "owner@benchmark.invalid";
 const password = randomUUID();
@@ -135,6 +146,7 @@ const percentile = (values, p) => {
 const summarize = (values) => ({
   p50: percentile(values, 0.5),
   p95: percentile(values, 0.95),
+  p99: percentile(values, 0.99),
   n: values.length,
 });
 
@@ -203,6 +215,16 @@ async function prepareDatabase() {
   await db.exec("analyze studio.appointments");
 }
 
+async function throttleMobile(cdp) {
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 80,
+    downloadThroughput: 200_000,
+    uploadThroughput: 93_750,
+  });
+}
+
 async function connect() {
   const context = await browser.newContext({
     viewport:
@@ -213,13 +235,7 @@ async function connect() {
   const page = await context.newPage();
   if (network === "mobile") {
     const cdp = await context.newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await cdp.send("Network.emulateNetworkConditions", {
-      offline: false,
-      latency: 80,
-      downloadThroughput: 200_000,
-      uploadThroughput: 93_750,
-    });
+    await throttleMobile(cdp);
   }
   const start = performance.now();
   const signedIn = await context.request.post(base + "/api/auth/sign-in", {
@@ -236,23 +252,104 @@ async function connect() {
   return { page, context, signInMs: Math.round(performance.now() - start) };
 }
 
+async function stopChromeTrace(cdp, file) {
+  const completed = new Promise((resolve) =>
+    cdp.once("Tracing.tracingComplete", resolve),
+  );
+  await cdp.send("Tracing.end");
+  const { stream } = await completed;
+  await writeFile(file, "");
+  try {
+    for (;;) {
+      const part = await cdp.send("IO.read", { handle: stream });
+      await appendFile(
+        file,
+        part.base64Encoded ? Buffer.from(part.data, "base64") : part.data,
+      );
+      if (part.eof) break;
+    }
+  } finally {
+    await cdp.send("IO.close", { handle: stream });
+  }
+}
+
 async function measureBrowser(page) {
   const clicks = {};
   const browserClicks = {};
   const resourceCounts = {};
+  const footprint = [];
+  const phases = {};
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Performance.enable");
-  await page.addInitScript(() => {
+  if (chromeTrace)
+    await cdp.send("Tracing.start", {
+      categories:
+        "devtools.timeline,disabled-by-default-devtools.timeline,blink.user_timing,v8,loading",
+      transferMode: "ReturnAsStream",
+    });
+  await page.addInitScript((profile) => {
     window.benchmarkLongTasks = [];
+    window.studioProfile = [];
+    window.studioQueries = [];
+    window.studioCommitPhases = [];
+    if (profile) {
+      const timeStamp = console.timeStamp.bind(console);
+      console.timeStamp = (...args) => {
+        const [label, start, end, track, group] = args;
+        if (
+          label === "Commit" &&
+          typeof group === "string" &&
+          group.startsWith("Scheduler") &&
+          typeof start === "number" &&
+          typeof end === "number"
+        ) {
+          window.studioCommitPhases.push({
+            start,
+            end,
+            duration: end - start,
+            track,
+          });
+        }
+        timeStamp(...args);
+      };
+    }
+    if (profile)
+      window.addEventListener("studio-query-profile", ({ detail }) =>
+        window.studioQueries.push(detail),
+      );
+    window.studioLab = { lcp: 0, layoutShifts: [], interactions: {} };
+    if (profile)
+      window.addEventListener("studio-profile", ({ detail }) =>
+        window.studioProfile.push(detail),
+      );
+    new PerformanceObserver(({ getEntries }) => {
+      for (const event of getEntries()) window.studioLab.lcp = event.startTime;
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+    new PerformanceObserver(({ getEntries }) => {
+      for (const event of getEntries())
+        if (!event.hadRecentInput)
+          window.studioLab.layoutShifts.push([event.startTime, event.value]);
+    }).observe({ type: "layout-shift", buffered: true });
+    new PerformanceObserver(({ getEntries }) => {
+      for (const event of getEntries())
+        if (event.interactionId) {
+          const interactions = window.studioLab.interactions;
+          interactions[event.interactionId] = Math.max(
+            interactions[event.interactionId] ?? 0,
+            event.duration,
+          );
+        }
+    }).observe({ type: "event", durationThreshold: 16, buffered: true });
     new PerformanceObserver(({ getEntries }) => {
       window.benchmarkLongTasks.push(
         ...getEntries().map(({ duration }) => duration),
       );
     }).observe({ type: "longtask", buffered: true });
-  });
+  }, captureProfiles);
   const initial = performance.now();
   await page.goto(base + "/admin");
   await page.locator(routes.Overview[1]).first().waitFor();
+  if (captureProfiles) await page.waitForTimeout(350);
   const documentLoad = await page.evaluate(() => {
     const [entry] = performance.getEntriesByType("navigation");
     const resources = performance.getEntriesByType("resource");
@@ -281,8 +378,10 @@ async function measureBrowser(page) {
   await shell.evaluate((el) => {
     el.dataset.benchmarkPersistent = "1";
   });
-  for (let iteration = 0; iteration < samples; iteration++) {
-    for (const name of [...Object.keys(routes).slice(1), "Overview"]) {
+  for (let iteration = 0; iteration < samples + 1; iteration++) {
+    for (const name of coreOnly
+      ? coreRoutes
+      : [...Object.keys(routes).slice(1), "Overview"]) {
       const [path, marker] = routes[name];
       const active = iteration ? "repeat" : "first";
       await page.evaluate(() => performance.clearResourceTimings());
@@ -298,7 +397,13 @@ async function measureBrowser(page) {
           window.benchmarkPaint = undefined;
           document.addEventListener(
             "click",
-            () => {
+            (event) => {
+              if (
+                !(event.target instanceof Element) ||
+                !event.target.closest("a")
+              )
+                return;
+              performance.mark("studio-navigation:" + name);
               const clicked = performance.now();
               function check() {
                 const title = document.querySelector("main h1");
@@ -351,6 +456,9 @@ async function measureBrowser(page) {
         })),
       );
       (resourceCounts[name] ??= []).push({
+        jsBytes: resources
+          .filter((item) => item.path.endsWith(".js"))
+          .reduce((sum, item) => sum + item.size, 0),
         workspace: resources.filter((x) => x.path === "/api/workspace").length,
         workspaceBytes: resources
           .filter((x) => x.path === "/api/workspace")
@@ -362,10 +470,58 @@ async function measureBrowser(page) {
         "1",
         "Navigation replaced the persistent shell",
       );
+      if (captureProfiles && iteration === 1) {
+        await page.waitForTimeout(
+          Number(process.env.BRIDAL_BENCH_PROFILE_IDLE_MS ?? 15_300),
+        );
+        phases[name] = await page.evaluate(() =>
+          window.studioProfile.splice(0),
+        );
+      }
+    }
+    if (iteration === 0 || iteration === samples || iteration % 25 === 0) {
+      const { usedSize } = await cdp.send("Runtime.getHeapUsage");
+      const { nodes, jsEventListeners } = await cdp.send(
+        "Memory.getDOMCounters",
+      );
+      footprint.push({ iteration, usedSize, nodes, jsEventListeners });
     }
   }
+  if (captureProfiles && process.env.BRIDAL_BENCH_CACHE_PROBE === "1") {
+    for (const [kind, consume] of [
+      ["enquiries", false],
+      ["customers", true],
+    ]) {
+      const link = page.locator(`nav a[href="/admin/${kind}"]`).first();
+      await Promise.all([
+        link.hover(),
+        page.waitForResponse((response) => {
+          const path = new URL(response.url()).pathname;
+          return path.startsWith("/api/admin/") && path.endsWith("/" + kind);
+        }),
+      ]);
+      if (consume) {
+        await link.click();
+        await page.waitForURL(base + "/admin/" + kind);
+        await page.locator(rowMarker).first().waitFor();
+      } else {
+        await page.mouse.move(700, 100);
+      }
+    }
+  }
+  if (chromeTrace) await stopChromeTrace(cdp, chromeTrace);
+  const browserSignals = await page.evaluate(() => ({
+    ...window.studioLab,
+    longTasks: window.benchmarkLongTasks,
+    profile: window.studioProfile,
+    queryProfile: window.studioQueries,
+    commitPhases: window.studioCommitPhases,
+  }));
   return {
     documentLoad,
+    footprint,
+    browserSignals,
+    ...(captureProfiles && { phases }),
     navigation: Object.fromEntries(
       Object.entries(clicks).map(([name, times]) => [
         name,
@@ -376,6 +532,10 @@ async function measureBrowser(page) {
             ? summarize(browserClicks[name].repeat)
             : undefined,
           requests: summarize(resourceCounts[name].map((x) => x.requests)),
+          firstIncrementalJsBytes: resourceCounts[name][0].jsBytes,
+          repeatIncrementalJsBytes: summarize(
+            resourceCounts[name].slice(1).map((x) => x.jsBytes),
+          ),
           workspace: resourceCounts[name].reduce(
             (total, x) => total + x.workspace,
             0,
@@ -388,6 +548,210 @@ async function measureBrowser(page) {
       ]),
     ),
   };
+}
+
+async function measureColdCore(context, viewport) {
+  const storageState = await context.storageState();
+  const report = {};
+  for (const name of coreRoutes) {
+    const [route, marker] = routes[name];
+    const cold = await browser.newContext({ storageState, viewport });
+    try {
+      const page = await cold.newPage();
+      await page.bringToFront();
+      if (network === "mobile") {
+        const cdp = await cold.newCDPSession(page);
+        await throttleMobile(cdp);
+      }
+      await page.addInitScript(() => {
+        window.coldSignals = { lcp: null, shifts: [] };
+        new PerformanceObserver(({ getEntries }) => {
+          for (const entry of getEntries())
+            window.coldSignals.lcp = entry.startTime;
+        }).observe({ type: "largest-contentful-paint", buffered: true });
+        new PerformanceObserver(({ getEntries }) => {
+          for (const entry of getEntries())
+            if (!entry.hadRecentInput)
+              window.coldSignals.shifts.push([entry.startTime, entry.value]);
+        }).observe({ type: "layout-shift", buffered: true });
+      });
+      const started = performance.now();
+      await page.goto(base + route);
+      await page.locator(marker).first().waitFor();
+      const visibleMs = Math.round(performance.now() - started);
+      // Keep the cold document untouched so LCP can be emitted before any input.
+      await page.waitForTimeout(1200);
+      report[name] = await page.evaluate(() => {
+        const times = performance.getEntriesByType("navigation")[0];
+        const resources = performance.getEntriesByType("resource");
+        const scripts = resources.filter((item) =>
+          new URL(item.name).pathname.endsWith(".js"),
+        );
+        let cls = 0;
+        let first = -Infinity;
+        let last = -Infinity;
+        let score = 0;
+        for (const [at, value] of window.coldSignals.shifts) {
+          if (at - last >= 1000 || at - first >= 5000) {
+            first = at;
+            score = 0;
+          }
+          last = at;
+          score += value;
+          cls = Math.max(score, cls);
+        }
+        return {
+          documentWaitMs: times.responseStart - times.requestStart,
+          lcpMs: window.coldSignals.lcp,
+          firstContentfulPaintMs: performance.getEntriesByName("first-contentful-paint", "paint")[0]?.startTime ?? null,
+          cls,
+          jsEncodedBytes: scripts.reduce(
+            (sum, entry) => sum + entry.encodedBodySize,
+            0,
+          ),
+          scriptCount: scripts.length,
+          scripts: scripts.map((entry) => new URL(entry.name).pathname),
+        };
+      });
+      report[name].visibleMs = visibleMs;
+    } finally {
+      await cold.close();
+    }
+  }
+  return report;
+}
+
+async function verifyAppointmentNavigation(page, request) {
+  const fresh = await browser.newContext();
+  try {
+    const a = workspace.enquiries[0];
+    const detail = "/api/admin/appointments/enquiries/" + a.id;
+    const routePath = "/admin/enquiries/" + a.id;
+    assert.equal((await fresh.request.get(base + detail)).status(), 401);
+    const counts = [];
+    page.on("request", (event) => {
+      if (event.url().includes("/api/"))
+        counts.push(event.method() + " " + new URL(event.url()).pathname);
+    });
+    await page.goto(base + "/admin/enquiries");
+    const record = page
+      .locator(`a[href="${routePath}"]`)
+      .filter({ visible: true })
+      .first();
+    await record.waitFor();
+    const start = performance.now();
+    await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          new URL(response.url()).pathname === detail && response.ok(),
+      ),
+      network === "mobile"
+        ? record.dispatchEvent("pointerdown", { pointerType: "touch" })
+        : record.focus(),
+    ]);
+    const intentToReady = Math.round(performance.now() - start);
+    await record.click();
+    await page
+      .getByRole("heading", { name: "Customer and appointment" })
+      .waitFor();
+    assert.equal(counts.filter((path) => path === "GET " + detail).length, 1);
+    assert.equal(
+      counts.filter((path) => path.includes("/api/workspace")).length,
+      0,
+    );
+    await page.getByText("More enquiry actions", { exact: true }).click();
+    const savedReview = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname === detail,
+    );
+    await page
+      .getByRole("button", { name: "Start review", exact: true })
+      .click();
+    const reviewed = await savedReview;
+    assert.equal(reviewed.status(), 200);
+    assert.equal((await reviewed.json()).status, "Under review");
+    await page
+      .getByText("Enquiry under review", { exact: true })
+      .first()
+      .waitFor();
+    assert.equal(
+      counts.filter((path) => path.includes("/api/workspace")).length,
+      0,
+    );
+    const noteRequest = {
+      requestId: randomUUID(),
+      note: "Benchmark private note",
+    };
+    const notes = await Promise.all(
+      [0, 1].map(() =>
+        request.patch(base + detail, {
+          headers: { Origin: base },
+          data: noteRequest,
+        }),
+      ),
+    );
+    for (const response of notes) {
+      assert.equal(response.status(), 200);
+      assert.equal(
+        (await response.json()).activity.filter(
+          (row) => row.id === noteRequest.requestId,
+        ).length,
+        1,
+      );
+    }
+    const zone = workspace.settings.timezone;
+    const future = addDays(dayOf(Date.now(), zone), 43);
+    const earliest = Date.parse(instant(future, "10:00", zone));
+    const openingResponse = await request.get(
+      base +
+        "/api/admin/schedule/opening?after=" +
+        earliest +
+        "&duration=90&snap=15",
+    );
+    assert.equal(openingResponse.status(), 200);
+    const opening = await openingResponse.json();
+    assert.ok(opening?.start, "The fixture needs an eligible opening");
+    const bookingStart = new Date(opening.start).toISOString();
+    const service = workspace.services.find(({ id }) => id === "event");
+    assert.ok(service, "Missing fixture event service");
+    const draft = {
+      ...newAppointment(),
+      start: bookingStart,
+      day: dayOf(bookingStart, workspace.settings.timezone),
+      customerId: workspace.customers[0].id,
+      lines: [snapshot(service, 1)],
+    };
+    const submit = (id) =>
+      request.post(base + "/api/admin/appointments/bookings/new", {
+        headers: { Origin: base },
+        data: { action: "save", draft: { ...draft, id } },
+      });
+    const competitorIds = [randomUUID(), randomUUID()];
+    const commitStart = performance.now();
+    const competitors = await Promise.all(competitorIds.map(submit));
+    const concurrentCommitMs = Math.round(performance.now() - commitStart);
+    const committed = competitors.filter((response) => response.ok());
+    assert.equal(
+      committed.length,
+      1,
+      await Promise.all(competitors.map((response) => response.text())),
+    );
+    const winner = await committed[0].json();
+    assert.equal((await (await submit(winner.id)).json()).id, winner.id);
+    const [reservation] = await connection`
+      select count(distinct appointment_id)::integer as total from studio.reservations
+      where appointment_id=any(${competitorIds}::text[])`;
+    assert.equal(reservation.total, 1);
+    return {
+      intentToReady,
+      concurrentCommitMs,
+      requests: counts,
+      viewport: page.viewportSize(),
+    };
+  } finally {
+    await fresh.close();
+  }
 }
 
 async function measureApi(request) {
@@ -421,6 +785,12 @@ async function measureApi(request) {
         sort: "",
         direction: "asc",
       },
+    ],
+    enquiryDetail: [
+      "/api/admin/appointments/enquiries/" + workspace.enquiries[0].id,
+    ],
+    bookingDetail: [
+      "/api/admin/appointments/bookings/" + workspace.bookings[0].id,
     ],
     workspace: ["/api/workspace"],
     availability: [
@@ -463,7 +833,15 @@ async function measureApi(request) {
     const durations = [];
     let bytes;
     let status;
-    for (let i = 0; i < samples; i++) {
+    const failures = {};
+    for (
+      let i = 0;
+      i <
+      (name === "availability" || name === "monthAvailability"
+        ? Math.min(65, samples)
+        : samples);
+      i++
+    ) {
       const start = performance.now();
       const response = await request.fetch(base + endpoint, {
         method,
@@ -472,9 +850,10 @@ async function measureApi(request) {
       });
       bytes = (await response.body()).byteLength;
       status = response.status();
-      durations.push(performance.now() - start);
+      if (response.ok()) durations.push(performance.now() - start);
+      else failures[status] = (failures[status] ?? 0) + 1;
     }
-    results[name] = { ...summarize(durations), bytes, status };
+    results[name] = { ...summarize(durations), bytes, status, failures };
   }
   return results;
 }
@@ -487,15 +866,22 @@ async function measureDatabase() {
       "select jsonb_agg(data order by position) from studio.appointments where kind='bookings'",
     window:
       "select id from studio.appointments where starts_at>=now()-interval '7 days' and starts_at<now()+interval '31 days'",
+    bookingDayCounts:
+      "select data->>'day' as day,count(*) from studio.appointments where kind='bookings' and status in ('Confirmed','Completed') and data->>'day'>=to_char(now()-interval '7 days','YYYY-MM-DD') and data->>'day'<=to_char(now()+interval '31 days','YYYY-MM-DD') group by 1",
   };
   const results = {};
   for (const [name, query] of Object.entries(sql)) {
     const values = [];
+    let plan;
     for (let i = 0; i < samples; i++) {
-      const [row] = await db.query("explain (analyze, format json) " + query);
-      values.push(row["QUERY PLAN"][0]["Execution Time"]);
+      const [row] = await db.query(
+        "explain (analyze, buffers, format json) " + query,
+      );
+      const statement = row["QUERY PLAN"][0];
+      values.push(statement["Execution Time"]);
+      plan = statement.Plan;
     }
-    results[name] = summarize(values);
+    results[name] = { ...summarize(values), plan };
   }
   return results;
 }
@@ -884,6 +1270,9 @@ async function measureMutations(request) {
     (row) => row.requestId === data.requestId,
   );
   await save("confirmEnquiry", (draft) => acceptEnquiry(draft, item));
+  const preservedBooking = basis.workspace.bookings.find(
+    (row) => row.enquiryId === item.id,
+  );
   const record = {
     ...newAppointment(),
     day: addDays(day, 1),
@@ -893,11 +1282,40 @@ async function measureMutations(request) {
   };
   record.start = instant(record.day, "11:00", workspace.settings.timezone);
   await save("createBooking", (draft) => saveBooking(draft, record));
+  const reservationRows = () =>
+    db.query(
+      "select id,xmin::text as version from studio.reservations where appointment_id=$1 order by id",
+      [preservedBooking.id],
+    );
+  const originalRows = await reservationRows();
   const moved = {
     ...record,
     start: instant(record.day, "13:00", workspace.settings.timezone),
   };
   await save("rescheduleBooking", (draft) => saveBooking(draft, moved));
+  if (process.env.BRIDAL_BENCH_RESCHEDULE_REPEAT === "1") {
+    const elapsed = [];
+    for (let attempt = 0; attempt < samples; attempt++) {
+      const change = {
+        ...record,
+        start: instant(
+          record.day,
+          attempt % 2 ? "14:00" : "12:00",
+          workspace.settings.timezone,
+        ),
+      };
+      await save("rescheduleSample", (draft) => saveBooking(draft, change));
+      elapsed.push(times.rescheduleSample.ms);
+    }
+    delete times.rescheduleSample;
+    times.rescheduleRepeat = summarize(elapsed);
+  }
+  if (process.env.BRIDAL_BENCH_ASSERT === "1")
+    assert.deepEqual(
+      await reservationRows(),
+      originalRows,
+      "Moving a booking rewrote another appointment's reservations",
+    );
   return times;
 }
 
@@ -948,13 +1366,25 @@ try {
   assert.ok(appOutput.includes("Ready in"), appOutput);
   browser = await chromium.launch();
   const { page, context, signInMs } = await connect();
+  const tracePath = process.env.BRIDAL_BENCH_TRACE_PATH;
+  if (tracePath)
+    await context.tracing.start({ snapshots: true, screenshots: true });
   const mutationOnly = process.env.BRIDAL_BENCH_MUTATIONS_ONLY === "1";
+  const quotesOnly = process.env.BRIDAL_BENCH_QUOTES_ONLY === "1";
+  const plansOnly = process.env.BRIDAL_BENCH_PLANS_ONLY === "1";
+  const intentOnly = process.env.BRIDAL_BENCH_INTENT_ONLY === "1";
   const result = {
     historical,
     samples,
     network,
     signInMs,
-    ...(!mutationOnly &&
+    ...(intentOnly && {
+      intent: await verifyAppointmentNavigation(page, context.request),
+    }),
+    ...(!intentOnly &&
+      !mutationOnly &&
+      !quotesOnly &&
+      !plansOnly &&
       process.env.BRIDAL_BENCH_AUTH_ONLY !== "1" &&
       process.env.BRIDAL_BENCH_RECORDS_ONLY !== "1" && {
         ...(await measureBrowser(page)),
@@ -962,6 +1392,159 @@ try {
         database: await measureDatabase(),
       }),
   };
+  if (process.env.BRIDAL_BENCH_COLD_CORE === "1")
+    result.coldCore = await measureColdCore(context, page.viewportSize());
+  if (plansOnly) result.database = await measureDatabase();
+  if (quotesOnly) {
+    const quotePath = "/api/admin/quotes/" + workspace.enquiries[0].id;
+    const response = await context.request.get(base + quotePath);
+    assert.equal(response.status(), 200);
+    const { source } = await response.json();
+    const scope = {
+      day: source.day,
+      location: source.location,
+      address: source.address,
+      readyBy: source.readyBy,
+      start: source.start,
+      lines: source.lines.map((line) => ({
+        ...line,
+        id: randomUUID(),
+        kind: "Service",
+        rate: line.price,
+      })),
+      depositRequired: false,
+      deposit: 0,
+      balanceDue: source.day,
+      terms: "",
+    };
+    const quoteWrites = [];
+    let version;
+    const headers = { Origin: base };
+    for (let i = 0; i <= samples; i++) {
+      const started = performance.now();
+      const write = await context.request.post(base + quotePath, {
+        headers,
+        data: { action: "save", requestId: randomUUID(), base: version, scope },
+      });
+      const body = await write.json();
+      assert.equal(write.status(), 200, JSON.stringify(body));
+      version = body.source.quote.versions.at(-1).id;
+      quoteWrites.push(Math.round(performance.now() - started));
+    }
+    await page.goto(base + "/admin/enquiries/" + source.id);
+    await page.getByRole("button", { name: "Edit draft", exact: true }).click();
+    const after = [];
+    page.on("request", (event) => {
+      if (event.url().includes("/api/"))
+        after.push(event.method() + " " + new URL(event.url()).pathname);
+    });
+    await page.route("**/api/workspace", async (route) => {
+      await delay(500);
+      await route.continue();
+    });
+    const saved = page.getByRole("button", {
+      name: "Save quote draft",
+      exact: true,
+    });
+    const start = performance.now();
+    await saved.click();
+    await page
+      .getByRole("button", { name: "Edit draft", exact: true })
+      .waitFor();
+    const uiMs = Math.round(performance.now() - start);
+    await delay(700);
+    const workspaceReads = after.filter(
+      (request) => request === "GET /api/workspace",
+    ).length;
+    result.quotes = {
+      first: quoteWrites[0],
+      warm: summarize(quoteWrites.slice(1)),
+      uiMs,
+      workspaceReads,
+      requests: after,
+    };
+    if (process.env.BRIDAL_BENCH_ASSERT === "1") {
+      assert.equal(
+        workspaceReads,
+        0,
+        "Quote draft save fetched the full workspace",
+      );
+      const quoteRequests = after.filter((entry) => entry.includes("/quotes/"));
+      assert.equal(
+        quoteRequests.filter((entry) => entry === "POST " + quotePath).length,
+        1,
+      );
+      assert.ok(
+        quoteRequests.filter((entry) => entry === "GET " + quotePath).length <=
+          1,
+      );
+      const writeQuote = async (data) => {
+        const saved = await context.request.post(base + quotePath, {
+          headers,
+          data,
+        });
+        assert.equal(saved.status(), 200, await saved.text());
+        return saved.json();
+      };
+      const share = {
+        action: "share",
+        requestId: randomUUID(),
+        versionId: version,
+      };
+      const shared = await writeQuote(share);
+      const replay = await writeQuote(share);
+      assert.deepEqual(replay.source, shared.source);
+      assert.equal(replay.quoteRevision, shared.quoteRevision);
+      assert.equal(replay.revision, undefined);
+      const current = shared.source.quote.versions.at(-1);
+      const visitor = await browser.newContext();
+      try {
+        assert.equal(
+          (await visitor.request.get(base + quotePath)).status(),
+          401,
+        );
+        const publicPath = base + "/api/quotes/" + current.token;
+        const review = await visitor.request.get(publicPath);
+        assert.equal(review.status(), 200);
+        assert.equal((await review.json()).quote.state, "Shared");
+        const answer = {
+          action: "respond",
+          requestId: randomUUID(),
+          versionId: version,
+          response: "Accepted",
+          note: "",
+        };
+        for (let i = 0; i < 2; i++) {
+          const accepted = await visitor.request.post(publicPath, {
+            headers,
+            data: answer,
+          });
+          assert.equal(accepted.status(), 200, await accepted.text());
+          assert.equal((await accepted.json()).quote.state, "Accepted");
+        }
+      } finally {
+        await visitor.close();
+      }
+      const payment = {
+        action: "payment",
+        requestId: randomUUID(),
+        amount: 100,
+        paidOn: source.day,
+        note: "Benchmark payment",
+      };
+      const recorded = await writeQuote(payment);
+      assert.equal((await writeQuote(payment)).source.quote.payments.length, 1);
+      assert.equal(recorded.source.start, source.start);
+      assert.equal(recorded.source.status, source.status);
+      assert.equal(recorded.bookingId, undefined);
+      const [queued] = await db.query(
+        "select count(*)::int as count from studio.email_outbox where event_key=$1",
+        ["quote:" + version],
+      );
+      assert.equal(queued.count, 1);
+      result.quotes.idempotencyAndOutbox = true;
+    }
+  }
   if (process.env.BRIDAL_BENCH_RECORDS_ONLY === "1") {
     result.records = await measureRecords(page, context.request);
   }
@@ -1056,7 +1639,13 @@ try {
       await session.context.close();
     }
   }
-  if (process.env.BRIDAL_BENCH_ASSERT === "1") {
+  if (
+    process.env.BRIDAL_BENCH_ASSERT === "1" &&
+    !quotesOnly &&
+    !intentOnly &&
+    !plansOnly &&
+    !mutationOnly
+  ) {
     for (const [name, data] of Object.entries(result.navigation))
       assert.equal(data.workspace, 0, name + " fetched the entire workspace");
     assert.equal(result.api.calendar.status, 200);
@@ -1093,6 +1682,7 @@ try {
       process.exitCode = 1;
     }
   }
+  if (tracePath) await context.tracing.stop({ path: tracePath });
   console.log(JSON.stringify(result, null, 2));
 } catch (error) {
   console.error(appOutput);

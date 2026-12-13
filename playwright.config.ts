@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 const built = process.env.BRIDAL_E2E_BUILD === "1";
-const baseURL = built ? "http://127.0.0.1:3001" : "http://127.0.0.1:3000";
+const port = Number(process.env.BRIDAL_E2E_PORT ?? (built ? 3001 : 3000));
+const baseURL = "http://127.0.0.1:" + port;
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -12,9 +13,10 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: built
-      ? "pnpm start --hostname 127.0.0.1 --port 3001"
-      : "pnpm dev --hostname 127.0.0.1",
+    command:
+      (built ? "pnpm start" : "pnpm dev") +
+      " --hostname 127.0.0.1 --port " +
+      port,
     url: baseURL,
     reuseExistingServer: !built,
     timeout: 120_000,

@@ -17,7 +17,10 @@ export default defineConfig([
   },
   globalIgnores([
     ".next/**",
+    ".next-profile/**",
+    ".next-rendering/**",
     "next-env.d.ts",
+    "performance-results/**",
     "playwright-report/**",
     "test-results/**",
   ]),

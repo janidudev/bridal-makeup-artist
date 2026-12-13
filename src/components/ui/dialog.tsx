@@ -1,7 +1,7 @@
 "use client";
 import { Dialog as Primitive } from "radix-ui";
 import { X } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { Button } from "./button";
 export function Dialog({
   open,
@@ -16,12 +16,21 @@ export function Dialog({
   description?: string;
   children: ReactNode;
 }) {
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <Primitive.Root open={open} onOpenChange={onChange}>
       <Primitive.Portal>
         <Primitive.Overlay className="dialog-overlay" />
         <Primitive.Content
           className="dialog-panel"
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (!opener.current?.isConnected || opener.current.matches(":disabled")) return;
+            event.preventDefault();
+            opener.current.focus({ preventScroll: true });
+          }}
           {...(!description ? { "aria-describedby": undefined } : {})}
         >
           <div className="flex items-start justify-between gap-3">

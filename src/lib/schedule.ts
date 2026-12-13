@@ -72,6 +72,7 @@ function active(workspace: Workspace, now: number) {
       (item) =>
         item.status !== "Accepted" &&
         item.status !== "Declined" &&
+        item.status !== "Cancelled" &&
         ms(item.holdUntil) > now,
     ),
   ].filter((item) => item.start);

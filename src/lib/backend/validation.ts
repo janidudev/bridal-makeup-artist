@@ -26,6 +26,7 @@ const status = z.enum([
   "New",
   "Under review",
   "Awaiting response",
+  "Approved",
   "Accepted",
   "Declined",
   "Confirmed",
@@ -199,6 +200,21 @@ const appointment = z.object({
   manualReview: z.boolean(),
   activity: z.array(activity).max(2000),
 });
+export const appointmentDraftSchema = appointment
+  .omit({
+    quote: true,
+    requestId: true,
+    enquiryId: true,
+    status: true,
+    created: true,
+    reference: true,
+    holdUntil: true,
+    activity: true,
+    manualReview: true,
+    photos: true,
+  })
+  .extend({ customerId: z.union([id, z.literal("")]) });
+
 export const blockSchema = z
   .object({
     id,
@@ -248,7 +264,11 @@ export const availabilityQuerySchema = timingSchema
     readyTime: clock.optional(),
     preliminary: z.literal(true).optional(),
   })
-  .refine((query) => (!query.month || query.day.endsWith("-01")) && (!query.preliminary || Boolean(query.month)));
+  .refine(
+    (query) =>
+      (!query.month || query.day.endsWith("-01")) &&
+      (!query.preliminary || Boolean(query.month)),
+  );
 export const enquirySchema = timingSchema.extend({
   locationStatus: z.enum(["approximate", "undecided"]).optional(),
   requestId: z.uuid(),

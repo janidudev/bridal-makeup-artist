@@ -19,10 +19,10 @@ import {
   LoaderCircle,
 } from "lucide-react";
 import { DropdownMenu } from "radix-ui";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { AdminPrefetchLink as Link } from "./prefetch";
+import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { endOwnerSession, leaveOwnerSession } from "@/lib/sign-out";
 import { GlobalSearch } from "./global-search";
@@ -38,11 +38,6 @@ import { Media } from "@/components/shared";
 import { useWorkspace } from "@/lib/repository";
 import { notificationFeed } from "@/lib/notices";
 import { useNow } from "@/lib/use-now";
-import { appointmentDefaults, appointmentListQuery } from "./appointment-query";
-import { directoryDefaults, directoryQuery } from "./directory-query";
-import { configurationQuery } from "./configuration-query";
-import { calendarQuery, dashboardQuery } from "./schedule-query";
-import { dayOf } from "@/lib/time";
 const nav = [
   {
     label: "Workspace",
@@ -86,8 +81,6 @@ function Shell({
   production: boolean;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const queryClient = useQueryClient();
   const { compact, open, toggle, toggleMobile, close } = useSidebar();
   const owner = useOwnerScope();
   const { workspace } = useWorkspace("admin", !owner);
@@ -112,60 +105,6 @@ function Shell({
         0)
       : 0);
   const now = useNow();
-  function prefetchDestination(slug: string) {
-    const destination = "/admin" + (slug ? "/" + slug : "");
-    if (pathname === destination) return;
-    router.prefetch(destination, { kind: "full" });
-    if (!owner) return;
-    switch (slug) {
-      case "":
-        void queryClient.prefetchQuery(dashboardQuery(owner));
-        break;
-      case "calendar":
-        void import("./calendar").catch(() => {
-          // The calendar route retries its own chunk when opened.
-        });
-        void queryClient.prefetchQuery(
-          calendarQuery(
-            owner,
-            dayOf(Date.now(), profile?.timezone ?? "Australia/Sydney").slice(
-              0,
-              7,
-            ),
-          ),
-        );
-        break;
-      case "bookings":
-      case "enquiries":
-        void queryClient.prefetchQuery(
-          appointmentListQuery(owner, slug, appointmentDefaults),
-        );
-        break;
-      case "customers":
-      case "services":
-        void queryClient.prefetchQuery(
-          directoryQuery(owner, slug, directoryDefaults),
-        );
-        break;
-      case "availability":
-      case "website":
-      case "settings":
-        void queryClient.prefetchQuery(configurationQuery(owner, slug));
-        break;
-    }
-  }
-  useEffect(() => {
-    if (!owner || !window.matchMedia("(hover: hover)").matches) return;
-    const timer = window.setTimeout(() => {
-      if (document.visibilityState !== "visible" || !navigator.onLine) return;
-      const kind = pathname === "/admin/bookings" ? "enquiries" : "bookings";
-      router.prefetch("/admin/" + kind, { kind: "full" });
-      void queryClient.prefetchQuery(
-        appointmentListQuery(owner, kind, appointmentDefaults),
-      );
-    }, 2500);
-    return () => window.clearTimeout(timer);
-  }, [owner, pathname, queryClient, router]);
   const unread = owner
     ? Boolean(notificationSummary?.unreadCount)
     : workspace && notificationFeed(workspace, now).some((n) => !n.read);
@@ -216,9 +155,6 @@ function Shell({
                     <Link
                       className={"nav-link" + (page === slug ? " current" : "")}
                       href={"/admin" + (slug ? "/" + slug : "")}
-                      prefetch={false}
-                      onMouseEnter={() => prefetchDestination(slug)}
-                      onFocus={() => prefetchDestination(slug)}
                       onClick={close}
                       aria-current={page === slug ? "page" : undefined}
                       title={label}

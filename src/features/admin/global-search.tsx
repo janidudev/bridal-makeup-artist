@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { AdminPrefetchLink } from "./prefetch";
 import {
   ArrowUpRight,
   CalendarCheck,
@@ -153,7 +153,7 @@ export function GlobalSearch({ workspace }: { workspace?: Workspace }) {
                   <section key={section}>
                     <h3>{section}</h3>
                     {matches.map(({ title, detail, href, icon: Icon }) => (
-                      <Link
+                      <AdminPrefetchLink
                         key={href}
                         href={href}
                         onClick={() => setOpen(false)}
@@ -164,7 +164,7 @@ export function GlobalSearch({ workspace }: { workspace?: Workspace }) {
                           <small>{detail}</small>
                         </span>
                         <ArrowUpRight size={13} />
-                      </Link>
+                      </AdminPrefetchLink>
                     ))}
                   </section>
                 );

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { schedulePrefetch } from "./prefetch";
 import {
   directoryQuery,
   directoryDefaults,
@@ -62,12 +62,17 @@ export function overlayPendingRows<T extends { id: string }>(
 export function useRecordMutation(kind: DirectoryKind) {
   const owner = useOwnerScope();
   const client = useQueryClient();
-  const router = useRouter();
   useEffect(() => {
     if (!owner) return;
-    router.prefetch("/admin/" + kind);
-    void client.prefetchQuery(directoryQuery(owner, kind, directoryDefaults));
-  }, [owner, kind, router, client]);
+    const controller = new AbortController();
+    schedulePrefetch(
+      client,
+      directoryQuery(owner, kind, directoryDefaults),
+      2,
+      controller.signal,
+    );
+    return () => controller.abort();
+  }, [owner, kind, client]);
   const mutation = useMutation({
     mutationKey: ["admin", owner, "record-write"],
     // No automatic retry for conflicts or authorization failures. Explicit retries reuse the request ID.

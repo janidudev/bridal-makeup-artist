@@ -1,7 +1,8 @@
 "use client";
+import { RenderingProfile } from "@/lib/rendering-profile";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -75,7 +76,14 @@ export function Overview({
     useState<(typeof datePeriods)[number]>("This month");
   const { settings, enquiries, bookings, customers } = workspace;
   const today = dayOf(now, settings.timezone);
-  const { segments } = timetable(workspace, now);
+  const expiredHoldThrough = enquiries.reduce((latest, item) => {
+    const expiry = Date.parse(item.holdUntil ?? "");
+    return expiry <= now ? Math.max(latest, expiry) : latest;
+  }, 0);
+  const { segments } = useMemo(
+    () => timetable(workspace, expiredHoldThrough),
+    [workspace, expiredHoldThrough],
+  );
   const open = studioStatus(workspace, now, segments);
   const hour = Number(clockOf(now, settings.timezone).slice(0, 2));
   const greeting =
@@ -132,19 +140,22 @@ export function Overview({
       tone: "sage",
     },
   ];
-  const chart = bookingActivity(
-    workspace,
-    today,
-    period,
-    dashboard?.activity,
-  ).map((point) => ({
-    label: dateLabel(
-      point.date,
-      settings,
-      point.month ? { month: "short" } : { day: "numeric", month: "short" },
-    ),
-    count: point.count,
-  }));
+  const chart = useMemo(
+    () =>
+      bookingActivity(workspace, today, period, dashboard?.activity).map(
+        (point) => ({
+          label: dateLabel(
+            point.date,
+            settings,
+            point.month
+              ? { month: "short" }
+              : { day: "numeric", month: "short" },
+          ),
+          count: point.count,
+        }),
+      ),
+    [workspace, today, period, dashboard?.activity, settings],
+  );
   const breakdown = [
     {
       label: "Completed",
@@ -300,7 +311,9 @@ export function Overview({
           </PanelHeader>
           {chart.some((bucket) => bucket.count > 0) ? (
             <>
-              <BookingChart data={chart} />
+              <RenderingProfile id="Overview chart">
+                <BookingChart data={chart} />
+              </RenderingProfile>
               <div className="sr-only" id="booking-activity">
                 Booking activity.{" "}
                 {chart

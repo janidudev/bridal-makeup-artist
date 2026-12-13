@@ -62,6 +62,7 @@ export const quoteVersionSchema = z.object({
   state: z.enum(["Draft", "Shared", "Accepted", "Change requested"]),
   created: z.iso.datetime({ offset: true }),
   sharedAt: z.iso.datetime({ offset: true }).optional(),
+  expiresAt: z.iso.datetime({ offset: true }).optional(),
   token: z
     .string()
     .regex(/^[a-f0-9]{64}$/)
@@ -143,13 +144,22 @@ export function quotedAppointment(
     ).toISOString();
   return result;
 }
+export const quoteLinkLifetime = 30 * 24 * 60 * 60_000;
+
+export function quoteLinkExpired(
+  quote: Pick<QuoteVersion, "expiresAt">,
+  now = Date.now(),
+) {
+  return Boolean(quote.expiresAt && Date.parse(quote.expiresAt) <= now);
+}
+
 export function publicQuote(
   item: Appointment,
   token: string,
   settings: Pick<Settings, "name" | "locale">,
 ) {
   const quote = item.quote?.versions.find((version) => version.token === token);
-  if (!quote || !quote.sharedAt)
+  if (item.status === "Cancelled" || !quote || !quote.sharedAt || quoteLinkExpired(quote))
     throw new DomainError("This quote link is unavailable.");
   const safe = { ...quote };
   delete safe.token;

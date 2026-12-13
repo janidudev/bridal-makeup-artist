@@ -11,32 +11,49 @@ export function calendarBookingChange(
   update: EventCalendarProposedUpdate<StudioEvent>,
 ): Appointment {
   const original = update.event.data?.appointment;
-  const latest = workspace.bookings.find((item) => item.id === original?.id);
-  if (
-    !original ||
-    !latest?.start ||
-    latest.status !== "Confirmed" ||
-    update.allDay
-  )
+  if (!original || update.allDay)
+    throw new DomainError("Choose a time for a confirmed booking.");
+  return planBookingMove(workspace, original.id, {
+    originalStart: original.start,
+    originalReadyBy: original.readyBy,
+    originalMinutes: minutesOf(original),
+    start: update.start.toISOString(),
+    end: update.end.toISOString(),
+    resize: update.source === "resize-start" || update.source === "resize-end",
+  });
+}
+
+export function planBookingMove(
+  workspace: Workspace,
+  id: string,
+  change: {
+    originalStart?: string;
+    originalReadyBy?: string;
+    originalMinutes: number;
+    start: string;
+    end: string;
+    resize: boolean;
+  },
+): Appointment {
+  const latest = workspace.bookings.find((item) => item.id === id);
+  if (!latest?.start || latest.status !== "Confirmed")
     throw new DomainError("Choose a time for a confirmed booking.");
   if (
-    latest.start !== original.start ||
-    latest.readyBy !== original.readyBy ||
-    minutesOf(latest) !== minutesOf(original)
+    latest.start !== change.originalStart ||
+    latest.readyBy !== change.originalReadyBy ||
+    minutesOf(latest) !== change.originalMinutes
   )
     throw new DomainError(
       "This booking changed. Open its latest details and try again.",
     );
 
   const zone = workspace.settings.timezone;
-  const start = update.start.toISOString();
+  const start = change.start;
   const day = dayOf(start, zone);
-  const resizing =
-    update.source === "resize-start" || update.source === "resize-end";
   let duration = latest.duration;
-  if (resizing) {
+  if (change.resize) {
     duration = Math.round(
-      (update.end.getTime() - update.start.getTime()) / minute,
+      (Date.parse(change.end) - Date.parse(change.start)) / minute,
     );
     const minimum = minutesOf({ ...latest, duration: undefined });
     if (duration < minimum)

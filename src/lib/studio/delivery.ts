@@ -6,12 +6,45 @@ import { studioEmailHtml } from "./email-template";
 import { environment } from "@/lib/backend/config";
 import { sql } from "@/lib/backend/server";
 
+const rows = z.array(z.object({ label: z.string(), value: z.string() }));
+const emailContent = z.object({
+  heading: z.string().optional(),
+  preheader: z.string().optional(),
+  status: z.string().optional(),
+  greeting: z.string().optional(),
+  message: z.string().optional(),
+  facts: rows.optional(),
+  items: z
+    .array(
+      z.object({
+        name: z.string(),
+        quantity: z.number(),
+        rate: z.string().optional(),
+        total: z.string().optional(),
+      }),
+    )
+    .optional(),
+  amounts: rows.optional(),
+  next: z.string().optional(),
+  artist: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.email().optional().or(z.literal("")),
+  locale: z.string().optional(),
+  logo: z.string().optional(),
+  accent: z.string().optional(),
+  website: z.string().optional(),
+  role: z.enum(["customer", "owner"]).optional(),
+});
 const emailPayload = z.object({
   to: z.email(),
   subject: z.string(),
   text: z.string(),
   business: z.string(),
   replyTo: z.email().optional().or(z.literal("")),
+  content: emailContent.optional(),
+  action: z.object({ href: z.url(), label: z.string() }).optional(),
+  quoteVersion: z.uuid().optional(),
+  enquiryId: z.string().optional(),
 });
 type Job = { id: string; attempts: number; payload: unknown };
 
@@ -82,6 +115,26 @@ export async function deliverEmail(id: string) {
   }
   try {
     const payload = emailPayload.parse(job.payload);
+    if (payload.quoteVersion && payload.enquiryId) {
+      const [current] = await db<
+        { version: string; state: string; status: string; expires: string | null }[]
+      >`
+        select status, data #>> '{quote,versions,-1,id}' as version,
+               data #>> '{quote,versions,-1,state}' as state,
+               data #>> '{quote,versions,-1,expiresAt}' as expires
+        from studio.appointments where kind='enquiries' and id=${payload.enquiryId}`;
+      if (
+        current?.version !== payload.quoteVersion ||
+        current?.state !== "Shared" ||
+        current.status === "Cancelled" ||
+        (current.expires && Date.parse(current.expires) <= Date.now())
+      ) {
+        await db`update studio.email_outbox set status='review',lease_until=null,
+          last_error='Quote has changed since this email was queued'
+          where id=${id}::uuid and attempts=${job.attempts}`;
+        return;
+      }
+    }
     const resend = new Resend(environment.emailKey);
     const result = await resend.emails.send(
       {
@@ -90,7 +143,12 @@ export async function deliverEmail(id: string) {
         replyTo: payload.replyTo || undefined,
         subject: payload.subject,
         text: payload.text,
-        html: await studioEmailHtml(payload.business, payload.text),
+        html: await studioEmailHtml(
+          payload.business,
+          payload.text,
+          payload.action,
+          payload.content,
+        ),
       },
       { idempotencyKey: job.id },
     );

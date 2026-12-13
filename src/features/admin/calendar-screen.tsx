@@ -1,5 +1,6 @@
 "use client";
 
+import { RenderingProfile } from "@/lib/rendering-profile";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import {
@@ -7,13 +8,15 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Loading } from "@/components/shared";
-import { dayOf } from "@/lib/time";
+import { addDays, dayOf } from "@/lib/time";
 import { useWorkspace } from "@/lib/repository";
+import { schedulePrefetch } from "./prefetch";
 import { calendarQuery } from "./schedule-query";
-import { useAdminShell, useOwnerScope } from "./server-state";
+import { shellQuery, type ShellSummary } from "./queries";
+import { useOwnerScope } from "./server-state";
 const Calendar = dynamic(
   () => import("./calendar").then((module) => module.CalendarSurface),
   {
@@ -23,24 +26,42 @@ const Calendar = dynamic(
 );
 
 const isoDate = z.iso.date();
+const studioTimeZone = (shell: ShellSummary) => shell.profile.timezone;
 
 function CalendarSchedule({ linkedDate }: { linkedDate?: string }) {
   const owner = useOwnerScope();
   const client = useQueryClient();
   const demo = useWorkspace("admin", !owner);
-  const { data: shell } = useAdminShell();
+  const { data: zone } = useQuery({
+    ...shellQuery(owner),
+    enabled: Boolean(owner),
+    select: studioTimeZone,
+  });
   const [openedAt] = useState(Date.now);
   const [selection, setSelection] = useState<string>();
   const selectedDay =
-    selection ??
-    linkedDate ??
-    dayOf(openedAt, shell?.profile.timezone ?? "Australia/Sydney");
+    selection ?? linkedDate ?? dayOf(openedAt, zone ?? "Australia/Sydney");
   const month = selectedDay.slice(0, 7);
-  const { data, error, isPlaceholderData } = useQuery({
+  const { data, error, isPlaceholderData, isSuccess } = useQuery({
     ...calendarQuery(owner, month),
     enabled: Boolean(owner),
     placeholderData: keepPreviousData,
   });
+  useEffect(() => {
+    if (
+      !owner ||
+      !isSuccess ||
+      isPlaceholderData ||
+      !window.matchMedia("(hover: hover)").matches
+    )
+      return;
+    const next = addDays(month + "-01", 32).slice(0, 7);
+    const timer = setTimeout(
+      () => schedulePrefetch(client, calendarQuery(owner, next), 3),
+      900,
+    );
+    return () => clearTimeout(timer);
+  }, [client, isSuccess, isPlaceholderData, month, owner]);
   return (
     <Calendar
       workspace={owner ? data : demo.workspace}
@@ -50,7 +71,7 @@ function CalendarSchedule({ linkedDate }: { linkedDate?: string }) {
           ? (day) => {
               const target = day.slice(0, 7);
               if (target !== month)
-                void client.prefetchQuery(calendarQuery(owner, target));
+                schedulePrefetch(client, calendarQuery(owner, target));
             }
           : undefined
       }
@@ -65,6 +86,8 @@ export function CalendarScreen() {
   const date = isoDate.safeParse(search.get("day"));
   const linkedDate = date.success ? date.data : undefined;
   return (
-    <CalendarSchedule key={linkedDate ?? "today"} linkedDate={linkedDate} />
+    <RenderingProfile id="Calendar">
+      <CalendarSchedule key={linkedDate ?? "today"} linkedDate={linkedDate} />
+    </RenderingProfile>
   );
 }

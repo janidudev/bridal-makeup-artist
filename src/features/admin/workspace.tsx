@@ -4,7 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { Empty, Loading } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { useWorkspace } from "@/lib/repository";
-import { AppointmentEditor, AppointmentList } from "./appointments";
+import { AppointmentEditor } from "./appointments";
+import { AppointmentList } from "./appointment-list";
 import {
   CustomerEditor,
   Customers,

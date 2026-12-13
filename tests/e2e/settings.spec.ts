@@ -58,6 +58,7 @@ test("blocked dates offer manual review and phone navigation works by keyboard",
   await expect(dialog).toBeHidden();
   await page.goto("/book");
   await page.getByRole("radio", { name: "Special occasion" }).check();
+  await page.getByText("Enter a date directly", { exact: true }).click();
   await page.getByLabel("Event date", { exact: true }).fill(date);
   await page.getByRole("button", { name: "Continue" }).click();
   await page

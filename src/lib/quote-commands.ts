@@ -1,18 +1,26 @@
 import { z } from "zod";
 import { acceptEnquiry, log, notify } from "./commands";
 import { DomainError } from "./domain-error";
-import { quoteScopeSchema, quoteTotal, paymentSummary } from "./quote-state";
+import {
+  paymentSummary,
+  quoteLinkExpired,
+  quoteLinkLifetime,
+  quoteScopeSchema,
+  quoteTotal,
+} from "./quote-state";
 import { uid, type Workspace } from "./model";
 
 const request = { requestId: z.uuid() };
+const expectedActivity = z.string().max(100).nullable().optional();
 export const quoteCommandSchema = z.discriminatedUnion("action", [
   z.object({
     ...request,
     action: z.literal("save"),
+    expectedActivity,
     base: z.uuid().optional(),
     scope: quoteScopeSchema,
   }),
-  z.object({ ...request, action: z.literal("share"), versionId: z.uuid() }),
+  z.object({ ...request, action: z.literal("share"), versionId: z.uuid(), expectedActivity }),
   z.object({
     ...request,
     action: z.literal("respond"),
@@ -30,6 +38,7 @@ export const quoteCommandSchema = z.discriminatedUnion("action", [
   z.object({
     ...request,
     action: z.literal("confirm"),
+    expectedActivity,
     start: z.iso.datetime({ offset: true }).optional(),
   }),
 ]);
@@ -55,10 +64,20 @@ export function applyQuoteCommand(
     throw new DomainError(
       "This quote has been superseded. Ask the artist for the latest link.",
     );
+  if (publicToken && current && quoteLinkExpired(current))
+    throw new DomainError(
+      "This quote link has expired. Ask the artist for the latest link.",
+    );
   if (state.operations.includes(command.requestId)) return;
+  if ("expectedActivity" in command && command.expectedActivity !== undefined &&
+      command.expectedActivity !== (item.activity.at(-1)?.id ?? null)) {
+    throw new DomainError("The enquiry changed. Close this action and review the latest details before retrying.");
+  }
   if (state.operations.length >= 3000)
     throw new DomainError("This quote has reached its activity limit.");
   const booking = workspace.bookings.find((row) => row.enquiryId === enquiryId);
+  if (item.status === "Cancelled")
+    throw new DomainError("This enquiry has been cancelled.");
   if (command.action === "save") {
     if (booking || ["Accepted", "Declined"].includes(item.status))
       throw new DomainError("This enquiry is closed for quote changes.");
@@ -87,13 +106,16 @@ export function applyQuoteCommand(
   } else if (command.action === "share") {
     if (
       booking ||
+      ["Accepted", "Declined"].includes(item.status) ||
       !current ||
       current.id !== command.versionId ||
       current.state !== "Draft"
     )
       throw new DomainError("Save the latest quote draft before sharing.");
     current.state = "Shared";
-    current.sharedAt = new Date().toISOString();
+    const now = Date.now();
+    current.sharedAt = new Date(now).toISOString();
+    current.expiresAt = new Date(now + quoteLinkLifetime).toISOString();
     current.token = (uid() + uid()).replaceAll("-", "");
     log(item, "Quote shared", "Version " + current.version);
   } else if (command.action === "respond") {

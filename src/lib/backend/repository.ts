@@ -357,8 +357,10 @@ export function validateScheduleChange(
           "New",
           "Under review",
           "Awaiting response",
+          "Approved",
           "Accepted",
           "Declined",
+          "Cancelled",
         ].includes(row.status),
     ) ||
     next.bookings.some(
@@ -428,7 +430,7 @@ export function validateScheduleChange(
         old.holdUntil !== row.holdUntil ||
         changed(scheduleShape(old), scheduleShape(row)))
     ) {
-      if (row.status === "Accepted" || row.status === "Declined")
+      if (["Accepted", "Declined", "Cancelled"].includes(row.status))
         throw new DomainError("A closed enquiry cannot hold a slot.");
       if (
         Date.parse(row.holdUntil!) >
@@ -562,22 +564,34 @@ async function apply(
   await remove("notifications", next.notices, before.notices);
   await remove("customers", next.customers, before.customers);
   await remove("services", next.services, before.services);
-  await tx`delete from studio.reservations`;
   const { segments, items } = schedule;
-  if (segments.length) {
-    const holds = new Map(items.map((row) => [row.id, row.holdUntil]));
-    const rows = segments.map((row) => ({
+  const holds = new Map(items.map((row) => [row.id, row.holdUntil]));
+  const reservations = tx.json(
+    segments.map((row) => ({
       id: row.id,
       appointment_id: row.itemId,
       kind: row.kind,
       starts_at: new Date(row.start).toISOString(),
       ends_at: new Date(row.end).toISOString(),
       expires_at: holds.get(row.itemId) ?? null,
-    }));
+    })),
+  );
+  // Remove stale ranges first so valid moves can replace them under the exclusion constraint.
+  await tx`delete from studio.reservations existing
+    where not exists (
+      select 1
+      from jsonb_to_recordset(${reservations}::jsonb)
+        as desired(id text,appointment_id text,kind text,starts_at timestamptz,ends_at timestamptz,expires_at timestamptz)
+      where desired.id=existing.id and desired.appointment_id=existing.appointment_id
+        and desired.kind=existing.kind and existing.during=tstzrange(desired.starts_at,desired.ends_at,'[)')
+        and existing.expires_at is not distinct from desired.expires_at
+    )`;
+  if (segments.length)
     await tx`insert into studio.reservations (id,appointment_id,kind,during,expires_at)
-      select id,appointment_id,kind,tstzrange(starts_at,ends_at,'[)'),expires_at
-      from jsonb_to_recordset(${tx.json(rows)}::jsonb) as r(id text,appointment_id text,kind text,starts_at timestamptz,ends_at timestamptz,expires_at timestamptz)`;
-  }
+      select desired.id,desired.appointment_id,desired.kind,tstzrange(desired.starts_at,desired.ends_at,'[)'),desired.expires_at
+      from jsonb_to_recordset(${reservations}::jsonb)
+        as desired(id text,appointment_id text,kind text,starts_at timestamptz,ends_at timestamptz,expires_at timestamptz)
+      left join studio.reservations existing on existing.id=desired.id where existing.id is null`;
   await recordResourceChanges(tx, before, next);
   await enqueueAppointmentEmails(tx, before, next);
 }

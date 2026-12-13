@@ -1,4 +1,4 @@
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { WorkspaceView } from "@/features/admin/workspace";
 import { Loading } from "@/components/shared";
@@ -6,7 +6,8 @@ import { neonMode } from "@/lib/backend/config";
 import { ProductionCustomerEditor } from "@/features/admin/production-customer-editor";
 import { ProductionServiceEditor } from "@/features/admin/production-service-editor";
 import { ProductionNotifications } from "@/features/admin/production-notifications";
-import { AppointmentList } from "@/features/admin/appointments";
+import { ProductionAppointment } from "@/features/admin/production-appointment";
+import { AppointmentList } from "@/features/admin/appointment-list";
 import { Customers, Services } from "@/features/admin/directories";
 import { ProductionConfiguration } from "@/features/admin/production-configuration";
 export default async function Page({
@@ -64,6 +65,22 @@ export default async function Page({
       </Suspense>
     );
   }
+  if (
+    neonMode &&
+    path.length === 2 &&
+    (path[0] === "bookings" || path[0] === "enquiries")
+  ) {
+    return (
+      <Suspense fallback={<Loading />}>
+        <ProductionAppointment
+          key={path.join("/")}
+          kind={path[0]}
+          id={path[1]}
+        />
+      </Suspense>
+    );
+  }
+  if (neonMode) notFound();
   return (
     <Suspense fallback={<Loading />}>
       <WorkspaceView section={path[0]} id={path[1]} />

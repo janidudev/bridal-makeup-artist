@@ -23,7 +23,7 @@ export async function readAppointmentList(
   };
   const statuses =
     input.status === "Closed"
-      ? ["Accepted", "Declined"]
+      ? kind === "enquiries" ? ["Accepted", "Declined", "Cancelled"] : ["Completed", "Cancelled"]
       : input.status
         ? [input.status]
         : [];

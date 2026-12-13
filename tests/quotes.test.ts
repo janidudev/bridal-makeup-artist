@@ -9,7 +9,11 @@ import {
 import { blankAddress, uid } from "@/lib/model";
 import { seed } from "@/lib/seed";
 import { addDays, dayOf, instant } from "@/lib/time";
+import { enquiryActionPlan } from "@/features/admin/enquiry-action-plan";
+import { decideEnquiry } from "@/lib/enquiry-actions";
 import { timetable } from "@/lib/schedule";
+import { bridalQuoteEmail } from "@/lib/email";
+import { studioEmailHtml } from "@/lib/studio/email-template";
 
 function wedding() {
   const workspace = seed();
@@ -66,6 +70,33 @@ function wedding() {
   });
   return { workspace, enquiry, scope };
 }
+
+it("renders the shared quote using the saved rates and payment terms", async () => {
+  const { workspace, enquiry, scope } = wedding();
+  applyQuoteCommand(workspace, enquiry.id, {
+    action: "save",
+    requestId: uid(),
+    scope,
+  });
+  const version = enquiry.quote!.versions[0];
+  applyQuoteCommand(workspace, enquiry.id, {
+    action: "share",
+    requestId: uid(),
+    versionId: version.id,
+  });
+  const href = "https://studio.example/quote/" + version.token;
+  const mail = bridalQuoteEmail(enquiry, version, workspace.settings, "Quote Bride", "https://studio.example", href);
+  const html = await studioEmailHtml(mail.business, mail.text, mail.action, mail.content);
+  for (const body of [html, mail.text]) {
+    expect(body).toContain("Second makeup artist");
+    expect(body).toContain("$250.00");
+    expect(body).toContain("$200.00");
+    expect(body).toContain("Balance after deposit");
+    expect(body).toContain("Quote link expires");
+    expect(body).toContain(href);
+  }
+});
+
 it("one bridal group enquiry quotes, accepts, takes a deposit and confirms once", () => {
   const { workspace, enquiry, scope } = wedding();
   applyQuoteCommand(workspace, enquiry.id, {
@@ -238,4 +269,41 @@ it("records a change request without booking and permits no-deposit confirmation
   const view = publicQuote(enquiry, second.token!, workspace.settings);
   expect(view).not.toHaveProperty("departure");
   expect(view.quote.token).toBeUndefined();
+});
+
+it("ranks approval, drafting and confirmation and blocks a stale share", () => {
+  const { workspace, enquiry, scope } = wedding();
+  const context = { scheduleReady: true, confirmationReady: true, holdActive: false, hasBooking: false };
+  const plan = () => enquiryActionPlan(enquiry, context);
+  expect(plan()).toMatchObject({ primary: "approve", negative: ["decline"] });
+  decideEnquiry(workspace, enquiry, "approve");
+  expect(workspace.bookings).toHaveLength(0);
+  expect(plan()).toMatchObject({ primary: "createQuote", negative: ["cancelEnquiry"] });
+
+  applyQuoteCommand(workspace, enquiry.id, { action: "save", requestId: uid(), scope });
+  expect(plan().primary).toBe("sendQuote");
+  const versionId = enquiry.quote!.versions[0].id;
+  const oldRevision = enquiry.activity.at(-1)!.id;
+  applyQuoteCommand(workspace, enquiry.id, {
+    action: "save", requestId: uid(), base: versionId, scope: { ...scope, terms: "Updated terms" },
+    expectedActivity: oldRevision,
+  });
+  expect(() => applyQuoteCommand(workspace, enquiry.id, {
+    action: "share", requestId: uid(), versionId, expectedActivity: oldRevision,
+  })).toThrow("The enquiry changed");
+  expect(enquiry.quote!.versions[0]).toMatchObject({ state: "Draft" });
+
+  applyQuoteCommand(workspace, enquiry.id, {
+    action: "share", requestId: uid(), versionId, expectedActivity: enquiry.activity.at(-1)!.id,
+  });
+  applyQuoteCommand(workspace, enquiry.id, { action: "respond", requestId: uid(), versionId, response: "Accepted", note: "" });
+  expect(plan().primary).toBeUndefined();
+  expect(plan().next).toContain("deposit");
+  applyQuoteCommand(workspace, enquiry.id, { action: "payment", requestId: uid(), amount: scope.deposit, paidOn: scope.day, note: "" });
+  expect(plan().primary).toBe("confirm");
+  expect(plan().negative).toEqual([]);
+  expect(enquiryActionPlan(enquiry, { ...context, confirmationReady: false }).primary).toBeUndefined();
+  expect(enquiryActionPlan(enquiry, { ...context, hasBooking: true })).toMatchObject({
+    supporting: [], negative: [], more: ["note"],
+  });
 });

@@ -171,7 +171,7 @@ export function calendarEvents(
   for (const item of workspace.enquiries) {
     if (
       !item.start ||
-      ["Accepted", "Declined"].includes(item.status) ||
+      ["Accepted", "Declined", "Cancelled"].includes(item.status) ||
       (item.holdUntil && Date.parse(item.holdUntil) > now)
     )
       continue;

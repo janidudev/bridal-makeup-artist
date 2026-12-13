@@ -1,12 +1,17 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, ErrorText } from "@/components/shared";
 import { api } from "@/lib/http-client";
-import { commit, reloadWorkspace, useWorkspace } from "@/lib/repository";
+import {
+  commit,
+  markLegacyWorkspaceStale,
+  useWorkspace,
+} from "@/lib/repository";
 import { publishStudioChanges, useStudioMode } from "@/lib/query-provider";
 import {
   applyQuoteCommand,
@@ -28,8 +33,29 @@ import {
 } from "@/lib/model";
 import { clockOf, dayOf, instant, dateLabel } from "@/lib/time";
 import { useOwnerScope } from "./server-state";
+import type { AppointmentDetail } from "./appointment-query";
+import { ownerQuoteQuery, type OwnerQuote } from "./queries";
+import { privateSessionVersion } from "@/lib/private-session";
 
-type OwnerQuote = { source: Appointment; bookingId?: string };
+type QuoteDraftLine = Omit<QuoteScope["lines"][number], "quantity" | "rate"> & {
+  quantity: number | "";
+  rate: number | "";
+};
+type QuoteDraft = Omit<QuoteScope, "lines" | "deposit"> & {
+  lines: QuoteDraftLine[];
+  deposit: number | "";
+};
+
+function draftNumber(input: HTMLInputElement, multiplier = 1) {
+  const value = input.valueAsNumber * multiplier;
+  if (!Number.isFinite(value)) return "";
+  return multiplier === 1 ? value : Math.round(value);
+}
+
+function draftLineTotal({ quantity, rate }: QuoteDraftLine) {
+  return quantity === "" || rate === "" ? null : quantity * rate;
+}
+
 function initialScope(item: Appointment, settings: Settings): QuoteScope {
   const lines: QuoteScope["lines"] = item.lines.map((line) => ({
     id: uid(),
@@ -69,37 +95,66 @@ export function QuotePanel({
   enquiryId,
   appointment,
   settings,
+  initialQuote,
+  initialQuoteUpdatedAt,
+  manageRef,
+  recipient,
+  blocked,
+  startEditing,
+  requestedAction,
+  onRequestedAction,
+  beginMutation,
+  endMutation,
 }: {
   enquiryId?: string;
   appointment: Appointment;
   settings: Settings;
+  initialQuote?: OwnerQuote;
+  initialQuoteUpdatedAt?: number;
+  manageRef?: Ref<(action: "edit" | "send" | "confirm") => void>;
+  recipient?: string;
+  blocked?: boolean;
+  startEditing?: boolean;
+  requestedAction?: "edit" | "send" | "confirm";
+  onRequestedAction?: () => void;
+  beginMutation?: () => boolean;
+  endMutation?: () => void;
 }) {
   const mode = useStudioMode();
   const owner = useOwnerScope();
   const client = useQueryClient();
   const demo = useWorkspace("admin", mode === "demo");
-  const key = ["admin", owner, "quotes", enquiryId] as const;
+  const options = ownerQuoteQuery(owner, enquiryId);
+  const key = options.queryKey;
   const query = useQuery({
-    queryKey: key,
-    queryFn: ({ signal }) =>
-      api<OwnerQuote>("/api/admin/quotes/" + enquiryId, { signal }),
+    ...options,
+    initialData: initialQuote,
+    initialDataUpdatedAt: initialQuoteUpdatedAt,
     enabled: mode === "neon" && Boolean(enquiryId),
-    staleTime: 5000,
   });
   const inFlight = useRef(false);
   const lastRequest = useRef<{ signature: string; id: string } | undefined>(
     undefined,
   );
-  const [editing, setEditing] = useState<QuoteScope>();
+  const [editing, setEditing] = useState<QuoteDraft | undefined>(() =>
+    startEditing ? initialScope(appointment, settings) : undefined,
+  );
   const [base, setBase] = useState<string>();
+  const actionRevision = useRef<string | null>(appointment.activity.at(-1)?.id ?? null);
   const [error, setError] = useState("");
+  const [sendOpen, setSendOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (startEditing) section.current?.focus();
+  }, [startEditing]);
   const [amount, setAmount] = useState("");
   const [paidOn, setPaidOn] = useState(() =>
     dayOf(Date.now(), settings.timezone),
   );
   const [paymentNote, setPaymentNote] = useState("");
   const mutation = useMutation({
-    mutationFn: async (command: QuoteCommand) => {
+    mutationFn: async (command: QuoteCommand): Promise<OwnerQuote> => {
       const parsed = quoteCommandSchema.parse(command);
       if (mode === "neon")
         return api<OwnerQuote>("/api/admin/quotes/" + enquiryId, {
@@ -116,13 +171,28 @@ export function QuotePanel({
         };
       });
     },
-    onSuccess: async (saved) => {
+    onMutate: () => privateSessionVersion(),
+    onSuccess: (saved, command, session) => {
+      if (session !== privateSessionVersion()) return;
       client.setQueryData(key, saved);
-      await reloadWorkspace();
-      publishStudioChanges(["enquiries", "bookings", "notifications"]);
+      if (command.action === "confirm") {
+        if (mode === "neon") markLegacyWorkspaceStale();
+        publishStudioChanges(["enquiries", "bookings", "notifications"]);
+        if (mode === "neon") void client.invalidateQueries({
+          queryKey: ["admin", owner, "customers", "record", saved.source.customerId],
+        });
+      } else if (mode === "neon") {
+        markLegacyWorkspaceStale();
+        const detailKey = ["admin", owner, "enquiries", "detail", enquiryId];
+        client.setQueriesData<AppointmentDetail>({ queryKey: detailKey }, (data) => {
+          if (!data?.item || !data.item.activity.every(({ id }, index) => saved.source.activity[index]?.id === id)) return data;
+          return { ...data, item: saved.source };
+        });
+        void client.invalidateQueries({ queryKey: detailKey });
+        publishStudioChanges(["quotes"], { otherTabsOnly: true });
+      }
     },
   });
-  if (!enquiryId) return null;
   const source =
     mode === "neon"
       ? query.data?.source
@@ -133,10 +203,17 @@ export function QuotePanel({
       : demo.workspace?.bookings.find((row) => row.enquiryId === enquiryId)?.id;
   const state = source?.quote;
   const current = state?.versions.at(-1);
+  const closed = source?.status === "Declined" || source?.status === "Cancelled";
   const summary = state ? paymentSummary(state) : undefined;
+  const draftTotal = editing?.lines.reduce<number | null>((total, line) => {
+    const lineTotal = draftLineTotal(line);
+    return total === null || lineTotal === null ? null : total + lineTotal;
+  }, 0);
   async function run(command: QuoteCommand) {
-    if (inFlight.current) return;
+    if (inFlight.current || blocked || (beginMutation && !beginMutation())) return;
     inFlight.current = true;
+    if (command.action === "save" || command.action === "share" || command.action === "confirm")
+      command = { ...command, expectedActivity: actionRevision.current };
     const signature = JSON.stringify({ ...command, requestId: undefined });
     if (lastRequest.current?.signature !== signature)
       lastRequest.current = { signature, id: command.requestId };
@@ -146,13 +223,15 @@ export function QuotePanel({
       await mutation.mutateAsync(command);
       lastRequest.current = undefined;
       setEditing(undefined);
+      setSendOpen(false);
+      setConfirmOpen(false);
       setAmount("");
       setPaymentNote("");
       toast.success(
         command.action === "save"
           ? "Quote draft saved"
           : command.action === "share"
-            ? "Private quote link ready"
+            ? mode === "neon" ? "Quotation shared" : "Private quotation link ready"
             : command.action === "payment"
               ? "Payment recorded"
               : "Wedding confirmed",
@@ -165,36 +244,67 @@ export function QuotePanel({
       );
     } finally {
       inFlight.current = false;
+      endMutation?.();
     }
   }
-  const change = (patch: Partial<QuoteScope>) =>
+  const change = (patch: Partial<QuoteDraft>) => {
+    setError("");
     setEditing((value) => value && { ...value, ...patch });
+  };
+  function openQuote(action: "edit" | "send" | "confirm") {
+    if (!source || closed || bookingId || blocked || inFlight.current) return;
+    setError("");
+    if (editing && action !== "edit") {
+      setError("Save or discard your quotation changes first.");
+      section.current?.focus();
+      return;
+    }
+    if (editing) { section.current?.focus(); return; }
+    actionRevision.current = source.activity.at(-1)?.id ?? null;
+    if (action === "send" && current?.state === "Draft") {
+      setSendOpen(true);
+      return;
+    }
+    if (action === "confirm") {
+      if (current?.state === "Accepted" && summary?.depositRemaining === 0)
+        setConfirmOpen(true);
+      return;
+    }
+    setBase(current?.id);
+    setEditing(current ? structuredClone(current.scope) : initialScope(appointment, settings));
+    section.current?.scrollIntoView({ block: "start" });
+    section.current?.focus({ preventScroll: true });
+  }
+  useImperativeHandle(manageRef, () => openQuote);
+  const handleRequestedAction = useEffectEvent((action: "edit" | "send" | "confirm") => {
+    openQuote(action);
+    onRequestedAction?.();
+  });
+  useEffect(() => {
+    if (!requestedAction || !source || blocked) return;
+    const frame = requestAnimationFrame(() => handleRequestedAction(requestedAction));
+    return () => cancelAnimationFrame(frame);
+  }, [requestedAction, source, blocked]);
+  if (!enquiryId) return null;
   return (
-    <section className="surface mt-4" aria-label="Wedding quote">
+    <section className="surface mt-4 scroll-mt-24" aria-label="Quotation" ref={section} tabIndex={-1}>
       <div className="panel-heading flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2>Wedding quote</h2>
+          <h2>Quotation</h2>
           <p className="muted small">
             One quote for the wedding and everyone receiving services.
           </p>
         </div>
-        {!editing && !bookingId && source && source.status !== "Declined" && (
+        {!editing && !bookingId && source && !closed && !manageRef && (
           <Button
-            variant={current ? "outline" : "default"}
-            disabled={mutation.isPending}
-            onClick={() => {
-              setBase(current?.id);
-              setEditing(
-                current
-                  ? structuredClone(current.scope)
-                  : initialScope(appointment, settings),
-              );
-            }}
+            variant={current ? "commercial" : "default"}
+            disabled={mutation.isPending || blocked}
+            onClick={() => openQuote("edit")}
           >
             {!current
-              ? "Create quote"
+              ? "Create quotation"
               : current.state === "Draft"
-                ? "Edit draft"
+                ? "Edit quotation"
                 : "Create new version"}
           </Button>
         )}
@@ -294,7 +404,7 @@ export function QuotePanel({
                             change({
                               lines: editing.lines.map((row) =>
                                 row.id === line.id
-                                  ? { ...row, quantity: e.target.valueAsNumber }
+                                  ? { ...row, quantity: draftNumber(e.target) }
                                   : row,
                               ),
                             })
@@ -307,16 +417,14 @@ export function QuotePanel({
                           min={0}
                           step="0.01"
                           aria-label={"Line " + (index + 1) + " rate"}
-                          value={line.rate / 100}
+                          value={line.rate === "" ? "" : line.rate / 100}
                           onChange={(e) =>
                             change({
                               lines: editing.lines.map((row) =>
                                 row.id === line.id
                                   ? {
                                       ...row,
-                                      rate: Math.round(
-                                        e.target.valueAsNumber * 100,
-                                      ),
+                                      rate: draftNumber(e.target, 100),
                                     }
                                   : row,
                               ),
@@ -325,7 +433,9 @@ export function QuotePanel({
                         />
                       </td>
                       <td className="p-2 text-right whitespace-nowrap">
-                        {money(line.quantity * line.rate, settings)}
+                        {line.quantity === "" || line.rate === ""
+                          ? "—"
+                          : money(line.quantity * line.rate, settings)}
                       </td>
                       <td>
                         <Button
@@ -370,7 +480,8 @@ export function QuotePanel({
               Add custom charge
             </Button>
             <strong className="text-right">
-              Quote total {money(quoteTotal(editing), settings)}
+              Quote total{" "}
+              {draftTotal == null ? "—" : money(draftTotal, settings)}
             </strong>
             <label className="check">
               <input
@@ -392,10 +503,10 @@ export function QuotePanel({
                     type="number"
                     min={0}
                     step="0.01"
-                    value={editing.deposit / 100}
+                    value={editing.deposit === "" ? "" : editing.deposit / 100}
                     onChange={(e) =>
                       change({
-                        deposit: Math.round(e.target.valueAsNumber * 100),
+                        deposit: draftNumber(e.target, 100),
                       })
                     }
                   />
@@ -419,6 +530,27 @@ export function QuotePanel({
               <Button
                 disabled={mutation.isPending}
                 onClick={() => {
+                  const incomplete = editing.lines.findIndex(
+                    (line) => line.quantity === "" || line.rate === "",
+                  );
+                  if (incomplete >= 0) {
+                    const field =
+                      editing.lines[incomplete].quantity === ""
+                        ? "quantity"
+                        : "rate";
+                    setError(
+                      "Enter a " +
+                        field +
+                        " for line " +
+                        (incomplete + 1) +
+                        ".",
+                    );
+                    return;
+                  }
+                  if (editing.depositRequired && editing.deposit === "") {
+                    setError("Enter a deposit amount.");
+                    return;
+                  }
                   const parsed = quoteScopeSchema.safeParse(editing);
                   if (!parsed.success) {
                     setError(parsed.error.issues[0].message);
@@ -451,7 +583,7 @@ export function QuotePanel({
                     : "Ready for availability check"}
                 </span>
               )}
-              {bookingId && (
+              {bookingId && !manageRef && appointment.id !== bookingId && (
                 <Link
                   className="text-green-800 underline"
                   href={"/admin/bookings/" + bookingId}
@@ -536,22 +668,16 @@ export function QuotePanel({
                 {current.responseNote ? " · " + current.responseNote : ""}
               </p>
             )}
-            {current.state === "Draft" && !bookingId && (
+            {current.state === "Draft" && !bookingId && !closed && !manageRef && (
               <Button
                 className="self-start"
                 disabled={mutation.isPending}
-                onClick={() =>
-                  run({
-                    action: "share",
-                    requestId: uid(),
-                    versionId: current.id,
-                  })
-                }
+                onClick={() => openQuote("send")}
               >
-                Share quote
+                Send quotation
               </Button>
             )}
-            {current.token && (
+            {current.token && !closed && (
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" asChild>
                   <Link
@@ -584,7 +710,7 @@ export function QuotePanel({
                 </Button>
               </div>
             )}
-            {current.state === "Accepted" && (
+            {current.state === "Accepted" && !closed && (
               <>
                 <details className="studio-disclosure">
                   <summary>Record a manual payment</summary>
@@ -627,11 +753,11 @@ export function QuotePanel({
                     Record payment
                   </Button>
                 </details>
-                {!bookingId && (
+                {!bookingId && !manageRef && summary!.depositRemaining === 0 && (
                   <Button
                     className="self-start"
                     disabled={
-                      mutation.isPending || summary!.depositRemaining > 0
+                      mutation.isPending || blocked || summary!.depositRemaining > 0
                     }
                     onClick={() =>
                       run({
@@ -690,6 +816,33 @@ export function QuotePanel({
           </p>
         )}
       </div>
+      {sendOpen && current?.state === "Draft" && !closed && (
+        <Dialog open onChange={(open) => !open && !mutation.isPending && setSendOpen(false)}
+          title="Send quotation" description="The customer can review and respond using a private link. Sharing a quotation leaves the booking unconfirmed.">
+          <dl className="mt-4 grid gap-2 text-sm">
+            <div><dt className="inline font-medium">Recipient </dt><dd className="inline break-all">{recipient || "No customer email"}</dd></div>
+            <div><dt className="inline font-medium">Total </dt><dd className="inline">{money(quoteTotal(current.scope), settings)}</dd></div>
+            <div><dt className="inline font-medium">Deposit </dt><dd className="inline">{current.scope.depositRequired ? money(current.scope.deposit, settings) : "None required"}</dd></div>
+            <div><dt className="inline font-medium">Balance due </dt><dd className="inline">{dateLabel(current.scope.balanceDue, settings)}</dd></div>
+          </dl>
+          {current.scope.terms && <p className="mt-3 whitespace-pre-wrap text-sm">{current.scope.terms}</p>}
+          <ErrorText>{error}</ErrorText>
+          <Button className="mt-4" variant="positive" disabled={mutation.isPending || blocked || (mode === "neon" && !recipient)}
+            onClick={() => run({ action: "share", requestId: uid(), versionId: current.id })}>
+            {mutation.isPending ? "Sharing…" : mode === "demo" ? "Create private link" : "Send quotation"}
+          </Button>
+        </Dialog>
+      )}
+      {confirmOpen && !closed && !bookingId && (
+        <Dialog open onChange={(open) => !open && !mutation.isPending && setConfirmOpen(false)}
+          title="Confirm booking" description="The studio will check the latest availability before reserving the date and confirming the booking.">
+          <ErrorText>{error}</ErrorText>
+          <Button className="mt-4" variant="positive" disabled={mutation.isPending || blocked || summary?.depositRemaining !== 0}
+            onClick={() => run({ action: "confirm", requestId: uid(), start: appointment.start })}>
+            {mutation.isPending ? "Checking availability…" : "Check availability and confirm wedding"}
+          </Button>
+        </Dialog>
+      )}
     </section>
   );
 }

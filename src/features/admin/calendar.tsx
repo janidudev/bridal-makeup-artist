@@ -6,6 +6,9 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { appointmentDetailQuery } from "./appointment-query";
+import { useOwnerScope } from "./server-state";
 import { useSearchParams } from "next/navigation";
 import { enAU } from "date-fns/locale";
 import {
@@ -23,7 +26,8 @@ import {
 import { toast } from "sonner";
 import { BlockEditor } from "./block-editor";
 import { Empty, Loading, PageHeader } from "@/components/shared";
-import { useWorkspace } from "@/lib/repository";
+import { api } from "@/lib/http-client";
+import { configurationQuery } from "./configuration-query";
 import { Dialog } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,7 +74,7 @@ import {
   minute,
   timeLabel,
 } from "@/lib/time";
-import { useNow } from "@/lib/use-now";
+import { useExpiredHoldThrough } from "@/lib/use-expired-holds";
 import {
   agendaDays,
   calendarEvents,
@@ -232,7 +236,6 @@ export function CalendarPage({
   rangeError,
 }: CalendarProps) {
   const search = useSearchParams();
-  const now = useNow();
   const stored = useMemo(
     () => ({ ...defaults, ...workspace.settings.calendar }),
     [workspace.settings.calendar],
@@ -252,7 +255,7 @@ export function CalendarPage({
   const preferredView =
     linkedDate || (mobile && stored.view === "week") ? "day" : stored.view;
   const view = selectedView ?? preferredView;
-  const [date, setDate] = useState(() => new Date(linkedDate ?? now));
+  const [date, setDate] = useState(() => new Date(linkedDate ?? Date.now()));
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [segmentsOpen, setSegmentsOpen] = useState(false);
   const [override, setOverride] = useState<Partial<Record<EventKind, boolean>>>(
@@ -268,15 +271,7 @@ export function CalendarPage({
     search.get("block") ? {} : undefined,
   );
   const [detail, setDetail] = useState<StudioEvent>();
-  const editing = Boolean(
-    onSelectedDay && (booking || block || change || selected),
-  );
-  const editor = useWorkspace("admin", editing);
-  const editWorkspace = onSelectedDay
-    ? editing
-      ? editor.workspace
-      : undefined
-    : workspace;
+  const owner = useOwnerScope();
   const calendar = useRef<EventCalendarApi<StudioEvent> | null>(null);
   const settings = useMemo(
     () => ({
@@ -316,21 +311,10 @@ export function CalendarPage({
       chip(props, settings),
     [settings],
   );
-  // Hold expiry is the only clock-dependent input to the event projection.
-  const expiredHoldThrough = workspace.enquiries.reduce((latest, item) => {
-    const expires = Date.parse(item.holdUntil ?? "");
-    return expires <= now ? Math.max(latest, expires) : latest;
-  }, 0);
+  const expiredHoldThrough = useExpiredHoldThrough(workspace.enquiries);
   const reservationTimetable = useMemo(
     () => timetable(workspace, expiredHoldThrough),
     [workspace, expiredHoldThrough],
-  );
-  const editTimetable = useMemo(
-    () =>
-      editWorkspace && editWorkspace !== workspace
-        ? timetable(editWorkspace, now)
-        : reservationTimetable,
-    [editWorkspace, workspace, now, reservationTimetable],
   );
   const all = useMemo(
     () =>
@@ -406,35 +390,34 @@ export function CalendarPage({
     if (data.block) setBlock(data.block);
     else setDetail(data);
   }
-  const opening = (day: string, after = now) =>
+  const opening = (day: string, after = Date.now()) =>
     findCalendarOpening(
       workspace,
       day,
       after,
       defaultDuration,
       snap,
-      now,
+      Date.now(),
       reservationTimetable.segments,
     );
-  function nextOpening(after: number) {
-    const first = dayOf(Math.max(now, after), zone);
-    if (!editWorkspace) return;
-    for (
-      let offset = 0;
-      offset <= editWorkspace.settings.horizonDays;
-      offset++
-    ) {
-      const range = findCalendarOpening(
-        editWorkspace,
-        addDays(first, offset),
-        after,
-        defaultDuration,
-        snap,
-        now,
-        editTimetable.segments,
+  async function nextOpening(after: number, signal: AbortSignal) {
+    if (owner) {
+      const params = new URLSearchParams({
+        after: String(after),
+        duration: String(defaultDuration / minute),
+        snap: String(snap),
+      });
+      return api<SelectedRange | null>(
+        "/api/admin/schedule/opening?" + params,
+        { signal },
       );
+    }
+    const first = dayOf(Math.max(Date.now(), after), zone);
+    for (let offset = 0; offset <= workspace.settings.horizonDays; offset++) {
+      const range = opening(addDays(first, offset), after);
       if (range) return range;
     }
+    return null;
   }
   function reportUnavailable(range: SelectedRange, reason: string) {
     toast.error(reason, {
@@ -454,6 +437,7 @@ export function CalendarPage({
     });
   }
   function suggestedRange(day: string) {
+    const now = Date.now();
     const zoneStart = Date.parse(instant(day, "00:00", zone) ?? "");
     const normal = Date.parse(
       instant(day, String(scrollLocal).padStart(2, "0") + ":00", zone) ?? "",
@@ -485,7 +469,7 @@ export function CalendarPage({
       setSelected(range);
       return;
     }
-    const start = Date.parse(instant(day, "09:00", zone) ?? "") || now;
+    const start = Date.parse(instant(day, "09:00", zone) ?? "") || Date.now();
     setSelected({ start, end: start + defaultDuration });
   }
   function beginOnDay(day: string) {
@@ -786,10 +770,12 @@ export function CalendarPage({
                 <EventCalendarNavPrev
                   onMouseEnter={() => prefetchPeriod(-1)}
                   onFocus={() => prefetchPeriod(-1)}
+                  onPointerDown={() => prefetchPeriod(-1)}
                 />
                 <EventCalendarNavNext
                   onMouseEnter={() => prefetchPeriod(1)}
                   onFocus={() => prefetchPeriod(1)}
+                  onPointerDown={() => prefetchPeriod(1)}
                 />
               </div>
               <EventCalendarTitle className="calendar-period" />
@@ -949,31 +935,26 @@ export function CalendarPage({
           selected={selected}
           settings={settings}
           check={(start, end) =>
-            editWorkspace
-              ? checkCalendarRange(
-                  editWorkspace,
-                  start,
-                  end,
-                  Date.now(),
-                  editTimetable.segments,
-                )
-              : "Loading the booking schedule."
+            checkCalendarRange(
+              workspace,
+              start,
+              end,
+              Date.now(),
+              reservationTimetable.segments,
+            )
           }
           nextOpening={nextOpening}
-          findingOpening={!editWorkspace}
           checkBlock={(start, end) =>
-            !editWorkspace
-              ? "Loading the booking schedule."
-              : !Number.isFinite(start) ||
-                  !Number.isFinite(end) ||
-                  end <= start ||
-                  end - start > 24 * 60 * minute
-                ? "Choose a start and end time within a 24-hour period."
-                : editTimetable.segments.some(
-                      (row) => start < row.end && end > row.start,
-                    )
-                  ? "This block overlaps an appointment, travel or an active hold."
-                  : undefined
+            !Number.isFinite(start) ||
+            !Number.isFinite(end) ||
+            end <= start ||
+            end - start > 24 * 60 * minute
+              ? "Choose a start and end time within a 24-hour period."
+              : reservationTimetable.segments.some(
+                    (row) => start < row.end && end > row.start,
+                  )
+                ? "This block overlaps an appointment, travel or an active hold."
+                : undefined
           }
           onBook={showBooking}
           onClose={() => setSelected(undefined)}
@@ -986,32 +967,16 @@ export function CalendarPage({
           }}
         />
       )}
-      {editing && !editWorkspace && (booking || block || change) && (
-        <Dialog
-          open
-          title="Loading appointment details"
-          onChange={(open) => {
-            if (!open) {
-              closeBooking();
-              setBlock(undefined);
-              setChange(undefined);
-            }
-          }}
-        >
-          <Loading error={editor.error} />
-        </Dialog>
-      )}
-      {booking && editWorkspace && (
-        <CalendarBookingDrawer
-          workspace={editWorkspace}
+      {booking && (
+        <BookingOverlay
+          workspace={workspace}
           range={booking}
-          copy={booking.copy}
           onClose={closeBooking}
         />
       )}
-      {change && editWorkspace && (
+      {change && (
         <BookingChangeDialog
-          workspace={editWorkspace}
+          workspace={workspace}
           update={change}
           onClose={() => setChange(undefined)}
         />
@@ -1034,13 +999,90 @@ export function CalendarPage({
           }}
         />
       )}
-      {block && editWorkspace && (
-        <BlockEditor
-          workspace={editWorkspace}
+      {block && (
+        <BlockOverlay
+          workspace={workspace}
           block={block}
           onClose={() => setBlock(undefined)}
         />
       )}
     </section>
+  );
+}
+
+function BookingOverlay({
+  workspace,
+  range,
+  onClose,
+}: {
+  workspace: Workspace;
+  range: SelectedRange & { copy?: Appointment };
+  onClose: () => void;
+}) {
+  const owner = useOwnerScope();
+  const context = useQuery({
+    ...appointmentDetailQuery(
+      owner,
+      "bookings",
+      "new",
+      dayOf(range.start, workspace.settings.timezone),
+      range.copy?.customerId ?? "",
+    ),
+    enabled: Boolean(owner),
+  });
+  const basis = owner ? context.data?.workspace : workspace;
+  if (!basis)
+    return (
+      <Dialog
+        open
+        title="Loading appointment details"
+        onChange={(open) => !open && onClose()}
+      >
+        <Loading error={context.error?.message} />
+      </Dialog>
+    );
+  return (
+    <CalendarBookingDrawer
+      workspace={basis}
+      scheduleRange={context.data}
+      range={range}
+      copy={range.copy}
+      onClose={onClose}
+    />
+  );
+}
+
+function BlockOverlay({
+  workspace,
+  block,
+  onClose,
+}: {
+  workspace: Workspace;
+  block: Partial<Block>;
+  onClose: () => void;
+}) {
+  const owner = useOwnerScope();
+  const configuration = useQuery({
+    ...configurationQuery(owner, "availability"),
+    enabled: Boolean(owner),
+    staleTime: 0,
+  });
+  if (owner && !configuration.data)
+    return (
+      <Dialog
+        open
+        title="Loading availability"
+        onChange={(open) => !open && onClose()}
+      >
+        <Loading error={configuration.error?.message} />
+      </Dialog>
+    );
+  return (
+    <BlockEditor
+      workspace={workspace}
+      revision={configuration.data?.revision}
+      block={block}
+      onClose={onClose}
+    />
   );
 }

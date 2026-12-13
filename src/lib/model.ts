@@ -5,6 +5,7 @@ export type Status =
   | "New"
   | "Under review"
   | "Awaiting response"
+  | "Approved"
   | "Accepted"
   | "Declined"
   | "Confirmed"
@@ -200,16 +201,31 @@ export const minutesOf = (item: Pick<Appointment, "duration" | "lines">) =>
 export const priceOf = (item: Pick<Appointment, "agreedPrice" | "lines">) =>
   item.agreedPrice ??
   item.lines.reduce((total, line) => total + line.price * line.quantity, 0);
+const currencyFormatters = new Map<
+  string,
+  { formatter: Intl.NumberFormat; divisor: number }
+>();
+
 export function money(
   value: number,
   settings: Pick<Settings, "currency" | "locale">,
 ) {
-  const formatter = new Intl.NumberFormat(settings.locale, {
-    style: "currency",
-    currency: settings.currency,
-  });
-  const digits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
-  return formatter.format(value / 10 ** digits);
+  const key = JSON.stringify([settings.locale, settings.currency]);
+  let cached = currencyFormatters.get(key);
+  if (!cached) {
+    const formatter = new Intl.NumberFormat(settings.locale, {
+      style: "currency",
+      currency: settings.currency,
+    });
+    cached = {
+      formatter,
+      divisor: 10 ** (formatter.resolvedOptions().maximumFractionDigits ?? 2),
+    };
+    if (currencyFormatters.size >= 32)
+      currencyFormatters.delete(currencyFormatters.keys().next().value!);
+    currencyFormatters.set(key, cached);
+  }
+  return cached.formatter.format(value / cached.divisor);
 }
 export function servicePrice(
   service: Pick<Service, "pricing" | "price">,

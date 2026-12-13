@@ -209,6 +209,21 @@ svg {
 .button-ghost {
   color: inherit;
 }
+.button-positive { background: #286348; border-color: #286348; color: white; }
+.button-positive:hover:not(:disabled) { background: #204f39; border-color: #204f39; }
+.button-commercial { --action-bg: #eaf0fc; --action-fg: #2d5087; }
+.button-information { --action-bg: #fbf3e3; --action-fg: #785016; }
+.button-scheduling { --action-bg: #f0ebf8; --action-fg: #62448b; }
+.button-negative { --action-bg: #fff0f0; --action-fg: #923333; }
+.button-neutral { --action-bg: #f0f1f2; --action-fg: #4e5651; }
+.button:is(.button-commercial,.button-information,.button-scheduling,.button-negative,.button-neutral) {
+  background: var(--action-bg);
+  color: var(--action-fg);
+  border-color: color-mix(in srgb, var(--action-fg) 14%, transparent);
+}
+.button:is(.button-commercial,.button-information,.button-scheduling,.button-negative,.button-neutral):hover:not(:disabled) {
+  background: color-mix(in srgb, var(--action-fg) 9%, var(--action-bg));
+}
 .button-danger {
   background: #a93232;
   color: white;
@@ -417,11 +432,17 @@ textarea.input {
   width: min(560px, calc(100% - 28px));
   max-height: 88dvh;
   overflow: auto;
+  overscroll-behavior: contain;
   background: white;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: var(--space-panel);
   box-shadow: 0 12px 44px #1d182422;
+}
+.dialog-panel[data-state="open"] { animation: dialog-enter 150ms ease-out both; }
+@keyframes dialog-enter { from { opacity: 0; transform: translate(-50%, calc(-50% + 4px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .dialog-panel[data-state="open"] { animation: none; }
 }
 .search-input {
   display: flex;

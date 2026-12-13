@@ -2,6 +2,18 @@ import { tzOffset, tzScan } from "@date-fns/tz";
 import type { Settings } from "./model";
 export const minute = 60_000;
 const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function labelFormatter(locale: string, options: Intl.DateTimeFormatOptions) {
+  const key = JSON.stringify([locale, options]);
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    if (formatters.size >= 64)
+      formatters.delete(formatters.keys().next().value!);
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
 function parts(value: Date | string | number, zone: string) {
   let formatter = formatters.get(zone);
   if (!formatter) {
@@ -72,7 +84,7 @@ export function timeLabel(
   value: string | number,
   settings: Pick<Settings, "locale" | "timezone" | "timeFormat">,
 ) {
-  return new Intl.DateTimeFormat(settings.locale, {
+  return labelFormatter(settings.locale, {
     timeZone: settings.timezone,
     hour: "numeric",
     minute: "2-digit",
@@ -84,7 +96,7 @@ export function dateLabel(
   settings: Pick<Settings, "locale" | "dateFormat">,
   opts?: Intl.DateTimeFormatOptions,
 ) {
-  return new Intl.DateTimeFormat(settings.locale, {
+  return labelFormatter(settings.locale, {
     timeZone: "UTC",
     ...(opts ?? {
       day: "numeric",

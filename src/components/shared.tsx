@@ -39,9 +39,13 @@ export function Badge({ status }: { status: string }) {
     New: "blue",
     Confirmed: "green",
     Accepted: "green",
+    Approved: "green",
+    "Booking confirmed": "green",
+    "Booking cancelled": "red",
     Completed: "neutral",
     "Under review": "amber",
     "Awaiting response": "purple",
+    "Awaiting reply": "purple",
     Cancelled: "red",
     Declined: "red",
     "Manual review": "amber",
@@ -104,27 +108,29 @@ export function Confirm({
   onClose,
   onConfirm,
   busy,
+  variant = "destructive",
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   onConfirm: () => void;
   busy?: boolean;
+  variant?: "destructive" | "positive";
 }) {
   return (
     <Dialog
       open
       onChange={(open) => {
-        if (!open) onClose();
+        if (!open && !busy) onClose();
       }}
       title={title}
     >
       <div className="muted my-4">{children}</div>
       <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onClose}>
+        <Button variant="outline" onClick={onClose} disabled={busy}>
           Go back
         </Button>
-        <Button variant="destructive" disabled={busy} onClick={onConfirm}>
+        <Button variant={variant} disabled={busy} onClick={onConfirm}>
           {busy ? "Saving…" : title}
         </Button>
       </div>

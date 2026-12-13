@@ -12,7 +12,7 @@ test("mobile record lists, hours, overview and navigation fit at 320 and 390 pix
       const list = page.locator(".mobile-record-list");
       await expect(list.getByLabel("Sort by")).toBeVisible();
       await expect(
-        list.getByRole("link", { name: /^(Open|Edit) / }).first(),
+        list.getByRole("link", { name: /^(Manage enquiry|View booking|Open|Edit) / }).first(),
       ).toBeVisible();
       expect(await list.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(
         0,

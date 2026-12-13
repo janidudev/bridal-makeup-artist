@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AdminPrefetchLink as Link } from "./prefetch";
 import { Ellipsis } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -41,7 +41,7 @@ export function CalendarEventMenu({
         align="end"
         className="w-44 motion-reduce:animate-none"
       >
-        <DropdownMenuItem onSelect={onOpen}>View details</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onOpen}>{confirmed ? "View booking" : "View appointment"}</DropdownMenuItem>
         {confirmed && (
           <>
             <DropdownMenuItem asChild>

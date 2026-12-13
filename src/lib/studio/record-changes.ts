@@ -1,9 +1,9 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import type { TransactionSql } from "postgres";
-import { bookingEmail } from "@/lib/email";
+import { appointmentEmail, type AppointmentEmailEvent } from "@/lib/email";
 import type { Appointment, Workspace } from "@/lib/model";
-import { dateLabel, dayOf, timeLabel } from "@/lib/time";
+import { environment } from "@/lib/backend/config";
 
 export async function recordResourceChanges(
   tx: TransactionSql,
@@ -48,18 +48,13 @@ export async function enqueueAppointmentEmails(
     const event = emailEvent(item, old);
     if (!event) continue;
     const customer = customers.get(item.customerId);
-    const scheduled =
-      item.start && event !== "Enquiry received" && event !== "Enquiry declined"
-        ? dateLabel(dayOf(item.start, settings.timezone), settings) +
-          " at " +
-          timeLabel(item.start, settings)
-        : undefined;
     const note =
       event === "Additional information requested" ||
-      event === "Alternative proposed"
+      event === "Alternative proposed" ||
+      (item.activity.at(-1)?.label === event &&
+        ["Enquiry approved", "Enquiry declined", "Enquiry cancelled"].includes(event))
         ? item.activity.at(-1)?.note
         : undefined;
-    const details = [scheduled, note].filter(Boolean).join("\n\n");
     const activityId = item.activity.at(-1)?.id ?? item.id;
     const toOwner = [
       "Enquiry received",
@@ -71,40 +66,36 @@ export async function enqueueAppointmentEmails(
       {
         role: "customer",
         address: customer?.email,
-        name: customer?.name,
-        send: Boolean(item.enquiryId || old || event !== "Booking confirmed"),
+        send: true,
       },
       {
         role: "owner",
         address: settings.email,
-        name: settings.artist,
         send: toOwner,
       },
     ];
     for (const recipient of recipients) {
       if (!recipient.send || !recipient.address) continue;
-      const template = bookingEmail(
+      const template = appointmentEmail(
         event,
-        recipient.name || "there",
-        item.reference,
-        settings.name,
-        details,
+        item,
+        settings,
+        customer?.name ?? "",
+        {
+          previous: old,
+          origin: process.env.APP_ORIGIN ? environment.origin : undefined,
+          message: note,
+          owner: recipient.role === "owner",
+        },
       );
-      const text =
-        recipient.role === "owner"
-          ? [template.subject, customer?.name, details, settings.name]
-              .filter(Boolean)
-              .join("\n\n")
-          : template.text;
       jobs.push({
         id: crypto.randomUUID(),
         event_key: [item.id, activityId, event, recipient.role].join(":"),
         payload: {
+          ...template,
           to: recipient.address,
-          subject: template.subject,
-          text,
-          business: settings.name,
-          replyTo: recipient.role === "customer" ? settings.email : undefined,
+          replyTo:
+            recipient.role === "customer" ? template.replyTo : customer?.email,
         },
       });
     }
@@ -119,14 +110,16 @@ export async function enqueueAppointmentEmails(
 function emailEvent(
   item: Appointment,
   old?: Appointment,
-): Parameters<typeof bookingEmail>[0] | undefined {
+): AppointmentEmailEvent | undefined {
   if (!old) {
     if (item.status === "New") return "Enquiry received";
     if (item.status === "Confirmed") return "Booking confirmed";
     return;
   }
   if (item.status === "Cancelled" && old.status !== item.status)
-    return "Booking cancelled";
+    return item.enquiryId || old.status === "Confirmed" ? "Booking cancelled" : "Enquiry cancelled";
+  if (item.status === "Approved" && old.status !== item.status)
+    return "Enquiry approved";
   if (item.status === "Declined" && old.status !== item.status)
     return "Enquiry declined";
   if (item.status === "Confirmed" && item.start !== old.start)

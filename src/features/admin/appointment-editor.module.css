@@ -48,3 +48,81 @@
     }
   }
 }
+.timeline { padding-left: 3px; }
+.timelineEntry {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  position: relative;
+  padding-bottom: 16px;
+}
+.timelineEntry:last-child { padding-bottom: 0; }
+.timelineEntry:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset: 32px auto 0 15px;
+  border-left: 1px solid var(--line);
+}
+.timelineIcon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.management { grid-column: 1 / -1; scroll-margin-top: 80px; }
+.managementBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 1fr);
+  gap: clamp(16px, 3vw, 36px);
+}
+.managementFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  align-self: start;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.managementControls, .managementPrimary { display: grid; align-content: start; gap: 8px; }
+.managementOptions, .managementNegative { display: flex; flex-wrap: wrap; gap: 8px; }
+.managementNegative { border-top: 1px solid var(--line); padding-top: 10px; }
+.managementAction:global(.button) {
+  min-height: 44px;
+  max-width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+  white-space: normal;
+  touch-action: manipulation;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.managementAction:global(.button):active:not(:disabled) { opacity: 0.82; }
+.managementPrimary > :global(.button) { min-height: 48px; }
+.managementDetails > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  border-radius: 6px;
+  width: fit-content;
+}
+.managementDetails > summary::-webkit-details-marker { display: none; }
+.managementDetails > summary:focus-visible { outline: 2px solid var(--action); outline-offset: 4px; }
+.managementDetails > summary svg { transition: transform 140ms ease; }
+.managementDetails[open] > summary svg { transform: rotate(180deg); }
+.managementDetails[open] > div, .managementStatus > *, .timelineEntry {
+  animation: management-appear 150ms ease-out both;
+}
+@keyframes management-appear { from { opacity: 0; transform: translateY(-2px); } }
+@media (max-width: 760px) {
+  .managementBody { grid-template-columns: minmax(0, 1fr); }
+  .managementOptions > :global(.button), .managementNegative > :global(.button) { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .managementDetails > summary svg, .managementAction:global(.button) { transition: none; }
+  .managementDetails[open] > div, .managementStatus > *, .timelineEntry { animation: none; }
+}

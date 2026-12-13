@@ -275,7 +275,7 @@ export function acceptEnquiry(workspace: Workspace, item: Appointment) {
     );
     if (existing) return existing;
   }
-  if (!current || ["Accepted", "Declined"].includes(current.status))
+  if (!current || ["Accepted", "Declined", "Cancelled"].includes(current.status))
     throw new DomainError("This enquiry is closed.");
   if (current.quote?.versions.length) {
     if (paymentSummary(current.quote).depositRemaining > 0)
@@ -341,7 +341,7 @@ export function saveBooking(workspace: Workspace, item: Appointment) {
 }
 export function holdEnquiry(workspace: Workspace, item: Appointment) {
   const old = workspace.enquiries.find((row) => row.id === item.id);
-  if (!old || ["Accepted", "Declined"].includes(old.status))
+  if (!old || ["Accepted", "Declined", "Cancelled"].includes(old.status))
     throw new DomainError("This enquiry is closed.");
   checkSchedule(workspace, item, item.id);
   Object.assign(old, item, {

@@ -14,25 +14,32 @@ import {
   type ReactNode,
 } from "react";
 import { leaveOwnerSession } from "./sign-out";
+import { watchQueryConsumption } from "./query-profile";
 import { ApiError } from "./http-client";
 
 export const STUDIO_CHANGES = "studio-query-changes";
 const topics = [
   "bookings",
   "enquiries",
+  "quotes",
   "customers",
   "notifications",
   "settings",
   "services",
   "website",
   "blocks",
+  "appointment-activity",
 ] as const;
 export type StudioTopic = (typeof topics)[number];
-export function publishStudioChanges(changed: StudioTopic[]) {
+export function publishStudioChanges(
+  changed: StudioTopic[],
+  { otherTabsOnly = false } = {},
+) {
   if (!changed.length) return;
-  window.dispatchEvent(
-    new CustomEvent("studio-resources-changed", { detail: changed }),
-  );
+  if (!otherTabsOnly)
+    window.dispatchEvent(
+      new CustomEvent("studio-resources-changed", { detail: changed }),
+    );
   if (typeof BroadcastChannel !== "undefined") {
     const channel = new BroadcastChannel(STUDIO_CHANGES);
     channel.postMessage(changed);
@@ -75,6 +82,10 @@ export function StudioQueryProvider({
   mode: "demo" | "neon";
 }) {
   const [client] = useState(makeQueryClient);
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_STUDIO_RENDER_PROFILE === "1")
+      return watchQueryConsumption(client);
+  }, [client]);
   useEffect(() => {
     const channel =
       typeof BroadcastChannel === "undefined"
@@ -133,7 +144,10 @@ export function StudioQueryProvider({
         admin.add("search");
       void client.invalidateQueries({
         predicate: (query) =>
-          query.queryKey[0] === "admin" && admin.has(String(query.queryKey[2])),
+          query.queryKey[0] === "admin" &&
+          (admin.has(String(query.queryKey[2])) ||
+            (changed.includes("appointment-activity") &&
+              query.queryKey[3] === "detail")),
       });
     };
     const onResourceChange = (event: Event) => {

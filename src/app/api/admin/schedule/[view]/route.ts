@@ -5,6 +5,7 @@ import { artist } from "@/lib/backend/server";
 import {
   readBookingCounts,
   readDashboard,
+  readNextCalendarOpening,
   readScheduleWindow,
 } from "@/lib/studio/schedule-reads";
 import { addDays } from "@/lib/time";
@@ -28,6 +29,17 @@ export async function GET(
         month.parse(search.get("month")),
       );
       return json(workspace);
+    }
+    if (view === "opening") {
+      const { after, duration, snap } = z
+        .object({
+          after: z.coerce.number().int().min(0).max(8_640_000_000_000_000),
+          duration: z.coerce.number().int().min(1).max(1440),
+          snap: z.coerce.number().int().min(1).max(120),
+        })
+        .parse(Object.fromEntries(search));
+      if (after > Date.now() + 730 * 86_400_000) return json(null);
+      return json(await readNextCalendarOpening(after, duration, snap));
     }
     if (view === "counts") {
       const from = day.parse(search.get("from"));

@@ -34,13 +34,14 @@ export async function POST(request: Request, { params }: Context) {
         "Use the private quote link to record the bride’s response.",
       );
     const saved = await executeQuote((await params).id, command);
-    after(async () => {
-      try {
-        await dispatchDueEmails();
-      } catch {
-        console.warn("Quote email remains in the outbox for recovery.");
-      }
-    });
+    if (command.action === "share" || command.action === "confirm")
+      after(async () => {
+        try {
+          await dispatchDueEmails();
+        } catch {
+          console.warn("Quote email remains in the outbox for recovery.");
+        }
+      });
     return json(saved);
   } catch (error) {
     return respondError(error);

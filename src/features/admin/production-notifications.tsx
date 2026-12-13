@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AdminPrefetchLink } from "./prefetch";
 import { useState } from "react";
 import { Empty, ErrorText, Loading, PageHeader } from "@/components/shared";
 import { Button } from "@/components/ui/button";
@@ -17,7 +17,12 @@ export function ProductionNotifications() {
   const { data: shell } = useAdminShell();
   const { data: summary } = useNotificationSummary();
   const { query, mutation } = useNotificationList(page, unread);
-  const rows = query.data?.rows ?? [];
+  // Optimism is an overlay. A failed write cannot restore an older fetched page.
+  const rows = (query.data?.rows ?? []).map((row) =>
+    mutation.isPending && (!mutation.variables || mutation.variables === row.id)
+      ? { ...row, read: true }
+      : row,
+  );
   const pageCount = Math.max(1, Math.ceil((query.data?.total ?? 0) / 25));
   const previousPage = Math.min(page - 1, pageCount);
   const canMarkAll =
@@ -70,13 +75,13 @@ export function ProductionNotifications() {
               className="flex flex-wrap items-center justify-between gap-3 border-b border-border last:border-0 p-4"
             >
               <div>
-                <Link
+                <AdminPrefetchLink
                   href={row.href}
                   onClick={() => !row.read && mark(row.id)}
                   className="strong hover:underline"
                 >
                   {row.title}
-                </Link>
+                </AdminPrefetchLink>
                 <p>{row.message}</p>
                 {shell && (
                   <p className="muted small">

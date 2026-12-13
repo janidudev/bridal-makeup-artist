@@ -1,13 +1,19 @@
 "use client";
-import { useState } from "react";
-import Link from "next/link";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import { AdminPrefetchLink as Link } from "./prefetch";
 import { Dialog as Primitive } from "radix-ui";
 import { ArrowRight, Mail, Phone, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, ErrorText, Field, Input } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { commit } from "@/lib/repository";
+import { api } from "@/lib/http-client";
+import { publishStudioChanges } from "@/lib/query-provider";
+import { useOwnerScope, useSaveConfiguration } from "./server-state";
+import { configurationQuery } from "./configuration-query";
+import { useQuery } from "@tanstack/react-query";
+import { commit, markLegacyWorkspaceStale } from "@/lib/repository";
 import {
   estimateLabel,
   minutesOf,
@@ -28,7 +34,17 @@ import {
   timeLabel,
 } from "@/lib/time";
 import { eventLabels, type StudioEvent } from "./calendar-data";
-import { AppointmentEditor } from "./appointments";
+const AppointmentEditor = dynamic(
+  () => import("./appointments").then((module) => module.AppointmentEditor),
+  {
+    ssr: false,
+    loading: () => (
+      <p className="p-4" role="status">
+        Loading booking form…
+      </p>
+    ),
+  },
+);
 import { commitBookingChange, previewBookingChange } from "./calendar-booking";
 import type { EventCalendarProposedUpdate } from "@/components/reui/event-calendar/event-calendar-types";
 
@@ -43,6 +59,13 @@ export function CalendarSettings({
   onSave: (prefs: CalendarPreferences) => void;
   onClose: () => void;
 }) {
+  const owner = useOwnerScope();
+  const configuration = useQuery({
+    ...configurationQuery(owner, "settings"),
+    enabled: Boolean(owner),
+    staleTime: 0,
+  });
+  const save = useSaveConfiguration("settings");
   const [values, setValues] = useState(prefs);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -72,9 +95,19 @@ export function CalendarSettings({
           setBusy(true);
           setError("");
           try {
-            await commit((workspace) => {
-              workspace.settings.calendar = values;
-            });
+            if (owner) {
+              if (!configuration.data)
+                throw new Error("Calendar settings are still loading.");
+              await save.mutateAsync({
+                page: "settings",
+                revision: configuration.data.revision,
+                settings: { calendar: values },
+              });
+            } else {
+              await commit((workspace) => {
+                workspace.settings.calendar = values;
+              });
+            }
             toast.success("Calendar settings saved");
             onSave(values);
           } catch (err) {
@@ -268,7 +301,6 @@ export function SlotActions({
   check,
   checkBlock,
   nextOpening,
-  findingOpening,
   onBlock,
   onBook,
   onClose,
@@ -277,8 +309,10 @@ export function SlotActions({
   settings: Settings;
   check: (start: number, end: number) => string | undefined;
   checkBlock: (start: number, end: number) => string | undefined;
-  nextOpening: (after: number) => SelectedRange | undefined;
-  findingOpening?: boolean;
+  nextOpening: (
+    after: number,
+    signal: AbortSignal,
+  ) => Promise<SelectedRange | null>;
   onBlock: (range: SelectedRange) => void;
   onBook: (range: SelectedRange) => void;
   onClose: () => void;
@@ -297,6 +331,10 @@ export function SlotActions({
   const error = check(start, end);
   const blockError = checkBlock(start, end);
   const [noOpening, setNoOpening] = useState(false);
+  const [finding, setFinding] = useState(false);
+  const [openingError, setOpeningError] = useState("");
+  const openingSearch = useRef<AbortController | undefined>(undefined);
+  useEffect(() => () => openingSearch.current?.abort(), []);
   return (
     <Dialog
       open
@@ -313,6 +351,7 @@ export function SlotActions({
           <Field label="Start">
             <Input
               type="datetime-local"
+              disabled={finding}
               value={startAt}
               onChange={(event) => setStartAt(event.target.value)}
             />
@@ -320,12 +359,13 @@ export function SlotActions({
           <Field label="End">
             <Input
               type="datetime-local"
+              disabled={finding}
               value={endAt}
               onChange={(event) => setEndAt(event.target.value)}
             />
           </Field>
         </div>
-        <ErrorText>{error || blockError}</ErrorText>
+        <ErrorText>{openingError || error || blockError}</ErrorText>
         {noOpening && (
           <p role="status">
             No eligible opening was found within the booking horizon.
@@ -335,19 +375,37 @@ export function SlotActions({
           <Button
             variant="outline"
             className="justify-self-start"
-            disabled={findingOpening}
-            onClick={() => {
-              const range = nextOpening(
-                Number.isFinite(start) ? start : selected.start,
-              );
-              setNoOpening(!range);
-              if (range) {
-                setStartAt(local(range.start));
-                setEndAt(local(range.end));
+            disabled={finding}
+            onClick={async () => {
+              openingSearch.current?.abort();
+              const controller = new AbortController();
+              openingSearch.current = controller;
+              setOpeningError("");
+              setFinding(true);
+              try {
+                const range = await nextOpening(
+                  Number.isFinite(start) ? start : selected.start,
+                  controller.signal,
+                );
+                if (controller.signal.aborted) return;
+                setNoOpening(!range);
+                if (range) {
+                  setStartAt(local(range.start));
+                  setEndAt(local(range.end));
+                }
+              } catch (error) {
+                if (!controller.signal.aborted)
+                  setOpeningError(
+                    error instanceof Error
+                      ? error.message
+                      : "Unable to find an opening.",
+                  );
+              } finally {
+                if (!controller.signal.aborted) setFinding(false);
               }
             }}
           >
-            Next available time
+            {finding ? "Finding an opening…" : "Next available time"}
           </Button>
         )}
         <p className="muted small">
@@ -374,11 +432,13 @@ export function SlotActions({
 export function CalendarBookingDrawer({
   workspace,
   range,
+  scheduleRange,
   copy,
   onClose,
 }: {
   workspace: Workspace;
   range: SelectedRange;
+  scheduleRange?: { from: string; to: string };
   copy?: Appointment;
   onClose: () => void;
 }) {
@@ -429,6 +489,7 @@ export function CalendarBookingDrawer({
             <AppointmentEditor
               workspace={workspace}
               kind="bookings"
+              scheduleRange={scheduleRange}
               calendar={{
                 day,
                 start: new Date(range.start).toISOString(),
@@ -463,6 +524,7 @@ export function BookingChangeDialog({
   update: EventCalendarProposedUpdate<StudioEvent>;
   onClose: () => void;
 }) {
+  const owner = useOwnerScope();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const settings = workspace.settings;
@@ -489,7 +551,29 @@ export function BookingChangeDialog({
           setBusy(true);
           setError("");
           try {
-            await commit((latest) => commitBookingChange(latest, update));
+            const item = update.event.data?.appointment;
+            if (owner && item) {
+              await api(
+                "/api/admin/appointments/bookings/" +
+                  encodeURIComponent(item.id),
+                {
+                  method: "POST",
+                  body: JSON.stringify({
+                    action: "move",
+                    start: update.start.toISOString(),
+                    end: update.end.toISOString(),
+                    originalStart: item.start,
+                    originalReadyBy: item.readyBy,
+                    originalMinutes: minutesOf(item),
+                    resize: !moving,
+                  }),
+                },
+              );
+              markLegacyWorkspaceStale();
+              publishStudioChanges(["bookings", "customers", "notifications"]);
+            } else {
+              await commit((latest) => commitBookingChange(latest, update));
+            }
             toast.success(
               moving ? "Booking rescheduled" : "Booking duration updated",
             );
@@ -733,9 +817,9 @@ export function AppointmentSheet({
             )}
           </div>
           <footer>
-            <Button asChild>
+            <Button asChild variant="positive">
               <Link href={href}>
-                {enquiry ? "Open enquiry" : "Open booking"} <ArrowRight />
+                {enquiry ? "Manage enquiry" : "View booking"} <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
             {!enquiry && (
@@ -745,13 +829,13 @@ export function AppointmentSheet({
             )}
             {!enquiry && item.status === "Confirmed" && (
               <>
-                <Button variant="outline" asChild>
+                <Button variant="scheduling" asChild>
                   <Link href={href + "#appointment"}>Edit or reschedule</Link>
                 </Button>
                 <Button variant="outline" asChild>
                   <Link href={href + "?action=complete"}>Mark completed</Link>
                 </Button>
-                <Button variant="outline" asChild>
+                <Button variant="neutral" asChild>
                   <Link href={href + "?action=cancel"}>Cancel booking</Link>
                 </Button>
               </>

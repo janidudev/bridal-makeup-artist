@@ -22,6 +22,23 @@ import {
 } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { useSaveConfiguration } from "./server-state";
+
+const currencies = [
+  ["LKR", "Sri Lankan rupee"],
+  ["AUD", "Australian dollar"],
+  ["USD", "US dollar"],
+  ["GBP", "British pound"],
+  ["EUR", "Euro"],
+  ["INR", "Indian rupee"],
+  ["AED", "UAE dirham"],
+  ["SGD", "Singapore dollar"],
+  ["MYR", "Malaysian ringgit"],
+  ["NZD", "New Zealand dollar"],
+  ["CAD", "Canadian dollar"],
+  ["QAR", "Qatari riyal"],
+  ["SAR", "Saudi riyal"],
+  ["MVR", "Maldivian rufiyaa"],
+] as const;
 import { readPhoto } from "@/lib/commands";
 import {
   uid,
@@ -427,23 +444,33 @@ export function SettingsPage({
                   [
                     { key: "timezone", label: "Time zone" },
                     { key: "locale", label: "Language and region" },
-                    { key: "currency", label: "Currency code" },
                   ] as const
                 ).map(({ key, label }) => (
                   <Field label={label} key={key}>
                     <Input
                       value={draft[key]}
-                      onChange={(e) =>
-                        change({
-                          [key]:
-                            key === "currency"
-                              ? e.target.value.toUpperCase()
-                              : e.target.value,
-                        })
-                      }
+                      onChange={(e) => change({ [key]: e.target.value })}
                     />
                   </Field>
                 ))}
+                <Field
+                  label="Currency"
+                  hint="Changing the currency does not convert prices. Update service prices afterwards."
+                >
+                  <select
+                    value={draft.currency}
+                    onChange={(e) => change({ currency: e.target.value })}
+                  >
+                    {(currencies.some(([code]) => code === draft.currency)
+                      ? currencies
+                      : [[draft.currency, draft.currency] as const, ...currencies]
+                    ).map(([code, name]) => (
+                      <option value={code} key={code}>
+                        {code} · {name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
                 <Field label="Time format">
                   <select
                     value={draft.timeFormat}

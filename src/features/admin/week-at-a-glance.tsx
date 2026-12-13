@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { AdminPrefetchLink as Link } from "./prefetch";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";

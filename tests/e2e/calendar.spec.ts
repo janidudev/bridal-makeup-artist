@@ -633,3 +633,57 @@ test("paints nonstandard travel minutes on the same axis as the slot hint", asyn
   ).toHaveCount(0);
 });
 
+test("Calendar releases a visible hold at its expiry without navigating", async ({
+  page,
+}) => {
+  await page.addInitScript((base) => {
+    const virtualNow = () => base + Math.floor(performance.now());
+    window.Date = new Proxy(window.Date, {
+      get(target, key, receiver) {
+        return key === "now" ? virtualNow : Reflect.get(target, key, receiver);
+      },
+      construct(target, args, newTarget) {
+        return Reflect.construct(
+          target,
+          args.length ? args : [virtualNow()],
+          newTarget,
+        );
+      },
+    });
+  }, fixed);
+  await page.goto("/login");
+  const workspace = seed(fixed);
+  Object.assign(workspace.enquiries[0], {
+    day: date,
+    start: "2030-07-16T05:30:00.000Z",
+    location: "Salon",
+    holdUntil: new Date(fixed + 6500).toISOString(),
+  });
+  await page.evaluate(
+    (value) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open("lumiere-booking-demo-v1", 1);
+        request.onupgradeneeded = () =>
+          request.result.createObjectStore("workspace");
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const transaction = request.result.transaction(
+            "workspace",
+            "readwrite",
+          );
+          transaction.objectStore("workspace").put(value, "main");
+          transaction.oncomplete = () => {
+            request.result.close();
+            resolve();
+          };
+          transaction.onerror = () => reject(transaction.error);
+        };
+      }),
+    workspace,
+  );
+  await page.goto("/admin/calendar?day=" + date);
+  const hold = page.locator('.studio-event-chip[data-kind="hold"]');
+  await expect(hold).toHaveCount(1);
+  await expect(hold).toHaveCount(0, { timeout: 9500 });
+  await expect(page.locator(views)).toHaveAttribute("data-view", "day");
+});

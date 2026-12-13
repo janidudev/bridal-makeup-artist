@@ -103,6 +103,7 @@ const keys = {
     "locale",
     "timeFormat",
     "dateFormat",
+    "calendar",
     "notify",
   ],
   availability: [

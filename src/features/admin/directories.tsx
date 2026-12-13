@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Link from "next/link";
+import { AdminPrefetchLink as Link } from "./prefetch";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -351,7 +351,7 @@ export function CustomerEditor({
             </Link>
           </Button>
         )}
-        <Button disabled={busy} onClick={() => save()}>
+        <Button variant="positive" disabled={busy} onClick={() => save()}>
           Save customer
         </Button>
       </PageHeader>
@@ -680,7 +680,7 @@ export function ServiceEditor({
         title={item?.name ?? "Add service"}
         description="Set the appointment details and how pricing appears publicly."
       >
-        <Button disabled={busy} onClick={save}>
+        <Button variant="positive" disabled={busy} onClick={save}>
           Save service
         </Button>
       </PageHeader>

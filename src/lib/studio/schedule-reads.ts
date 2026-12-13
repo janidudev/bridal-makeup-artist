@@ -1,4 +1,7 @@
 import "server-only";
+import { findCalendarOpening } from "@/features/admin/calendar-data";
+import { timetable } from "@/lib/schedule";
+import { addDays, dayOf, minute } from "@/lib/time";
 import {
   type DashboardData,
   calendarWindow,
@@ -7,7 +10,7 @@ import { initialWorkspace } from "@/lib/backend/repository";
 import { sql } from "@/lib/backend/server";
 import type { Workspace } from "@/lib/model";
 
-export async function readScheduleWindow(month?: string) {
+export async function readScheduleWindow(month?: string, editor = false) {
   const db = sql();
   const calendar = month ? calendarWindow(month) : undefined;
   const [row] = await db<
@@ -39,10 +42,12 @@ export async function readScheduleWindow(month?: string) {
     ), scheduled as not materialized (
       select id, starts_at from studio.appointments
       where status in ('Confirmed','Completed') or
-        (hold_until>now() and status not in ('Accepted','Declined'))
+        (hold_until>now() and status not in ('Accepted','Declined','Cancelled'))
     ), ids as (
       select id from studio.appointments,bounds
         where starts_at>=starts and starts_at<finishes
+          and (not ${editor} or status in ('Confirmed','Completed')
+            or (hold_until>now() and status not in ('Accepted','Declined','Cancelled')))
       union
       select appointment_id from studio.reservations,bounds
         where during && tstzrange(starts,finishes,'[)') and (expires_at is null or expires_at>now())
@@ -62,7 +67,12 @@ export async function readScheduleWindow(month?: string) {
       ) recent
     ), selected as (
       select a.kind,a.customer_id,a.position,
-        case when ${Boolean(calendar)} then a.data - 'photos' else a.data - 'photos' - 'activity' end as data
+        case when ${editor}
+          then a.data - 'photos' - 'quote' - 'activity' - 'notes' - 'requirements'
+          when ${Boolean(calendar)}
+          then a.data - 'photos' - 'quote'
+          else a.data - 'photos' - 'quote' - 'activity'
+        end as data
       from ids join studio.appointments a using(id)
     )
     select settings, to_char(day_from,'YYYY-MM-DD') as "from",
@@ -70,7 +80,7 @@ export async function readScheduleWindow(month?: string) {
       coalesce((select jsonb_agg(data order by position) from selected where kind='bookings'),'[]') as bookings,
       coalesce((select jsonb_agg(data order by position) from selected where kind='enquiries'),'[]') as enquiries,
       coalesce((select jsonb_agg(c.data-'preferences'-'requirements'-'notes') from studio.customers c
-        where c.id in (select customer_id from selected)),'[]') as customers,
+        where not ${editor} and c.id in (select customer_id from selected)),'[]') as customers,
       coalesce((select jsonb_agg(data) from studio.blocks
         where during && tstzrange(starts,finishes,'[)')),'[]') as blocks
     from bounds`;
@@ -123,4 +133,37 @@ export async function readBookingCounts(from: string, to: string) {
       and data->>'day'>=${from} and data->>'day'<=${to}
     group by 1`;
   return Object.fromEntries(rows.map(({ day, total }) => [day, total]));
+}
+
+export async function readNextCalendarOpening(
+  after: number,
+  duration: number,
+  snap: number,
+) {
+  const now = Date.now();
+  const { workspace } = await readScheduleWindow(undefined, true);
+  const { timezone, horizonDays } = workspace.settings;
+  const first = dayOf(Math.max(now, after), timezone);
+  const last = addDays(dayOf(now, timezone), horizonDays);
+  let month = "";
+  let active = workspace;
+  let segments: ReturnType<typeof timetable>["segments"] = [];
+  for (let day = first; day <= last; day = addDays(day, 1)) {
+    if (day.slice(0, 7) !== month) {
+      month = day.slice(0, 7);
+      active = (await readScheduleWindow(month, true)).workspace;
+      segments = timetable(active, now).segments;
+    }
+    const opening = findCalendarOpening(
+      active,
+      day,
+      after,
+      duration * minute,
+      snap,
+      now,
+      segments,
+    );
+    if (opening) return opening;
+  }
+  return null;
 }

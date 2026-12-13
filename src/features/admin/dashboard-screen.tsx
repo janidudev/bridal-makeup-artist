@@ -1,5 +1,6 @@
 "use client";
 
+import { RenderingProfile } from "@/lib/rendering-profile";
 import { useQuery } from "@tanstack/react-query";
 import { useWorkspace } from "@/lib/repository";
 import { Overview } from "./overview";
@@ -21,5 +22,9 @@ export function DashboardScreen() {
         error={owner ? report.error?.message : demo.error}
       />
     );
-  return <Overview workspace={workspace} dashboard={report.data} />;
+  return (
+    <RenderingProfile id="Overview">
+      <Overview workspace={workspace} dashboard={report.data} />
+    </RenderingProfile>
+  );
 }

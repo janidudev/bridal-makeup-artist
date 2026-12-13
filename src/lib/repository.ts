@@ -118,9 +118,16 @@ type RemoteSnapshot = { workspace: Workspace; revision: number };
 let remote: RemoteSnapshot | undefined;
 let remoteError: string | undefined;
 let remoteFetch: Promise<void> | undefined;
+let remoteStale = false;
 let channelOnline: BroadcastChannel | undefined;
+export function markLegacyWorkspaceStale() {
+  remoteStale = true;
+  onlineChannel()?.postMessage("admin");
+}
+
 function refreshRemote() {
-  if (!remoteFetch)
+  if (!remoteFetch) {
+    remoteStale = false;
     remoteFetch = api<RemoteSnapshot>("/api/workspace")
       .then((data) => {
         if (!remote || remote.revision <= data.revision) remote = data;
@@ -128,6 +135,7 @@ function refreshRemote() {
         emit();
       })
       .catch((error) => {
+        remoteStale = true;
         remoteError =
           error instanceof Error
             ? error.message
@@ -139,6 +147,7 @@ function refreshRemote() {
       .finally(() => {
         remoteFetch = undefined;
       });
+  }
   return remoteFetch;
 }
 function onlineChannel() {
@@ -155,7 +164,7 @@ export function announceEnquiry() {
   publishStudioChanges(["enquiries", "customers", "notifications"]);
 }
 async function remoteCommit<T>(command: (workspace: Workspace) => T) {
-  if (!remote) await refreshRemote();
+  if (remoteStale || !remote) await refreshRemote();
   const base = remote;
   if (!base)
     throw new Error(remoteError ?? "The artist workspace is unavailable.");
@@ -237,9 +246,4 @@ export function useWorkspace(scope: Scope = "admin", enabled = true) {
         error: publicQuery.error?.message,
       }
     : { workspace, error };
-}
-
-export async function reloadWorkspace() {
-  if (isProduction()) await refreshRemote();
-  else await refresh();
 }

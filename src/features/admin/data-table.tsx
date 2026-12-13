@@ -20,9 +20,17 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/shared";
+const mobileTableMedia = "(max-width: 650px)";
+function subscribeTableViewport(onChange: () => void) {
+  const media = window.matchMedia(mobileTableMedia);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+const mobileTableSnapshot = () => window.matchMedia(mobileTableMedia).matches;
+const serverTableSnapshot = () => null;
 
 // Only the features the admin lists use are registered, so the rest of TanStack Table is
 // tree-shaken out of the bundle. (useLegacyTable registered every feature: about 100 KB raw.)
@@ -65,6 +73,11 @@ export function DataTable<T extends { id: string }>({
     setSorting: (sorting: { id: string; desc: boolean }[]) => void;
   };
 }) {
+  const mobile = useSyncExternalStore<boolean | null>(
+    subscribeTableViewport,
+    mobileTableSnapshot,
+    serverTableSnapshot,
+  );
   // TanStack intentionally retains its own table state.
 
   const table = useTable({
@@ -105,76 +118,78 @@ export function DataTable<T extends { id: string }>({
       {controls && <div className="table-tools">{controls}</div>}
       {data.length ? (
         <>
-          <div
-            className={
-              mobileColumns
-                ? "table-scroll record-table-desktop"
-                : "table-scroll"
-            }
-          >
-            <table className="data-table">
-              <thead>
-                {table.getHeaderGroups().map((group) => (
-                  <tr key={group.id}>
-                    {group.headers.map((header) => {
-                      const sorted = header.column.getIsSorted();
-                      return (
-                        <th
-                          key={header.id}
-                          scope="col"
-                          aria-sort={
-                            sorted === "asc"
-                              ? "ascending"
-                              : sorted === "desc"
-                                ? "descending"
-                                : undefined
-                          }
-                        >
-                          {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                            <button
-                              onClick={header.column.getToggleSortingHandler()}
-                            >
-                              {flexRender(
+          {(!mobileColumns || mobile !== true) && (
+            <div
+              className={
+                mobileColumns
+                  ? "table-scroll record-table-desktop"
+                  : "table-scroll"
+              }
+            >
+              <table className="data-table">
+                <thead>
+                  {table.getHeaderGroups().map((group) => (
+                    <tr key={group.id}>
+                      {group.headers.map((header) => {
+                        const sorted = header.column.getIsSorted();
+                        return (
+                          <th
+                            key={header.id}
+                            scope="col"
+                            aria-sort={
+                              sorted === "asc"
+                                ? "ascending"
+                                : sorted === "desc"
+                                  ? "descending"
+                                  : undefined
+                            }
+                          >
+                            {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                              <button
+                                onClick={header.column.getToggleSortingHandler()}
+                              >
+                                {flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext(),
+                                )}
+                                {sorted === "asc" ? (
+                                  <ArrowUp size={12} />
+                                ) : sorted === "desc" ? (
+                                  <ArrowDown size={12} />
+                                ) : (
+                                  <ArrowUpDown size={11} />
+                                )}
+                              </button>
+                            ) : (
+                              flexRender(
                                 header.column.columnDef.header,
                                 header.getContext(),
-                              )}
-                              {sorted === "asc" ? (
-                                <ArrowUp size={12} />
-                              ) : sorted === "desc" ? (
-                                <ArrowDown size={12} />
-                              ) : (
-                                <ArrowUpDown size={11} />
-                              )}
-                            </button>
-                          ) : (
-                            flexRender(
-                              header.column.columnDef.header,
-                              header.getContext(),
-                            )
+                              )
+                            )}
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </thead>
+                <tbody>
+                  {table.getRowModel().rows.map((row) => (
+                    <tr key={row.id}>
+                      {row.getAllCells().map((cell) => (
+                        <td key={cell.id}>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext(),
                           )}
-                        </th>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.map((row) => (
-                  <tr key={row.id}>
-                    {row.getAllCells().map((cell) => (
-                      <td key={cell.id}>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {mobileColumns && (
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {mobileColumns && mobile !== false && (
             <div className="mobile-record-list">
               <label className="mobile-record-sort">
                 <span>Sort by</span>

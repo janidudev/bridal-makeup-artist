@@ -1,4 +1,5 @@
 "use client";
+import { memo } from "react";
 import {
   Area,
   CartesianGrid,
@@ -9,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 
-export function BookingChart({
+export const BookingChart = memo(function BookingChart({
   data,
 }: {
   data: { label: string; count: number }[];
@@ -82,4 +83,4 @@ export function BookingChart({
       </ResponsiveContainer>
     </div>
   );
-}
+});

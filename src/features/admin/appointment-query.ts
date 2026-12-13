@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import { api } from "@/lib/http-client";
-import type { Appointment, Settings } from "@/lib/model";
+import type { Appointment, Customer, Settings, Workspace } from "@/lib/model";
 
 export const appointmentParams = z.object({
   search: z.string().max(100),
@@ -10,6 +10,7 @@ export const appointmentParams = z.object({
     "New",
     "Under review",
     "Awaiting response",
+    "Approved",
     "Accepted",
     "Declined",
     "Closed",
@@ -95,5 +96,47 @@ export function appointmentListQuery(
     staleTime: 30_000,
     gcTime: 15 * 60_000,
     placeholderData: keepPreviousData,
+  });
+}
+
+export type AppointmentDetail = {
+  from: string;
+  to: string;
+  item: Appointment | null;
+  emailActivity?: Record<string, string>;
+  workspace: Workspace;
+};
+
+export function appointmentDetailQuery(
+  owner: string,
+  kind: AppointmentKind,
+  id: string,
+  day = "",
+  customer = "",
+) {
+  const params = new URLSearchParams({ day, customer });
+  return queryOptions({
+    queryKey: ["admin", owner, kind, "detail", id, day, customer] as const,
+    queryFn: ({ signal }) =>
+      api<AppointmentDetail>(
+        `/api/admin/appointments/${kind}/${encodeURIComponent(id)}?${params}`,
+        { signal },
+      ),
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
+  });
+}
+
+export type CustomerOption = Pick<Customer, "id" | "name" | "email" | "phone">;
+export function bookingCustomersQuery(owner: string, search: string) {
+  return queryOptions({
+    queryKey: ["admin", owner, "customers", "booking-options", search] as const,
+    queryFn: ({ signal }) =>
+      api<CustomerOption[]>(
+        "/api/admin/appointments/customers?search=" +
+          encodeURIComponent(search),
+        { signal },
+      ),
+    staleTime: 30_000,
   });
 }

@@ -14,9 +14,10 @@ async function submit(
 ) {
   await page.goto("/book");
   if (mode !== "group") await page.getByRole("radio", { name: "Special occasion" }).check();
+  await page.getByText("Enter a date directly", { exact: true }).click();
   await inputDate(page).fill(eventDay);
   if (mode === "group")
-    await page.getByLabel("What time do you need to be ready?").fill("13:00");
+    await page.getByLabel("What time do you need to be ready?").selectOption("13:00");
   await continueStep(page);
   if (mode === "group") {
     await page
@@ -65,14 +66,19 @@ test("salon enquiry updates a second tab, confirms, appears in history and relea
   ).toBeVisible();
   await submit(page, "Ari Carter", "salon");
   await artist.getByRole("link", { name: "Ari Carter", exact: true }).click();
-  await artist.getByText("More enquiry actions", { exact: true }).click();
-  await artist.getByRole("button", { name: "Hold slot", exact: true }).click();
+  await artist.getByText("More actions", { exact: true }).click();
+  await artist.getByRole("button", { name: "Reserve time temporarily", exact: true }).click();
   await expect(
-    artist.getByText("Temporary hold placed", { exact: true }).first(),
+    artist.getByText("Time reserved temporarily", { exact: true }).first(),
   ).toBeVisible();
+  const management = artist.getByRole("region", { name: "Manage enquiry" });
+  await management.getByRole("button", { name: "Release temporary reservation" }).click();
+  await expect(management.getByRole("button", { name: "Reserve time temporarily" })).toBeVisible();
+  await management.getByRole("button", { name: "Reserve time temporarily" }).click();
   await artist
     .getByRole("button", { name: "Confirm booking", exact: true })
     .click();
+  await artist.getByRole("dialog", { name: "Confirm booking" }).getByRole("button", { name: "Confirm booking", exact: true }).click();
   await expect(artist).toHaveURL(/admin\/bookings\//, { timeout: 15_000 });
   await expect(
     artist.getByText("Confirmed", { exact: true }).first(),
@@ -103,22 +109,22 @@ test("mobile enquiry can propose an alternative and record a reply", async ({
   await submit(page, "Jo Ellis", "mobile");
   await page.goto("/admin/enquiries");
   await page.getByRole("link", { name: "Jo Ellis", exact: true }).click();
+  await page.getByText("More actions", { exact: true }).click();
   await page
-    .getByRole("button", { name: "Suggest another time", exact: true })
+    .getByRole("button", { name: "Suggest another date or time", exact: true })
     .click();
   await page
-    .getByLabel("Message or call summary")
+    .getByLabel("Message to customer")
     .fill("Confirm the agreed travel and venue details.");
-  await page.getByRole("button", { name: "Save activity" }).click();
+  await page.getByRole("button", { name: "Send suggestion" }).click();
   await expect(
-    page.getByText("Awaiting response", { exact: true }),
+    page.getByText("Awaiting reply", { exact: true }),
   ).toBeVisible();
-  await page.getByText("More enquiry actions", { exact: true }).click();
-  await page.getByRole("button", { name: "Record customer reply" }).click();
+  await page.getByRole("button", { name: "Add customer reply" }).click();
   await page
-    .getByLabel("Message or call summary")
+    .getByRole("textbox", { name: "Customer reply", exact: true })
     .fill("Client confirmed by phone.");
-  await page.getByRole("button", { name: "Save activity" }).click();
+  await page.getByRole("button", { name: "Save to activity" }).click();
   await expect(
     page.locator("p").getByText("Client confirmed by phone.", { exact: true }),
   ).toBeVisible();
@@ -132,6 +138,37 @@ test("mobile enquiry can propose an alternative and record a reply", async ({
   await expect(
     page.getByText("Declined", { exact: true }).first(),
   ).toBeVisible();
+});
+test("approval and cancellation remain separate from booking on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await submit(page, "Robin Hart", "salon");
+  await page.goto("/admin/enquiries");
+  await page.getByRole("link", { name: "Robin Hart", exact: true }).click();
+  const manage = page.getByRole("region", { name: "Manage enquiry" });
+  const approval = manage.getByRole("button", { name: "Approve enquiry" });
+  await expect(approval).toBeVisible();
+  await expect(manage.getByRole("button", { name: "Add internal note" })).toBeHidden();
+  await manage.screenshot({ path: test.info().outputPath("new-enquiry-panel-mobile.png") });
+  await approval.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Approve enquiry" });
+  await expect(dialog).toContainText("date stays unconfirmed");
+  await dialog.getByLabel("Message to customer").fill("I can prepare your quotation.");
+  await dialog.getByRole("button", { name: "Approve enquiry" }).click();
+  await expect(manage.getByText("Approved", { exact: true })).toBeVisible();
+  await expect(manage.getByRole("link", { name: "View confirmed booking" })).toHaveCount(0);
+  const save = page.getByRole("button", { name: "Save changes" });
+  await expect(save).toBeDisabled();
+  await page.getByLabel("Customer notes", { exact: true }).fill("Customer will send a reference photo.");
+  await expect(save).toBeEnabled();
+  await expect(manage.getByRole("button", { name: "Create quotation" })).toBeDisabled();
+  await save.click();
+  await expect(manage.getByRole("button", { name: "Create quotation" })).toBeEnabled();
+  await page.screenshot({ path: test.info().outputPath("approved-enquiry-mobile.png"), fullPage: true });
+  await manage.getByRole("button", { name: "Cancel enquiry" }).click();
+  await page.getByRole("dialog", { name: "Cancel enquiry" }).getByRole("button", { name: "Cancel enquiry" }).click();
+  await expect(manage.getByText("Cancelled", { exact: true })).toBeVisible();
+  await expect(manage.getByRole("button", { name: "Approve enquiry" })).toHaveCount(0);
 });
 test("bridal group enquiry works on a phone-sized viewport", async ({
   page,
@@ -311,22 +348,50 @@ test("one bridal party quote confirms one wedding and keeps the balance due", as
 }) => {
   await submit(page, "Quote Bride", "group");
   const owner = await context.newPage();
+  const quoteWarnings: string[] = [];
+  owner.on("console", (message) => {
+    if (message.type() === "error" && message.text().includes("Received NaN"))
+      quoteWarnings.push(message.text());
+  });
   await owner.goto("/admin/enquiries");
   await owner
     .getByRole("link", { name: "Quote Bride", exact: true })
     .first()
     .click();
   await owner
-    .getByRole("button", { name: "Create quote", exact: true })
+    .getByRole("button", { name: "Create quotation", exact: true })
     .click();
   await expect(owner.getByLabel("Line 2 quantity")).toHaveValue("2");
+  const quantity = owner.getByLabel("Line 2 quantity");
+  await quantity.clear();
+  await expect(quantity).toHaveValue("");
+  await expect(owner.getByText("Quote total —", { exact: true })).toBeVisible();
+  await owner.getByRole("button", { name: "Save quote draft" }).click();
+  await expect(owner.getByText("Enter a quantity for line 2.", { exact: true })).toBeVisible();
+  await quantity.fill("2");
   await owner.getByRole("button", { name: "Add custom charge" }).click();
   await owner.getByLabel("Line 3 description").fill("Second makeup artist");
-  await owner.getByLabel("Line 3 rate").fill("250");
-  await owner.getByLabel("Deposit required", { exact: true }).check();
-  await owner.getByLabel("Deposit amount", { exact: true }).fill("200");
+  const rate = owner.getByLabel("Line 3 rate");
+  await rate.clear();
+  await expect(rate).toHaveValue("");
+  await expect(owner.getByText("Quote total —", { exact: true })).toBeVisible();
   await owner.getByRole("button", { name: "Save quote draft" }).click();
-  await owner.getByRole("button", { name: "Share quote", exact: true }).click();
+  await expect(owner.getByText("Enter a rate for line 3.", { exact: true })).toBeVisible();
+  await rate.fill("250.50");
+  await expect(owner.getByText("Quote total $1,020.50", { exact: true })).toBeVisible();
+  await rate.fill("250");
+  await owner.getByLabel("Deposit required", { exact: true }).check();
+  const deposit = owner.getByLabel("Deposit amount", { exact: true });
+  await deposit.fill("200");
+  await deposit.clear();
+  await expect(deposit).toHaveValue("");
+  await owner.getByRole("button", { name: "Save quote draft" }).click();
+  await expect(owner.getByText("Enter a deposit amount.", { exact: true })).toBeVisible();
+  await deposit.fill("200");
+  expect(quoteWarnings).toEqual([]);
+  await owner.getByRole("button", { name: "Save quote draft" }).click();
+  await owner.getByRole("button", { name: "Send quotation", exact: true }).click();
+  await owner.getByRole("dialog").getByRole("button", { name: "Create private link" }).click();
   const href = await owner
     .getByRole("link", { name: "Review private link" })
     .getAttribute("href");
@@ -346,6 +411,7 @@ test("one bridal party quote confirms one wedding and keeps the balance due", as
   await owner
     .getByRole("button", { name: "Record payment", exact: true })
     .click();
+  await owner.getByRole("button", { name: "Confirm booking", exact: true }).click();
   await owner
     .getByRole("button", {
       name: "Check availability and confirm wedding",
@@ -353,11 +419,11 @@ test("one bridal party quote confirms one wedding and keeps the balance due", as
     })
     .click();
   await expect(
-    owner.getByRole("link", { name: "Open wedding booking" }),
+    owner.getByRole("link", { name: "View confirmed booking" }),
   ).toHaveCount(1);
   await expect(owner.getByText("$820.00", { exact: true })).toBeVisible();
   const booking = await owner
-    .getByRole("link", { name: "Open wedding booking" })
+    .getByRole("link", { name: "View confirmed booking" })
     .getAttribute("href");
   await owner.goto("/admin/bookings");
   await expect(
@@ -386,8 +452,9 @@ test("embedded enquiry walks through event, services, location and details", asy
   await expect(
     form.getByText("Choose an event date within the booking window."),
   ).toBeVisible();
+  await form.getByText("Enter a date directly", { exact: true }).click();
   await form.getByLabel("Event date", { exact: true }).fill(eventDay);
-  await form.getByLabel("What time do you need to be ready?").fill("13:00");
+  await form.getByLabel("What time do you need to be ready?").selectOption("13:00");
   await form.getByRole("button", { name: "Continue", exact: true }).click();
   await form
     .getByRole("button", { name: "Add Bridal hair & makeup", exact: true })
@@ -410,4 +477,53 @@ test("embedded enquiry walks through event, services, location and details", asy
     form.getByRole("heading", { name: "Enquiry received", exact: true }),
   ).toBeVisible();
   await expect(form.getByText(/LB-/)).toBeVisible();
+});
+
+test("requesting information records one message and keeps unsaved edits safe", async ({ page }) => {
+  await submit(page, "Casey Lane", "salon");
+  await page.goto("/admin/enquiries");
+  await page.getByRole("link", { name: "Casey Lane", exact: true }).click();
+  const manage = page.getByRole("region", { name: "Manage enquiry" });
+  await page.getByLabel("Customer notes", { exact: true }).fill("Bring the reference photo.");
+  await expect(manage.getByRole("button", { name: "Approve enquiry" })).toBeDisabled();
+  await expect(manage.getByRole("button", { name: "Request information" })).toBeDisabled();
+  const original = page.url();
+  const leave = page.waitForEvent("dialog", { timeout: 10_000 });
+  const navigation = page.getByRole("link", { name: /^Enquiries(?: \d+)?$/ }).first().click({ timeout: 10_000 });
+  await (await leave).dismiss();
+  await navigation;
+  await expect(page).toHaveURL(original);
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+
+  await manage.screenshot({ path: test.info().outputPath("new-enquiry-panel-desktop.png") });
+  await manage.getByRole("button", { name: "Request information" }).click();
+  const request = page.getByRole("dialog", { name: "Request information" });
+  await expect(request.getByRole("button", { name: "Send request" })).toBeDisabled();
+  await request.getByLabel("Message to customer").fill("What time will you need to be ready?");
+  await request.getByRole("button", { name: "Send request" }).dblclick();
+  await expect(manage.getByText("Awaiting reply", { exact: true })).toBeVisible();
+  const history = page.getByRole("region", { name: "Activity" });
+  await expect(history.getByText("What time will you need to be ready?", { exact: true })).toHaveCount(1);
+  await expect(history.getByText("Information requested", { exact: true })).toBeVisible();
+  await expect(history.getByText(/Email: Sent|Email: Delivered/)).toHaveCount(0);
+});
+
+test("simultaneous approve and decline produce just one customer decision", async ({ page, context }) => {
+  await submit(page, "Morgan Chase", "salon");
+  await page.goto("/admin/enquiries");
+  await page.getByRole("link", { name: "Morgan Chase", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Morgan Chase", exact: true })).toBeVisible();
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await expect(other.getByRole("heading", { name: "Morgan Chase", exact: true })).toBeVisible();
+  await page.getByRole("region", { name: "Manage enquiry" }).getByRole("button", { name: "Approve enquiry" }).click();
+  await other.getByRole("region", { name: "Manage enquiry" }).getByRole("button", { name: "Decline enquiry" }).click();
+  await Promise.all([
+    page.getByRole("dialog", { name: "Approve enquiry" }).getByRole("button", { name: "Approve enquiry" }).evaluate((button: HTMLButtonElement) => button.click()),
+    other.getByRole("dialog", { name: "Decline enquiry" }).getByRole("button", { name: "Decline enquiry" }).evaluate((button: HTMLButtonElement) => button.click()),
+  ]);
+  const history = page.getByRole("region", { name: "Activity" });
+  await expect(history.getByText(/^Enquiry (approved|declined)$/)).toHaveCount(1);
+  await expect(other.getByRole("region", { name: "Activity" }).getByText(/^Enquiry (approved|declined)$/)).toHaveCount(1);
+  await expect(history.getByText("Booking confirmed", { exact: true })).toHaveCount(0);
 });

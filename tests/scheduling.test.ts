@@ -10,6 +10,7 @@ import {
   blankAddress,
   estimateLabel,
   minutesOf,
+  money,
   snapshot,
   travelCharge,
   type Appointment,
@@ -22,7 +23,7 @@ import {
   timetable,
 } from "@/lib/schedule";
 import { seed } from "@/lib/seed";
-import { instant, localInstants } from "@/lib/time";
+import { dateLabel, instant, localInstants, timeLabel } from "@/lib/time";
 const zone = "Australia/Sydney";
 const day = "2030-06-15";
 const now = Date.parse("2030-06-01T00:00:00Z");
@@ -241,3 +242,26 @@ it("rejects same-day mobile starts if travel has already needed to begin", () =>
   });
 });
 
+it("preserves district time, calendar formats and currency minor units with reused formatters", () => {
+  const sample = "2030-10-05T20:00:00Z";
+  const formats = {
+    timezone: zone,
+    locale: "en-AU",
+    dateFormat: "Short",
+    timeFormat: "12h",
+  } as const;
+  expect(timeLabel(sample, formats)).toBe(
+    new Intl.DateTimeFormat("en-AU", {
+      timeZone: zone,
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(new Date(sample)),
+  );
+  expect(timeLabel(sample, { ...formats, timeFormat: "24h" })).toBe("07:00");
+  const date = "2030-10-06";
+  expect(dateLabel(date, formats, { weekday: "long" })).toBe("Sunday");
+  expect(money(1250, { locale: "en-AU", currency: "AUD" })).toBe("$12.50");
+  expect(money(1250, { locale: "ja-JP", currency: "JPY" })).toBe("￥1,250");
+  expect(money(1250, { locale: "en-AU", currency: "AUD" })).toBe("$12.50");
+});

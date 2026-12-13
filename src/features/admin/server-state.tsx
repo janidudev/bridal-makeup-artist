@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
   useContext,
@@ -13,18 +8,21 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { api } from "@/lib/http-client";
+import { api, ApiError } from "@/lib/http-client";
 import { publishStudioChanges, STUDIO_CHANGES } from "@/lib/query-provider";
-import type { Notice } from "@/lib/model";
 
-import { notificationSummaryQuery, shellQuery } from "./queries";
+import {
+  notificationListQuery,
+  notificationSummaryQuery,
+  shellQuery,
+  type OwnerQuote,
+} from "./queries";
 import {
   configurationQuery,
   type Configuration,
   type ConfigurationPage,
   type ConfigurationPatch,
 } from "./configuration-query";
-type NotificationList = { rows: Notice[]; total: number };
 const OwnerScope = createContext("");
 export const useOwnerScope = () => useContext(OwnerScope);
 
@@ -57,6 +55,12 @@ export function useSaveConfiguration(page: ConfigurationPage) {
         method: "PATCH",
         body: JSON.stringify(patch),
       }),
+    onError: (error) => {
+      if (error instanceof ApiError && error.status === 409)
+        void client.invalidateQueries({
+          queryKey: configurationQuery(owner, page).queryKey,
+        });
+    },
     onSuccess: (saved, patch) => {
       client.setQueryData(configurationQuery(owner, page).queryKey, saved);
       publishStudioChanges(
@@ -129,10 +133,13 @@ export function NotificationRefresh() {
       targets.add("search");
     if (targets.size)
       void client.invalidateQueries({
-        predicate: ({ queryKey }) =>
+        predicate: ({ queryKey, state }) =>
           queryKey[0] === "admin" &&
           queryKey[1] === id &&
-          targets.has(String(queryKey[2])),
+          targets.has(String(queryKey[2])) &&
+          (queryKey[2] !== "quotes" ||
+            ((state.data as OwnerQuote | undefined)?.quoteRevision ?? 0) <
+              (data.revisions.quotes ?? 0)),
       });
     if (
       changed.some((topic) =>
@@ -171,51 +178,27 @@ export function useNotificationList(page: number, unread: boolean) {
   const owner = useContext(OwnerScope);
   const client = useQueryClient();
   const prefix = ["admin", owner, "notifications"] as const;
-  const key = [...prefix, { page, unread }] as const;
-  const query = useQuery({
-    queryKey: key,
-    queryFn: ({ signal }) =>
-      api<NotificationList>(
-        `/api/admin/notifications?page=${page}&unread=${unread ? 1 : 0}`,
-        { signal },
-      ),
-    staleTime: 20_000,
-    placeholderData: keepPreviousData,
-  });
+  const query = useQuery(notificationListQuery(owner, page, unread));
   const mutation = useMutation({
     mutationFn: (id?: string) =>
       api("/api/admin/notifications", {
         method: "PATCH",
         body: JSON.stringify(id ? { id } : { all: true }),
       }),
-    onMutate: async (id) => {
-      await client.cancelQueries({ queryKey: key });
-      const previous = client.getQueryData<NotificationList>(key);
-      client.setQueryData<NotificationList>(
-        key,
-        (list) =>
-          list && {
-            ...list,
-            rows: list.rows.map((notice) =>
-              !id || notice.id === id ? { ...notice, read: true } : notice,
-            ),
-          },
-      );
-      return previous;
-    },
-    onError: (_error, _id, previous) => {
-      if (previous) client.setQueryData(key, previous);
-    },
+    mutationKey: prefix,
     onSettled: (_data, error) => {
-      void client.invalidateQueries({ queryKey: prefix });
-      void client.invalidateQueries({
-        queryKey: ["admin", owner, "notification-summary"],
-      });
+      const refresh = [
+        client.invalidateQueries({ queryKey: prefix }),
+        client.invalidateQueries({
+          queryKey: ["admin", owner, "notification-summary"],
+        }),
+      ];
       if (!error && typeof BroadcastChannel !== "undefined") {
         const channel = new BroadcastChannel(STUDIO_CHANGES);
         channel.postMessage("notification-change");
         channel.close();
       }
+      return Promise.all(refresh);
     },
   });
   return { query, mutation };

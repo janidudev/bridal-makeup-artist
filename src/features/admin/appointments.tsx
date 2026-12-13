@@ -1,12 +1,13 @@
 "use client";
-import { QuotePanel } from "./quote-panel";
+import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import { AdminPrefetchLink as Link, schedulePrefetch } from "./prefetch";
 import {
   ArrowRight,
+  CalendarCheck,
   Check,
   ChevronRight,
   Clock3,
@@ -20,25 +21,21 @@ import {
   Badge,
   Confirm,
   Duration,
-  Empty,
   ErrorText,
   Field,
   Input,
-  Initials,
-  Loading,
   Media,
   PageHeader,
   SearchInput,
 } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
-import { DataTable, type Column } from "./data-table";
 import {
-  appointmentListQuery,
-  initialAppointmentParams,
-  type AppointmentListRow,
-  type AppointmentParams,
+  bookingCustomersQuery,
+  type CustomerOption,
+  type AppointmentDetail,
 } from "./appointment-query";
+import { calendarQuery } from "./schedule-query";
 import { useOwnerScope } from "./server-state";
 import {
   acceptEnquiry,
@@ -63,7 +60,10 @@ import {
   type Location,
   type Workspace,
 } from "@/lib/model";
-import { commit } from "@/lib/repository";
+import { api } from "@/lib/http-client";
+import { privateSessionVersion } from "@/lib/private-session";
+import { publishStudioChanges } from "@/lib/query-provider";
+import { commit, markLegacyWorkspaceStale } from "@/lib/repository";
 import { evaluate, timetable } from "@/lib/schedule";
 import {
   clockOf,
@@ -76,8 +76,16 @@ import {
 } from "@/lib/time";
 import { useNow } from "@/lib/use-now";
 import editorStyles from "./appointment-editor.module.css";
+import { decideEnquiry, enquiryDecisions, type EnquiryDecision } from "@/lib/enquiry-actions";
+import { EnquiryManagement, enquiryActionDetails } from "./enquiry-management";
+import { quotedAppointment } from "@/lib/quote-state";
+import { ownerQuoteQuery } from "./queries";
+import { enquiryActionPlan, type EnquiryAction } from "./enquiry-action-plan";
+import { AppointmentActivity } from "./appointment-activity";
 
 const locationNames: Location[] = ["Salon", "Home", "Venue", "Other"];
+const loadQuotePanel = () => import("./quote-panel");
+const QuotePanel = dynamic(() => loadQuotePanel().then((module) => module.QuotePanel));
 const openWindowError =
   "The service, travel, preparation and packing must fit inside the selected window.";
 
@@ -92,378 +100,44 @@ function fitsOpenWindow(
   );
 }
 
-export function AppointmentList(props: {
-  workspace?: Workspace;
-  kind: "enquiries" | "bookings";
-}) {
-  const params = useSearchParams();
-  const initial = initialAppointmentParams(params);
-  return (
-    <AppointmentTable
-      key={props.kind + JSON.stringify(initial)}
-      {...props}
-      initial={initial}
-    />
-  );
-}
-
-function AppointmentTable({
-  workspace,
-  kind,
-  initial,
-}: {
-  workspace?: Workspace;
-  kind: "enquiries" | "bookings";
-  initial: AppointmentParams;
-}) {
-  const params = useSearchParams();
-  const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState(initial.status);
-  const [fromDate, setFromDate] = useState(initial.from);
-  const [month, setMonth] = useState(initial.month);
-  const [scope, setScope] = useState(initial.scope);
-  const [toDate, setToDate] = useState(initial.to);
-  const [debounced, setDebounced] = useState("");
-  const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([]);
-  const [pagination, setPagination] = useState({ page: 1, filter: "" });
-  const owner = useOwnerScope();
-  useEffect(() => {
-    if (!owner) return;
-    const timer = setTimeout(
-      () => setDebounced(search.trim().slice(0, 100)),
-      250,
-    );
-    return () => clearTimeout(timer);
-  }, [owner, search]);
-  const sort = (sorting[0]?.id ?? "") as AppointmentParams["sort"];
-  const direction = sorting[0]?.desc ? "desc" : "asc";
-  const filter = JSON.stringify([
-    debounced,
-    status,
-    fromDate,
-    toDate,
-    month,
-    scope,
-    sort,
-    direction,
-  ]);
-  const page = pagination.filter === filter ? pagination.page : 1;
-  const remote = useQuery({
-    ...appointmentListQuery(owner, kind, {
-      search: debounced,
-      status,
-      from: fromDate,
-      to: toDate,
-      month,
-      scope,
-      sort,
-      direction,
-      page,
-    }),
-    enabled: Boolean(owner),
-  });
-  const now = useNow();
-  const isEnquiry = kind === "enquiries";
-  const rows = useMemo(
-    () =>
-      (workspace?.[kind] ?? []).flatMap((item): AppointmentListRow[] => {
-        const customer = workspace?.customers.find(
-          (row) => row.id === item.customerId,
-        );
-        const matches =
-          (!status ||
-            (status === "Closed"
-              ? ["Accepted", "Declined"].includes(item.status)
-              : item.status === status)) &&
-          (!month || item.day.startsWith(month)) &&
-          (scope !== "upcoming" ||
-            (item.status === "Confirmed" &&
-              item.start &&
-              Date.parse(item.start) >= now)) &&
-          (!["value", "scheduled"].includes(scope) ||
-            item.status === "Confirmed" ||
-            item.status === "Completed") &&
-          (!fromDate || item.day >= fromDate) &&
-          (!toDate || item.day <= toDate) &&
-          [
-            customer?.name,
-            customer?.email,
-            item.reference,
-            ...item.lines.map((line) => line.name),
-          ]
-            .join(" ")
-            .toLowerCase()
-            .includes(search.toLowerCase().trim());
-        return matches
-          ? [{ ...item, customerName: customer?.name ?? "Unknown customer" }]
-          : [];
-      }),
-    [workspace, status, fromDate, toDate, search, kind, month, scope, now],
-  );
-  const list = owner ? (remote.data?.rows ?? []) : rows;
-  const settings = remote.data?.settings ?? workspace?.settings;
-  if (!settings) return <Loading error={remote.error?.message} />;
-  const columns: Column<AppointmentListRow>[] = [
-    {
-      id: "customer",
-      header: "Customer",
-      accessorFn: (item) => item.customerName,
-      cell: ({ row, getValue }) => (
-        <div className="table-identity">
-          <Initials name={String(getValue() ?? "Unknown customer")} />
-          <div>
-            <Link
-              className="strong hover:underline"
-              href={"/admin/" + kind + "/" + row.original.id}
-            >
-              {String(getValue() ?? "Unknown customer")}
-            </Link>
-            <small>{row.original.reference}</small>
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "services",
-      header: "Services",
-      accessorFn: (item) =>
-        item.lines
-          .map(
-            (line) =>
-              line.name + (line.quantity > 1 ? " × " + line.quantity : ""),
-          )
-          .join(", "),
-      cell: ({ getValue }) => (
-        <span className="block max-w-48 truncate" title={String(getValue())}>
-          {String(getValue())}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "day",
-      header: "Event date",
-      cell: ({ row }) => (
-        <>
-          {dateLabel(row.original.day, settings)}
-          {row.original.start && (
-            <small>{timeLabel(row.original.start, settings)}</small>
-          )}
-        </>
-      ),
-    },
-    {
-      id: "estimate",
-      header: isEnquiry ? "Estimate" : "Price",
-      accessorFn: (item) => priceOf(item) + travelCharge(item, settings),
-      cell: ({ row }) =>
-        row.original.agreedPrice === undefined
-          ? estimateLabel(
-              row.original.lines,
-              settings,
-              travelCharge(row.original, settings),
-            )
-          : money(
-              priceOf(row.original) + travelCharge(row.original, settings),
-              settings,
-            ),
-    },
-    {
-      accessorKey: "status",
-      header: "Status",
-      cell: ({ row }) => (
-        <div className="flex items-center gap-1">
-          <Badge
-            status={
-              row.original.status === "Awaiting response"
-                ? "Awaiting reply"
-                : row.original.status
-            }
-          />
-          {row.original.holdUntil &&
-            Date.parse(row.original.holdUntil) > now && <Badge status="Held" />}
-          {row.original.manualReview && <Badge status="Manual review" />}
-        </div>
-      ),
-    },
-    {
-      id: "open",
-      header: "Open",
-      cell: ({ row }) => (
-        <Button asChild variant="ghost" size="icon">
-          <Link
-            aria-label={"Open " + row.original.reference}
-            href={"/admin/" + kind + "/" + row.original.id}
-          >
-            <ArrowRight />
-          </Link>
-        </Button>
-      ),
-    },
-  ];
-  return (
-    <>
-      <PageHeader
-        title={isEnquiry ? "Enquiries" : "Bookings"}
-        description={
-          isEnquiry
-            ? "Review booking requests and confirm appointments."
-            : "Manage confirmed appointments and booking history."
-        }
-      >
-        {isEnquiry ? (
-          <Button variant="outline" asChild>
-            <Link href="/book">
-              Open enquiry form <ArrowRight />
-            </Link>
-          </Button>
-        ) : (
-          <Button asChild>
-            <Link href="/admin/bookings/new">
-              <Plus /> New booking
-            </Link>
-          </Button>
-        )}
-      </PageHeader>
-      <nav
-        aria-label={isEnquiry ? "Enquiry status" : "Booking status"}
-        className="studio-page-tabs"
-      >
-        {(isEnquiry
-          ? [
-              ["All enquiries", ""],
-              ["New", "?status=New"],
-              ["Under review", "?status=Under+review"],
-              ["Awaiting reply", "?status=Awaiting+response"],
-              ["Closed", "?status=Closed"],
-            ]
-          : [
-              ["All bookings", ""],
-              ["Upcoming", "?scope=upcoming"],
-              ["Completed", "?status=Completed"],
-              ["Cancelled", "?status=Cancelled"],
-            ]
-        ).map(([label, query]) => (
-          <Link
-            key={label}
-            href={"/admin/" + kind + query}
-            aria-current={
-              (query ? params.toString() === query.slice(1) : !params.size)
-                ? "page"
-                : undefined
-            }
-          >
-            {label}
-          </Link>
-        ))}
-        <span className="muted small">
-          {remote.data?.total ?? rows.length}{" "}
-          {isEnquiry ? "enquiries" : "bookings"}
-        </span>
-      </nav>
-      {owner && remote.isError && <ErrorText>{remote.error.message}</ErrorText>}
-      <DataTable
-        refreshing={remote.isFetching}
-        mobileColumns={["customer", "services", "day", "status", "open"]}
-        data={list}
-        pageSize={owner ? 25 : undefined}
-        remote={
-          owner
-            ? {
-                page,
-                total: remote.data?.total ?? 0,
-                sorting,
-                setSorting,
-                setPage: (next) => setPagination({ page: next, filter }),
-              }
-            : undefined
-        }
-        columns={columns}
-        empty={
-          isEnquiry
-            ? "No enquiries match these filters"
-            : "No bookings match these filters"
-        }
-        controls={
-          <>
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder={isEnquiry ? "Search enquiries" : "Search bookings"}
-            />
-            <label className="flex items-center gap-1 text-xs muted">
-              From{" "}
-              <Input
-                type="date"
-                aria-label="Event date from"
-                value={fromDate}
-                max={toDate || undefined}
-                className="!w-auto"
-                onChange={(e) => setFromDate(e.target.value)}
-              />
-            </label>
-            <label className="flex items-center gap-1 text-xs muted">
-              To{" "}
-              <Input
-                type="date"
-                aria-label="Event date to"
-                value={toDate}
-                min={fromDate || undefined}
-                className="!w-auto"
-                onChange={(e) => setToDate(e.target.value)}
-              />
-            </label>
-            {!isEnquiry && (
-              <>
-                {month && (
-                  <span className="badge green">
-                    {dateLabel(month + "-01", settings, {
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </span>
-                )}
-              </>
-            )}
-            {(search || scope || month || status || fromDate || toDate) && (
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  setSearch("");
-                  setStatus("");
-                  setFromDate("");
-                  setToDate("");
-                  setMonth("");
-                  setScope("");
-                  if (params.size) router.replace("/admin/" + kind);
-                }}
-              >
-                Clear filters
-              </Button>
-            )}
-          </>
-        }
-      />
-    </>
-  );
-}
-
 const eventNames = ["Wedding", "Bridal trial", "Special occasion", "Other"];
 type ActivityAction =
   | "Propose alternative"
   | "Request information"
   | "Record customer reply"
   | "Add private note";
+const activityTitles: Record<ActivityAction, string> = {
+  "Propose alternative": "Suggest another date or time",
+  "Request information": "Request information",
+  "Record customer reply": "Add customer reply",
+  "Add private note": "Add internal note",
+};
 const errorValue = (error: unknown) =>
   error instanceof Error ? error.message : "Something went wrong.";
+function editableSignature(value: Appointment) {
+  return JSON.stringify([
+    value.customerId, value.day, value.start, value.readyBy, value.eventType,
+    value.location, value.locationStatus, value.duration, value.agreedPrice,
+    value.inbound, value.outbound, value.setupMinutes, value.packingMinutes,
+    value.distance, value.travelFee, value.notes, value.requirements,
+    [value.address.venue, value.address.street, value.address.suburb, value.address.postcode, value.address.instructions],
+    value.lines.map((line) => [line.serviceId, line.name, line.quantity, line.minutes, line.price, line.pricing, line.prep]),
+  ]);
+}
 export function AppointmentEditor({
   workspace,
   item,
   kind,
   calendar,
+  detailUpdatedAt,
+  emailActivity,
+  scheduleRange,
 }: {
   workspace: Workspace;
   item?: Appointment;
+  detailUpdatedAt?: number;
+  emailActivity?: Record<string, string>;
+  scheduleRange?: { from: string; to: string };
   kind: "enquiries" | "bookings";
   calendar?: {
     day: string;
@@ -509,9 +183,15 @@ export function AppointmentEditor({
         },
   );
   const [busy, setBusy] = useState(false);
+  const [decision, setDecision] = useState<EnquiryDecision>();
+  const [confirmDirect, setConfirmDirect] = useState(false);
+  const [pendingAction, setPendingAction] = useState<EnquiryAction>();
+  const [quoteIntent, setQuoteIntent] = useState<"edit" | "send" | "confirm">();
+  const quoteAction = useRef<(action: "edit" | "send" | "confirm") => void>(null);
+  const [openNewQuote, setOpenNewQuote] = useState(false);
   const [error, setError] = useState("");
   const [confirm, setConfirm] = useState<
-    "Decline enquiry" | "Cancel booking" | "Mark completed" | undefined
+    "Cancel booking" | "Mark completed" | undefined
   >(() =>
     item?.status === "Confirmed"
       ? params.get("action") === "cancel"
@@ -526,8 +206,13 @@ export function AppointmentEditor({
   );
   const [drawnDuration, setDrawnDuration] = useState<number>();
   const saveInFlight = useRef(false);
+  const draftActivity = useRef(item?.activity.at(-1)?.id);
   const [message, setMessage] = useState<ActivityAction>();
   const [note, setNote] = useState("");
+  const noteRequest = useRef<{ note: string; id: string } | undefined>(
+    undefined,
+  );
+  const queryClient = useQueryClient();
   const [selected, setSelected] = useState("");
   const now = useNow();
   const settings = workspace.settings;
@@ -535,41 +220,122 @@ export function AppointmentEditor({
   const closed =
     !!item &&
     ["Accepted", "Declined", "Completed", "Cancelled"].includes(item.status);
-  const customer = workspace.customers.find(
-    (row) => row.id === draft.customerId,
-  );
+  const owner = useOwnerScope();
+  const appointmentWrite = useMutation({
+    scope: { id: [owner, kind, item?.id ?? "new"].join(":") },
+    gcTime: 0,
+    mutationFn: (write: () => Promise<Appointment>) => write(),
+  });
+  const [customerSearch, setCustomerSearch] = useState("");
+  const [customerTerm, setCustomerTerm] = useState("");
+  const [pickedCustomer, setPickedCustomer] = useState<CustomerOption>();
+  const [newClient, setNewClient] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setCustomerTerm(customerSearch.trim()), 200);
+    return () => clearTimeout(timer);
+  }, [customerSearch]);
+  const customerQuery = useQuery({
+    ...bookingCustomersQuery(owner, customerTerm),
+    enabled: Boolean(owner && !closed && !newClient && (!item || customerTerm)),
+  });
+  const customerOptions = [
+    ...new Map(
+      [
+        ...workspace.customers,
+        ...(customerQuery.data ?? []),
+        ...(pickedCustomer ? [pickedCustomer] : []),
+      ].map((row) => [row.id, row]),
+    ).values(),
+  ];
+  const customer = customerOptions.find((row) => row.id === draft.customerId);
   const confirmed =
     isEnquiry && item?.status === "Accepted"
       ? workspace.bookings.find((row) => row.enquiryId === item.id)
       : undefined;
-  const [newClient, setNewClient] = useState(false);
   const [contact, setContact] = useState({ name: "", email: "", phone: "" });
   const [byDeadline, setByDeadline] = useState(
     !item && !calendar && Boolean(draft.readyBy),
   );
+  const [sourceItem, setSourceItem] = useState(item);
+  if (item !== sourceItem) {
+    setSourceItem(item);
+    if (item && sourceItem && editableSignature(draft) === editableSignature(sourceItem)) {
+      setDraft(structuredClone(item));
+    }
+  }
   const duration = minutesOf(draft);
+  const latestQuote = item?.quote?.versions.at(-1);
   const autoStart =
     byDeadline && draft.readyBy && duration > 0
       ? new Date(Date.parse(draft.readyBy) - duration * minute).toISOString()
       : draft.start;
-  const material = {
-    ...draft,
-    start: autoStart,
-    activity: item?.activity ?? draft.activity,
-  };
+  const activity = item?.activity ?? draft.activity;
+  const material = useMemo(() => ({ ...draft, start: autoStart, activity }), [draft, autoStart, activity]);
+  const dirty = Boolean(isEnquiry && !closed && item && editableSignature(draft) !== editableSignature(item));
+  const latestActivity = item?.activity.at(-1)?.id;
+  useEffect(() => {
+    if (!dirty) draftActivity.current = latestActivity;
+  }, [dirty, latestActivity]);
+  useEffect(() => {
+    if (!dirty) return;
+    const unload = (event: BeforeUnloadEvent) => event.preventDefault();
+    const navigate = (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>("a[href]");
+      if (!link || link.target || link.download || link.matches('[href^="#"]') || link.href === location.href) return;
+      if (!window.confirm("Leave this enquiry with unsaved changes?")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", unload);
+    document.addEventListener("click", navigate, true);
+    return () => {
+      window.removeEventListener("beforeunload", unload);
+      document.removeEventListener("click", navigate, true);
+    };
+  }, [dirty]);
   const startTime = draft.start ? clockOf(draft.start, settings.timezone) : "";
   const readyTime = draft.readyBy
     ? clockOf(draft.readyBy, settings.timezone)
     : "";
-  const schedule =
-    !closed && material.start && material.lines.length > 0
-      ? evaluate(workspace, material, { exclude: item?.id, now })
-      : undefined;
-  const segmentPreview = material.lines.length
-    ? timetable(workspace, now, material, item?.id).segments.filter(
-        (segment) => segment.itemId === draft.id,
-      )
-    : [];
+  const startDay = material.start
+    ? dayOf(material.start, settings.timezone)
+    : material.day;
+  const outsideRange = Boolean(
+    owner &&
+    scheduleRange &&
+    startDay &&
+    (startDay < scheduleRange.from ||
+      startDay > scheduleRange.to ||
+      material.day < scheduleRange.from ||
+      material.day > scheduleRange.to),
+  );
+  const previewRange = useQuery({
+    ...calendarQuery(owner, startDay.slice(0, 7)),
+    enabled: outsideRange && !closed && /^\d{4}-\d{2}-\d{2}$/.test(startDay),
+  });
+  const previewWorkspace = outsideRange ? previewRange.data : workspace;
+  const appointmentId = item?.id;
+  const schedule = useMemo(() =>
+    previewWorkspace && !closed && material.start && material.lines.length > 0
+      ? evaluate(previewWorkspace, material, { exclude: appointmentId, now })
+      : undefined, [previewWorkspace, closed, material, appointmentId, now]);
+  const quoted = useMemo(() => latestQuote?.state === "Accepted" ? quotedAppointment(material, latestQuote) : undefined,
+    [latestQuote, material]);
+  const quotedDay = quoted?.start ? dayOf(quoted.start, settings.timezone) : quoted?.day ?? "";
+  const quoteOutsideRange = Boolean(owner && quotedDay && scheduleRange && (quotedDay < scheduleRange.from || quotedDay > scheduleRange.to));
+  const quotePreview = useQuery({
+    ...calendarQuery(owner, quotedDay.slice(0, 7)),
+    enabled: quoteOutsideRange,
+  });
+  const quoteWorkspace = quoteOutsideRange ? quotePreview.data : workspace;
+  const quoteSchedule = useMemo(() => quoted && quoteWorkspace
+    ? evaluate(quoteWorkspace, quoted, { exclude: appointmentId, now })
+    : undefined, [quoted, quoteWorkspace, appointmentId, now]);
+  const segmentPreview = useMemo(() => previewWorkspace && material.lines.length
+    ? timetable(previewWorkspace, now, material, appointmentId).segments.filter((segment) => segment.itemId === material.id)
+    : [], [previewWorkspace, material, now, appointmentId]);
   const windowStart = Date.parse(params.get("windowStart") ?? "");
   const windowEnd = Date.parse(params.get("windowEnd") ?? "");
   const hasOpenWindow =
@@ -582,6 +348,7 @@ export function AppointmentEditor({
   const outsideOpenWindow =
     hasOpenWindow &&
     material.lines.length > 0 &&
+    Boolean(previewWorkspace) &&
     !fitsOpenWindow(segmentPreview, windowStart, windowEnd);
   function change(values: Partial<Appointment>) {
     setDraft((current) => ({ ...current, ...values }));
@@ -603,6 +370,8 @@ export function AppointmentEditor({
     command: (latest: Workspace) => Appointment | undefined,
     text: string,
     destination?: (value: Appointment) => string,
+    scoped?: () => Promise<Appointment>,
+    privateNote = false,
   ) {
     if (saveInFlight.current) return;
     saveInFlight.current = true;
@@ -610,18 +379,77 @@ export function AppointmentEditor({
     setError("");
     setBusy(true);
     try {
-      const saved = await commit(command);
-      if (saved) setDraft(structuredClone(saved));
+      const session = privateSessionVersion();
+      const saved = await (scoped ? appointmentWrite.mutateAsync(scoped) : commit(command));
+      if (session !== privateSessionVersion()) return;
+      if (scoped && saved) markLegacyWorkspaceStale();
+      if (scoped && saved?.id === item?.id && saved) {
+        const key = ["admin", owner, kind, "detail", saved.id];
+        await queryClient.cancelQueries({ queryKey: key });
+        if (session !== privateSessionVersion()) return;
+        queryClient.setQueriesData<AppointmentDetail>(
+          { queryKey: key },
+          (current) => {
+            if (
+              !current?.item ||
+              !current.item.activity.every(
+                ({ id }, index) => id === saved.activity[index]?.id,
+              )
+            )
+              return current;
+            if (!privateNote && current.item.customerId !== saved.customerId)
+              return current;
+            return {
+              ...current,
+              item: privateNote
+                ? { ...current.item, activity: saved.activity }
+                : saved,
+            };
+          },
+        );
+      }
+      if (scoped && saved) {
+        if (privateNote) {
+          publishStudioChanges(["appointment-activity"]);
+          noteRequest.current = undefined;
+        } else {
+          publishStudioChanges([
+            kind,
+            "notifications",
+            ...(isEnquiry && saved.id !== item?.id ? ["bookings" as const] : []),
+            ...(saved.customerId !== item?.customerId ? ["customers" as const] : []),
+          ]);
+          void queryClient.invalidateQueries({
+            queryKey: ["admin", owner, "customers", "record", saved.customerId],
+          });
+        }
+      }
+      if (
+        saved &&
+        saved.id === item?.id &&
+        (!privateNote || saved.activity.at(-2)?.id === draftActivity.current)
+      )
+        draftActivity.current = saved.activity.at(-1)?.id;
+      if (saved) {
+        setDraft((current) =>
+          privateNote
+            ? { ...current, activity: saved.activity }
+            : structuredClone(saved),
+        );
+      }
       toast.success(text);
       if (saved && calendar) calendar.onSaved();
       else if (destination && saved) router.push(destination(saved));
       setMessage(undefined);
       setConfirm(undefined);
+      setDecision(undefined);
+      setConfirmDirect(false);
       setNote("");
     } catch (error) {
       setError(errorValue(error));
     } finally {
       saveInFlight.current = false;
+      setPendingAction(undefined);
       calendar?.onSaving(false);
       setBusy(false);
     }
@@ -640,7 +468,7 @@ export function AppointmentEditor({
       throw new Error("This record is closed.");
     if (persistDraft) {
       const activity = row.activity;
-      Object.assign(row, structuredClone(draft), {
+      Object.assign(row, structuredClone(material), {
         activity,
         quote: row.quote,
         status: row.status,
@@ -654,23 +482,58 @@ export function AppointmentEditor({
     draft.day && startTime
       ? localInstants(draft.day, startTime, settings.timezone)
       : [];
-  const saveAction =
-    !closed &&
-    !(isEnquiry && item?.quote?.versions.length) &&
-    (isEnquiry ? (
-      <Button
-        disabled={busy}
-        onClick={() =>
-          run(
-            (latest) => acceptEnquiry(latest, material),
-            "Booking confirmed",
-            (saved) => "/admin/bookings/" + saved.id,
-          )
-        }
-      >
-        <Check /> Confirm booking
-      </Button>
-    ) : (
+  function saveRemote(
+    action:
+      | "accept"
+      | "save"
+      | "decline"
+      | "approve"
+      | "cancelEnquiry"
+      | "cancel"
+      | "complete"
+      | "edit"
+      | "hold"
+      | "review"
+      | "alternative"
+      | "releaseHold"
+      | "information"
+      | "reply",
+    customerMessage = note,
+  ) {
+    const values = {
+      ...material,
+      quote: undefined,
+      activity: undefined,
+      photos: undefined,
+    };
+    // Quote, image and activity data already belong to the authoritative record.
+    const payload = {
+      action,
+      expectedActivity: draftActivity.current,
+      note: ["alternative", "information", "reply", "approve", "decline", "cancelEnquiry"].includes(action)
+        ? customerMessage.trim() || undefined
+        : undefined,
+      ...(["accept", "save", "edit", "hold", "review", "alternative"].includes(
+        action,
+      )
+        ? {
+            draft: values,
+            contact: newClient ? contact : undefined,
+            window: hasOpenWindow
+              ? { from: windowStart, to: windowEnd }
+              : undefined,
+          }
+        : {}),
+    };
+    return api<Appointment>(
+      `/api/admin/appointments/${kind}/${encodeURIComponent(item?.id ?? "new")}`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+  }
+  const saveAction = !closed && !isEnquiry && (
       <Button
         disabled={
           busy || (hasOpenWindow && (!schedule?.ok || outsideOpenWindow))
@@ -708,12 +571,75 @@ export function AppointmentEditor({
             },
             item ? "Booking saved" : "Booking created",
             (saved) => "/admin/bookings/" + saved.id,
+            owner ? () => saveRemote("save") : undefined,
           )
         }
       >
         <Check /> {item ? "Save booking" : "Create booking"}
       </Button>
-    ));
+  );
+  const holdActive = Boolean(item?.holdUntil && Date.parse(item.holdUntil) > now);
+  const estimate = estimateLabel(draft.lines, settings, travelCharge(draft, settings));
+  const management = item && isEnquiry ? enquiryActionPlan(item, {
+    hasBooking: Boolean(confirmed),
+    holdActive,
+    scheduleReady: Boolean(schedule?.ok),
+    confirmationReady: Boolean(customer && (latestQuote ? quoteSchedule?.ok : schedule?.ok)),
+  }) : undefined;
+  function openActivity(action: ActivityAction) {
+    setError("");
+    setNote("");
+    setMessage(action);
+  }
+  function openQuotation(action: "edit" | "send" | "confirm") {
+    if (quoteAction.current) quoteAction.current(action);
+    else if (action === "edit" && !latestQuote) setOpenNewQuote(true);
+    else setQuoteIntent(action);
+  }
+  function manage(action: EnquiryAction) {
+    if (!management || saveInFlight.current || (dirty && action !== "note" && action !== "alternative")) return;
+    if (![management.primary, ...management.supporting, ...management.negative, ...management.more].includes(action)) return;
+    setError("");
+    switch (action) {
+      case "approve":
+      case "decline":
+      case "cancelEnquiry":
+        setNote("");
+        setDecision(action);
+        break;
+      case "createQuote":
+      case "editQuote":
+      case "sendQuote":
+        openQuotation(action === "sendQuote" ? "send" : "edit");
+        break;
+      case "confirm":
+        if (latestQuote) openQuotation("confirm");
+        else setConfirmDirect(true);
+        break;
+      case "hold":
+      case "release": {
+        const hold = action === "hold";
+        setPendingAction(action);
+        void run((latest) => {
+          if (!hold) return update(latest, (row) => {
+            row.holdUntil = undefined;
+            log(row, "Hold released");
+          }, false);
+          holdEnquiry(latest, material);
+          return latest.enquiries.find((row) => row.id === draft.id);
+        }, hold ? "Time reserved temporarily" : "Temporary reservation released",
+        undefined, owner ? () => saveRemote(hold ? "hold" : "releaseHold") : undefined);
+        break;
+      }
+      default:
+        openActivity({
+          request: "Request information",
+          alternative: "Propose alternative",
+          reply: "Record customer reply",
+          note: "Add private note",
+        }[action] as ActivityAction);
+    }
+  }
   return (
     <>
       {calendar ? (
@@ -761,41 +687,127 @@ export function AppointmentEditor({
                 : "Create an appointment received outside the website."
           }
         >
-          {item && <Badge status={item.status} />}
+          {item && !isEnquiry && <Badge status={item.status} />}
           {item?.holdUntil && Date.parse(item.holdUntil) > now && (
             <Badge status="Held" />
-          )}
-          {confirmed && (
-            <Button variant="outline" asChild>
-              <Link href={"/admin/bookings/" + confirmed.id}>
-                Open confirmed booking <ArrowRight />
-              </Link>
-            </Button>
           )}
           {saveAction}
         </PageHeader>
       )}
-      <ErrorText>{error}</ErrorText>
-      {item && (
+      {!management && !confirm && <ErrorText>{error}</ErrorText>}
+      {item && management && (
+        <div className="mb-4">
+          <EnquiryManagement
+            status={item.status === "Accepted"
+              ? confirmed?.status === "Cancelled" ? "Booking cancelled" : confirmed?.status === "Completed" ? "Booking completed" : confirmed ? "Booking confirmed" : "Accepted"
+              : item.status === "Awaiting response" ? "Awaiting reply" : item.status}
+            facts={[
+              { label: "Event date", value: draft.day ? dateLabel(draft.day, settings) : "To be agreed" },
+              { label: "Ready by", value: draft.readyBy ? timeLabel(draft.readyBy, settings) : "To be agreed" },
+              { label: "Service duration", value: duration ? <Duration value={duration} /> : "To be agreed" },
+              { label: "Estimated total", value: estimate },
+            ]}
+            plan={management}
+            booking={confirmed && <Button asChild variant="positive"><Link href={"/admin/bookings/" + confirmed.id}>{confirmed.status === "Confirmed" ? "View confirmed booking" : "View booking"} <ArrowRight aria-hidden="true" /></Link></Button>}
+            busy={busy}
+            blocked={dirty}
+            pending={pendingAction}
+            error={!decision && !message && !confirmDirect ? error : undefined}
+            onAction={manage}
+            prefetchQuotation={() => {
+              void loadQuotePanel().catch(() => undefined);
+              if (owner) schedulePrefetch(queryClient, ownerQuoteQuery(owner, item.id), 0);
+            }}
+          />
+        </div>
+      )}
+      {item && (openNewQuote || quoteIntent || item.quote?.versions.length || (!isEnquiry && item.enquiryId)) && (
         <QuotePanel
           enquiryId={isEnquiry ? item.id : item.enquiryId}
           appointment={material}
           settings={settings}
+          initialQuote={
+            isEnquiry && item && detailUpdatedAt
+              ? { source: item, bookingId: confirmed?.id }
+              : undefined
+          }
+          initialQuoteUpdatedAt={detailUpdatedAt}
+          manageRef={isEnquiry ? quoteAction : undefined}
+          requestedAction={quoteIntent}
+          onRequestedAction={() => setQuoteIntent(undefined)}
+          beginMutation={() => {
+            if (saveInFlight.current || dirty) return false;
+            saveInFlight.current = true;
+            setBusy(true);
+            return true;
+          }}
+          endMutation={() => { saveInFlight.current = false; setBusy(false); }}
+          recipient={customer?.email}
+          blocked={busy || dirty}
+          startEditing={openNewQuote && !latestQuote}
         />
       )}
       <div className="detail-grid mt-3">
         <div className="surface">
           <section className="form-section scroll-mt-20" id="appointment">
-            <h2>Customer and appointment</h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2>Customer and appointment</h2>
+              {isEnquiry && !closed && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {dirty && <span className="small muted" role="status">Unsaved changes</span>}
+                  {dirty && <Button variant="ghost" onClick={() => {
+                    if (item) {
+                      draftActivity.current = item.activity.at(-1)?.id;
+                      setDraft(structuredClone(item));
+                    }
+                    setError("");
+                  }} disabled={busy}>Discard changes</Button>}
+                  <Button variant={dirty ? "default" : "outline"} disabled={!dirty || busy} onClick={() =>
+                    run((latest) => update(latest, (row) => {
+                      if (holdActive) {
+                        const checked = evaluate(latest, row, { exclude: row.id });
+                        if (!checked.ok) throw new Error(checked.reason);
+                      }
+                      log(row, "Enquiry edited");
+                    }), "Changes saved", undefined, owner ? () => saveRemote("edit") : undefined)}>
+                    <Check /> {busy ? "Saving…" : "Save changes"}
+                  </Button>
+                </div>
+              )}
+            </div>
             <fieldset disabled={closed} className="form-grid">
+              {owner && !closed && !newClient && (
+                <div className="wide">
+                  <Field label="Find an existing customer">
+                    <SearchInput
+                      value={customerSearch}
+                      onChange={(value) =>
+                        setCustomerSearch(value.slice(0, 100))
+                      }
+                      placeholder="Search by name, email or phone"
+                    />
+                  </Field>
+                  {customerQuery.isError && (
+                    <ErrorText>{customerQuery.error.message}</ErrorText>
+                  )}
+                  {customerQuery.isFetching && (
+                    <small role="status">Finding customers…</small>
+                  )}
+                </div>
+              )}
               {!newClient && (
                 <Field label="Customer">
                   <select
                     value={draft.customerId}
-                    onChange={(e) => change({ customerId: e.target.value })}
+                    onChange={(e) => {
+                      setPickedCustomer(
+                        customerOptions.find(({ id }) => id === e.target.value),
+                      );
+                      change({ customerId: e.target.value });
+                    }}
                   >
                     <option value="">Select customer</option>
-                    {workspace.customers.map((row) => (
+                    {customerOptions.map((row) => (
                       <option key={row.id} value={row.id}>
                         {row.name}
                       </option>
@@ -1003,13 +1015,22 @@ export function AppointmentEditor({
                     {draft.locationStatus === "undecided"
                       ? "The customer has not chosen a location."
                       : "The customer supplied an approximate location."}
-                    {" Confirm the location with them before holding or booking a time."}
+                    {
+                      " Confirm the location with them before holding or booking a time."
+                    }
                   </p>
                   <Button
                     type="button"
                     variant="outline"
                     className="mt-2"
-                    disabled={draft.location !== "Salon" && !(draft.address.street.trim() && draft.address.suburb.trim() && draft.address.postcode.trim())}
+                    disabled={
+                      draft.location !== "Salon" &&
+                      !(
+                        draft.address.street.trim() &&
+                        draft.address.suburb.trim() &&
+                        draft.address.postcode.trim()
+                      )
+                    }
                     onClick={() => change({ locationStatus: undefined })}
                   >
                     Mark location confirmed
@@ -1285,6 +1306,13 @@ export function AppointmentEditor({
               <Clock3 size={15} className="muted" />
             </div>
             <div className="form-section stack">
+              {outsideRange && !closed && !previewWorkspace && (
+                <p className="muted small" role="status">
+                  {previewRange.isError
+                    ? "Schedule preview unavailable. Saving checks the current schedule."
+                    : "Checking schedule…"}
+                </p>
+              )}
               {outsideOpenWindow ? (
                 <p className="callout" role="status">
                   {openWindowError}
@@ -1355,202 +1383,60 @@ export function AppointmentEditor({
               </div>
             </div>
           </section>
-          {item && (
+          {item && !isEnquiry && (
             <section className="surface">
-              <div className="panel-heading">
-                <h2>Actions</h2>
-              </div>
+              <div className="panel-heading"><h2>Manage booking</h2></div>
               <div className="form-section flex flex-wrap gap-2">
-                {!closed && isEnquiry && (
+                {!closed && (
                   <>
-                    <details className="studio-disclosure w-full">
-                      <summary>More enquiry actions</summary>
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          variant="outline"
-                          disabled={busy}
-                          onClick={() =>
-                            run(
-                              (latest) =>
-                                update(latest, (row) => {
-                                  if (
-                                    row.holdUntil &&
-                                    Date.parse(row.holdUntil) > Date.now()
-                                  ) {
-                                    const result = evaluate(latest, row, {
-                                      exclude: row.id,
-                                    });
-                                    if (!result.ok)
-                                      throw new Error(result.reason);
-                                  }
-                                  log(row, "Enquiry edited");
-                                }),
-                              "Enquiry saved",
-                            )
-                          }
-                        >
-                          Save edits
-                        </Button>
-                        <Button
-                          variant="outline"
-                          disabled={busy}
-                          onClick={() =>
-                            run(
-                              (latest) =>
-                                update(latest, (row) => {
-                                  row.status = "Under review";
-                                  log(row, "Review started");
-                                }),
-                              "Enquiry under review",
-                            )
-                          }
-                        >
-                          Start review
-                        </Button>
-                        <Button
-                          variant="outline"
-                          disabled={busy}
-                          onClick={() =>
-                            run((latest) => {
-                              holdEnquiry(latest, material);
-                              return latest.enquiries.find(
-                                (row) => row.id === draft.id,
-                              );
-                            }, "Temporary hold placed")
-                          }
-                        >
-                          Hold slot
-                        </Button>
-                        {item.holdUntil && (
-                          <Button
-                            variant="outline"
-                            disabled={busy}
-                            onClick={() =>
-                              run(
-                                (latest) =>
-                                  update(
-                                    latest,
-                                    (row) => {
-                                      row.holdUntil = undefined;
-                                      log(row, "Hold released");
-                                    },
-                                    false,
-                                  ),
-                                "Hold released",
-                              )
-                            }
-                          >
-                            Release hold
-                          </Button>
-                        )}
-                        <Button
-                          variant="outline"
-                          onClick={() => setMessage("Request information")}
-                        >
-                          Request information
-                        </Button>
-                        <Button
-                          variant="outline"
-                          onClick={() => setMessage("Record customer reply")}
-                        >
-                          Record customer reply
-                        </Button>
-                      </div>
-                    </details>
-                    <Button
-                      variant="outline"
-                      onClick={() => setMessage("Propose alternative")}
-                    >
-                      Suggest another time
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setConfirm("Decline enquiry")}
-                    >
-                      Decline enquiry
-                    </Button>
+                    <Button variant="outline" disabled={busy} onClick={() => setConfirm("Mark completed")}>Mark completed</Button>
+                    <Button variant="neutral" disabled={busy} onClick={() => setConfirm("Cancel booking")}>Cancel booking</Button>
                   </>
                 )}
-                {!closed && !isEnquiry && (
-                  <>
-                    <Button
-                      variant="outline"
-                      onClick={() => setConfirm("Mark completed")}
-                    >
-                      Mark completed
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => setConfirm("Cancel booking")}
-                    >
-                      Cancel booking
-                    </Button>
-                  </>
-                )}
-                <Button
-                  variant="outline"
-                  onClick={() => setMessage("Add private note")}
-                >
-                  Add private note
-                </Button>
+                <Button variant="neutral" disabled={busy} onClick={() => setMessage("Add private note")}>Add internal note</Button>
               </div>
             </section>
           )}
-          {item && (
-            <section className="surface">
-              <div className="panel-heading">
-                <h2>Activity</h2>
-              </div>
-              <div className="form-section stack">
-                {[...item.activity].reverse().map((entry) => (
-                  <div key={entry.id} className="text-xs">
-                    <strong>{entry.label}</strong>
-                    <p className="muted">
-                      {dateLabel(dayOf(entry.at, settings.timezone), settings)}{" "}
-                      · {timeLabel(entry.at, settings)}
-                    </p>
-                    {entry.note && (
-                      <p className="mt-1 whitespace-pre-wrap">{entry.note}</p>
-                    )}
-                  </div>
-                ))}
-                {!item.activity.length && <Empty title="No activity yet" />}
-              </div>
-            </section>
-          )}
+          {item && <AppointmentActivity entries={item.activity} settings={settings} emailActivity={emailActivity} />}
         </div>
       </div>
       {message && (
         <Dialog
           open
           onChange={(value) => {
-            if (!value) {
+            if (!value && !busy) {
               setMessage(undefined);
               setNote("");
+              setError("");
             }
           }}
-          title={message}
+          title={activityTitles[message]}
         >
           <div className="stack mt-4">
             <Field
               label={
                 message === "Add private note"
-                  ? "Private note"
-                  : "Message or call summary"
+                  ? "Internal note"
+                  : message === "Record customer reply" ? "Customer reply" : "Message to customer"
               }
             >
               <textarea
+                name="activity-message"
+                disabled={busy}
                 value={note}
+                maxLength={2000}
                 onChange={(e) => setNote(e.target.value)}
               />
             </Field>
+            {dirty && message === "Propose alternative" && <p className="small muted">Your changes will be saved with the suggestion.</p>}
             <p className="muted small">
-              Recorded in the activity history. Use your usual contact channel
-              for customer messages.
+              {message === "Add private note" || message === "Record customer reply"
+                ? "Saved in the studio’s activity history."
+                : owner && customer?.email ? "A customer email will be queued after you send this." : "This message will be saved in the activity history."}
             </p>
             <ErrorText>{error}</ErrorText>
             <Button
-              disabled={!note.trim() || busy}
+              disabled={!note.trim() || busy || (dirty && message !== "Add private note" && message !== "Propose alternative")}
               onClick={() =>
                 run(
                   (latest) =>
@@ -1580,18 +1466,120 @@ export function AppointmentEditor({
                       },
                       message === "Propose alternative",
                     ),
-                  "Activity recorded",
+                  message === "Request information" ? "Information requested" : message === "Propose alternative" ? "Alternative recorded" : message === "Add private note" ? "Internal note added" : "Customer reply added",
+                  undefined,
+                  owner && item && message === "Add private note"
+                    ? () => {
+                        const trimmed = note.trim();
+                        if (noteRequest.current?.note !== trimmed) {
+                          noteRequest.current = {
+                            note: trimmed,
+                            id: crypto.randomUUID(),
+                          };
+                        }
+                        return api<Appointment>(
+                          `/api/admin/appointments/${kind}/${encodeURIComponent(item.id)}`,
+                          {
+                            method: "PATCH",
+                            body: JSON.stringify({
+                              note: trimmed,
+                              requestId: noteRequest.current.id,
+                            }),
+                          },
+                        );
+                      }
+                    : owner
+                      ? () =>
+                          saveRemote(
+                            message === "Propose alternative"
+                              ? "alternative"
+                              : message === "Request information"
+                                ? "information"
+                                : "reply",
+                          )
+                      : undefined,
+                  message === "Add private note",
                 )
               }
             >
-              Save activity
+              {busy ? "Saving…" : message === "Request information" ? "Send request" : message === "Propose alternative" ? "Send suggestion" : "Save to activity"}
             </Button>
+          </div>
+        </Dialog>
+      )}
+      {confirmDirect && item && (
+        <Dialog open onChange={(open) => { if (!open && !busy) { setConfirmDirect(false); setError(""); } }}
+          title="Confirm booking"
+          description="We?ll check the latest availability, then reserve the appointment and update the booking history.">
+          <p className="my-4 text-sm">
+            {[customer?.name, dateLabel(material.day, settings), material.start && timeLabel(material.start, settings)]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+          {owner && customer?.email && <p className="small muted">A confirmation email will be queued for {customer.email}.</p>}
+          <ErrorText>{error}</ErrorText>
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <Button variant="outline" disabled={busy} onClick={() => { setConfirmDirect(false); setError(""); }}>Go back</Button>
+            <Button variant="positive" disabled={busy || dirty || !management?.supporting.includes("confirm")} onClick={() =>
+              void run((latest) => acceptEnquiry(latest, material), "Booking confirmed",
+                (saved) => "/admin/bookings/" + saved.id, owner ? () => saveRemote("accept") : undefined)}>
+              <CalendarCheck aria-hidden="true" /> {busy ? "Checking availability…" : "Confirm booking"}
+            </Button>
+          </div>
+        </Dialog>
+      )}
+      {decision && item && (
+        <Dialog open onChange={(open) => {
+          if (!open && !busy) { setDecision(undefined); setNote(""); setError(""); }
+        }} title={enquiryActionDetails[decision].label} description={
+          decision === "approve"
+            ? "Approval lets you prepare a quotation. The customer’s date stays unconfirmed."
+            : decision === "cancelEnquiry"
+              ? item.quote?.versions.some(({ sharedAt }) => sharedAt)
+                ? "This closes the enquiry and disables its private quotation link."
+                : "This closes the enquiry and removes it from your active work."
+              : "This closes the enquiry. The customer can make a new enquiry if their plans change."
+        }>
+          <div className="stack mt-4">
+            <dl className="grid gap-1 text-sm">
+              <div><dt className="inline font-medium">Customer </dt><dd className="inline">{customer?.name ?? "Customer"}</dd></div>
+              <div><dt className="inline font-medium">Event date </dt><dd className="inline">{draft.day ? dateLabel(draft.day, settings) : "To be agreed"}</dd></div>
+              {decision === "approve" && (
+                <>
+                  <div><dt className="inline font-medium">Services </dt><dd className="inline">{draft.lines.map((line) => line.quantity + " × " + line.name).join(", ") || "To be agreed"}</dd></div>
+                  <div><dt className="inline font-medium">Estimated total </dt><dd className="inline">{estimate}</dd></div>
+                </>
+              )}
+            </dl>
+            {decision === "approve" && schedule && !schedule.ok && <p className="callout">{schedule.reason}</p>}
+            {decision !== "approve" && holdActive && <p className="small muted">The temporary reservation will be released.</p>}
+            <p className="small muted">{owner && customer?.email ? "A message will be queued for " + customer.email + "." : "This action updates the enquiry history."}</p>
+            <Field label={decision === "approve" ? "Message to customer (optional)" : "Reason to share with customer (optional)"}>
+              <textarea name="customer-message" value={note} maxLength={2000} disabled={busy} onChange={(event) => setNote(event.target.value)} />
+            </Field>
+            {decision === "decline" && !note && <div className="flex flex-wrap gap-2">
+              {["Unavailable on the requested date", "Outside my service area", "Unable to accommodate the requested services"].map((reason) =>
+                <Button key={reason} size="sm" variant="outline" disabled={busy} onClick={() => setNote(reason)}>{reason}</Button>)}
+            </div>}
+            <ErrorText>{error}</ErrorText>
+            <div className="flex flex-wrap justify-end gap-2">
+              <Button variant="outline" disabled={busy} onClick={() => { setDecision(undefined); setNote(""); setError(""); }}>Go back</Button>
+              <Button variant={decision === "approve" ? "positive" : "destructive"} disabled={busy || dirty || !management || ![management.primary, ...management.supporting, ...management.negative].includes(decision)}
+              onClick={() => run((latest) => {
+                const row = latest.enquiries.find(({ id }) => id === item.id);
+                if (!row) throw new Error("This enquiry is unavailable.");
+                return decideEnquiry(latest, row, decision, note);
+              }, enquiryDecisions[decision].label, undefined, owner ? () => saveRemote(decision) : undefined)}>
+              {decision === "approve" && <CalendarCheck />} {busy ? "Saving…" : enquiryActionDetails[decision].label}
+              </Button>
+            </div>
           </div>
         </Dialog>
       )}
       {confirm && (
         <Confirm
           title={confirm}
+          variant={confirm === "Mark completed" ? "positive" : "destructive"}
           busy={busy}
           onClose={() => setConfirm(undefined)}
           onConfirm={() =>
@@ -1601,11 +1589,7 @@ export function AppointmentEditor({
                   latest,
                   (row) => {
                     row.status =
-                      confirm === "Decline enquiry"
-                        ? "Declined"
-                        : confirm === "Cancel booking"
-                          ? "Cancelled"
-                          : "Completed";
+                      confirm === "Cancel booking" ? "Cancelled" : "Completed";
                     row.holdUntil = undefined;
                     log(row, row.status);
                     notify(
@@ -1619,15 +1603,20 @@ export function AppointmentEditor({
                 ),
               confirm === "Mark completed"
                 ? "Booking completed"
-                : confirm === "Decline enquiry"
-                  ? "Enquiry declined"
-                  : "Booking cancelled",
+                : "Booking cancelled",
+              undefined,
+              owner
+                ? () =>
+                    saveRemote(
+                      confirm === "Cancel booking" ? "cancel" : "complete",
+                    )
+                : undefined,
             )
           }
         >
           {confirm === "Mark completed"
             ? "Record the appointment in the customer’s completed history."
-            : "This will close the record and release any reserved time."}
+            : "This will cancel the booking and release the reserved time. Handle any payments or refunds separately."}
           <ErrorText>{error}</ErrorText>
         </Confirm>
       )}

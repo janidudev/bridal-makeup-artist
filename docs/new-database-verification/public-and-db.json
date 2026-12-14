@@ -1,0 +1,54 @@
+{
+ "region": "ap-southeast-1 (Singapore)",
+ "database": {
+  "pooled": {
+   "newConnection_firstQuery_ms": 326,
+   "firstRealQuery_ms": 43,
+   "warmSelect1_p50_ms": 43,
+   "parameterisedQuery_ms": 84
+  },
+  "unpooled": {
+   "newConnection_firstQuery_ms": 325,
+   "firstRealQuery_ms": 41,
+   "warmSelect1_p50_ms": 40,
+   "parameterisedQuery_ms": 83
+  }
+ },
+ "publicPages": {
+  "/": {
+   "status": 200,
+   "loadMs": 1116,
+   "h1": "Bridal hair and makeup"
+  },
+  "/services": {
+   "status": 200,
+   "loadMs": 571,
+   "h1": "Services & pricing"
+  },
+  "/portfolio": {
+   "status": 200,
+   "loadMs": 512,
+   "h1": "Bridal portfolio"
+  },
+  "/about": {
+   "status": 200,
+   "loadMs": 506,
+   "h1": "About the studio"
+  },
+  "/contact": {
+   "status": 200,
+   "loadMs": 504,
+   "h1": "Get in touch"
+  },
+  "/book": {
+   "status": 200,
+   "loadMs": 549,
+   "h1": "Booking enquiry"
+  }
+ },
+ "servicesPageShowsLKR": true,
+ "servicesListed": true,
+ "vitalsBeaconStatuses": [],
+ "consoleErrors": [],
+ "webVitalsRowsStored": 40
+}

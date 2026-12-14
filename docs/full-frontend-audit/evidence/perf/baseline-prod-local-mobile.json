@@ -1,0 +1,1334 @@
+{
+ "label": "baseline-prod-local",
+ "base": "http://127.0.0.1:3107",
+ "profile": "mobile",
+ "settings": {
+  "mobile": true,
+  "latency": 150,
+  "down": 200000,
+  "cpu": 4
+ },
+ "samples": 3,
+ "startedAt": "2026-12-13T23:08:41.855Z",
+ "cold": {
+  "Enquiries": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 1102.8,
+     "max": 1150.5,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 857.1,
+     "max": 875.3,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 1068.4,
+     "max": 1112.1,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 1068.4,
+     "max": 1112.1,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 1,
+     "max": 1,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 1,
+     "max": 1,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 51657,
+     "max": 51657,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 1039,
+     "max": 1039,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 1,
+     "api": [
+      "/api/admin/appointments/enquiries"
+     ]
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Bookings": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 1066.7,
+     "max": 1077.3,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 820.6,
+     "max": 833.1,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 1033.7,
+     "max": 1034,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 1033.7,
+     "max": 1034,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 51657,
+     "max": 51657,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 936,
+     "max": 936,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 1,
+     "api": [
+      "/api/admin/appointments/bookings"
+     ]
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Calendar": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 528,
+     "max": 530.4,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 416.8,
+     "max": 430.1,
+     "seen": 3
+    },
+    "skeleton": {
+     "p50": 505.7,
+     "max": 511.4,
+     "seen": 3
+    },
+    "ready": {
+     "p50": 1106.6,
+     "max": 1216.7,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 1106.6,
+     "max": 1216.7,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 12374,
+     "max": 12374,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 3715,
+     "max": 3715,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 1,
+     "api": [
+      "/api/admin/schedule/calendar"
+     ]
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Customers": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 979.5,
+     "max": 1075.3,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 797.1,
+     "max": 864.3,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 941.7,
+     "max": 1047.2,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 941.7,
+     "max": 1047.2,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 51657,
+     "max": 51657,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 570,
+     "max": 570,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 1,
+     "api": [
+      "/api/admin/directory/customers"
+     ]
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Services": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 940.3,
+     "max": 941.3,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 770.3,
+     "max": 797.6,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 912.9,
+     "max": 914.7,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 912.9,
+     "max": 914.7,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 51657,
+     "max": 51657,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 330,
+     "max": 330,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 1,
+     "api": [
+      "/api/admin/directory/services"
+     ]
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Availability": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 989.8,
+     "max": 1103.8,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 811.8,
+     "max": 932.5,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 966.9,
+     "max": 1091.2,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 966.9,
+     "max": 1091.2,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 51657,
+     "max": 51657,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 701,
+     "max": 701,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 1,
+     "api": [
+      "/api/admin/configuration/availability"
+     ]
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Website": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 783.5,
+     "max": 801.8,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 694.8,
+     "max": 699.5,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 771.3,
+     "max": 786.7,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 771.3,
+     "max": 786.7,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 51657,
+     "max": 51657,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 1033,
+     "max": 1033,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 1,
+     "api": [
+      "/api/admin/configuration/website"
+     ]
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Settings": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 800,
+     "max": 855.6,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 695.4,
+     "max": 718.6,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 788.4,
+     "max": 839.8,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 788.4,
+     "max": 839.8,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 1,
+     "max": 1,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 1,
+     "max": 1,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 51657,
+     "max": 51657,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 701,
+     "max": 701,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 1,
+     "api": [
+      "/api/admin/configuration/settings"
+     ]
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Notifications": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 765.2,
+     "max": 771.3,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 663.1,
+     "max": 669.2,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 749.4,
+     "max": 757.9,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 749.4,
+     "max": 757.9,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 51657,
+     "max": 51657,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 324,
+     "max": 324,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 1,
+     "api": [
+      "/api/admin/notifications"
+     ]
+    },
+    "apiAfterClickSample": []
+   }
+  }
+ },
+ "warm": {
+  "Overview": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 340.5,
+     "max": 370.9,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 98.2,
+     "max": 113.7,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 302.5,
+     "max": 345.5,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 302.5,
+     "max": 345.5,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": []
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Enquiries": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 201.6,
+     "max": 249.2,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 111.6,
+     "max": 140.5,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 182.7,
+     "max": 224,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 182.7,
+     "max": 224,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": []
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Bookings": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 172.9,
+     "max": 215.2,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 90.3,
+     "max": 104.7,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 154,
+     "max": 184.7,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 154,
+     "max": 184.7,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": []
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Calendar": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 235.1,
+     "max": 438.5,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 153,
+     "max": 236.4,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 224.1,
+     "max": 425.1,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 224.1,
+     "max": 425.1,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 2,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 3963,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": [
+      "/api/admin/notifications"
+     ]
+    },
+    "apiAfterClickSample": [
+     "undefined /api/admin/shell 175ms@+309",
+     "undefined /api/admin/schedule/calendar 184ms@+316"
+    ]
+   }
+  },
+  "Customers": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 182.1,
+     "max": 183.2,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 84.5,
+     "max": 113.2,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 141.8,
+     "max": 156.4,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 141.8,
+     "max": 156.4,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": []
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Services": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 132.3,
+     "max": 142.6,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 92.8,
+     "max": 113.1,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 121,
+     "max": 133.7,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 121,
+     "max": 133.7,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": []
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Availability": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 126.9,
+     "max": 163.1,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 77.4,
+     "max": 101.2,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 119,
+     "max": 153.6,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 119,
+     "max": 153.6,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": []
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Website": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 80.2,
+     "max": 82.6,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 48.4,
+     "max": 48.7,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 74.3,
+     "max": 76.9,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 74.3,
+     "max": 76.9,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": []
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Settings": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 81.6,
+     "max": 119.6,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 53.4,
+     "max": 78.6,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 72.5,
+     "max": 111.9,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 72.5,
+     "max": 111.9,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": []
+    },
+    "apiAfterClickSample": []
+   }
+  },
+  "Notifications": {
+   "touch": {
+    "n": 3,
+    "timeouts": 0,
+    "feedback": {
+     "p50": 66.9,
+     "max": 95,
+     "seen": 3
+    },
+    "commit": {
+     "p50": 29,
+     "max": 70.9,
+     "seen": 3
+    },
+    "skeleton": null,
+    "ready": {
+     "p50": 43.3,
+     "max": 87.2,
+     "seen": 3
+    },
+    "interactive": {
+     "p50": 43.3,
+     "max": 87.2,
+     "seen": 3
+    },
+    "requestsAfterClick": {
+     "p50": 0,
+     "max": 1,
+     "seen": 3
+    },
+    "rscAfterClick": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "duplicateApi": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "jsBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "apiBytes": {
+     "p50": 0,
+     "max": 0,
+     "seen": 3
+    },
+    "prefetchedBeforeClick": {
+     "rsc": 0,
+     "api": []
+    },
+    "apiAfterClickSample": [
+     "undefined /api/admin/notifications ?ms@+51"
+    ]
+   }
+  }
+ },
+ "direct": {
+  "Overview": {
+   "readyP50": 653,
+   "readyMax": 681,
+   "ttfbP50": 152,
+   "dclP50": 0,
+   "jsBytes": 10997
+  },
+  "Enquiries": {
+   "readyP50": 3982,
+   "readyMax": 4147,
+   "ttfbP50": 152,
+   "dclP50": 920,
+   "jsBytes": 346168
+  },
+  "Bookings": {
+   "readyP50": 4018,
+   "readyMax": 4019,
+   "ttfbP50": 152,
+   "dclP50": 904,
+   "jsBytes": 346168
+  },
+  "Calendar": {
+   "readyP50": 4515,
+   "readyMax": 4527,
+   "ttfbP50": 152,
+   "dclP50": 917,
+   "jsBytes": 357343
+  },
+  "Customers": {
+   "readyP50": 3852,
+   "readyMax": 3859,
+   "ttfbP50": 152,
+   "dclP50": 918,
+   "jsBytes": 346168
+  },
+  "Services": {
+   "readyP50": 3817,
+   "readyMax": 3879,
+   "ttfbP50": 152,
+   "dclP50": 889,
+   "jsBytes": 346168
+  },
+  "Availability": {
+   "readyP50": 3832,
+   "readyMax": 3893,
+   "ttfbP50": 152,
+   "dclP50": 891,
+   "jsBytes": 346168
+  },
+  "Website": {
+   "readyP50": 3702,
+   "readyMax": 3804,
+   "ttfbP50": 152,
+   "dclP50": 905,
+   "jsBytes": 346168
+  },
+  "Settings": {
+   "readyP50": 3750,
+   "readyMax": 3780,
+   "ttfbP50": 152,
+   "dclP50": 926,
+   "jsBytes": 346168
+  },
+  "Notifications": {
+   "readyP50": 3570,
+   "readyMax": 3647,
+   "ttfbP50": 152,
+   "dclP50": 1160,
+   "jsBytes": 346168
+  }
+ },
+ "refresh": {
+  "Overview": {
+   "p50": 593,
+   "max": 656,
+   "all": [
+    656,
+    593,
+    526
+   ]
+  },
+  "Enquiries": {
+   "p50": 1071,
+   "max": 1083,
+   "all": [
+    1048,
+    1071,
+    1083
+   ]
+  },
+  "Bookings": {
+   "p50": 1018,
+   "max": 1045,
+   "all": [
+    990,
+    1045,
+    1018
+   ]
+  },
+  "Calendar": {
+   "p50": 1145,
+   "max": 1190,
+   "all": [
+    1145,
+    1190,
+    1057
+   ]
+  },
+  "Customers": {
+   "p50": 956,
+   "max": 1012,
+   "all": [
+    956,
+    1012,
+    913
+   ]
+  },
+  "Services": {
+   "p50": 907,
+   "max": 911,
+   "all": [
+    878,
+    907,
+    911
+   ]
+  },
+  "Availability": {
+   "p50": 934,
+   "max": 944,
+   "all": [
+    944,
+    934,
+    918
+   ]
+  },
+  "Website": {
+   "p50": 877,
+   "max": 882,
+   "all": [
+    877,
+    882,
+    828
+   ]
+  },
+  "Settings": {
+   "p50": 842,
+   "max": 904,
+   "all": [
+    835,
+    842,
+    904
+   ]
+  },
+  "Notifications": {
+   "p50": 827,
+   "max": 895,
+   "all": [
+    827,
+    808,
+    895
+   ]
+  }
+ },
+ "history": [
+  {
+   "step": "back",
+   "landed": "/admin/enquiries",
+   "ms": 186
+  },
+  {
+   "step": "back",
+   "landed": "/admin",
+   "ms": 242
+  },
+  {
+   "step": "forward",
+   "landed": "/admin/enquiries",
+   "ms": 144
+  },
+  {
+   "step": "forward",
+   "landed": "/admin/bookings",
+   "ms": 148
+  }
+ ],
+ "rapid": [
+  {
+   "expected": "/admin/notifications",
+   "final": "/admin/notifications",
+   "totalMs": 1882
+  },
+  {
+   "expected": "/admin/notifications",
+   "final": "/admin/notifications",
+   "totalMs": 1973
+  },
+  {
+   "expected": "/admin/notifications",
+   "final": "/admin/notifications",
+   "totalMs": 2105
+  }
+ ],
+ "errors": [],
+ "finishedAt": "2026-12-13T23:13:57.674Z"
+}

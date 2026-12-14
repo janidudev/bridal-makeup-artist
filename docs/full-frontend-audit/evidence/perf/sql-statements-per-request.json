@@ -1,0 +1,168 @@
+[
+ {
+  "name": "document GET /admin (HTML, layout+Overview)",
+  "status": 200,
+  "ms": 31,
+  "statements": 8,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "select count(*) from \"studio\".\"notification_feed\" where \"notification_",
+   "select (select settings from studio.business where id=1) as settings, ",
+   "select \"topic\", \"version\" from \"studio\".\"resource_revisions\"",
+   "with config as ( select (select settings from studio.business where id",
+   "with local as ( select (now() at time zone coalesce( (select settings-"
+  ]
+ },
+ {
+  "name": "document GET /admin/enquiries (HTML)",
+  "status": 200,
+  "ms": 17,
+  "statements": 6,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "select count(*) from \"studio\".\"notification_feed\" where \"notification_",
+   "select \"topic\", \"version\" from \"studio\".\"resource_revisions\"",
+   "select (select settings from studio.business where id=1) as settings, "
+  ]
+ },
+ {
+  "name": "GET /api/admin/shell",
+  "status": 200,
+  "ms": 8,
+  "statements": 4,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "select (select settings from studio.business where id=1) as settings, "
+  ]
+ },
+ {
+  "name": "GET /api/admin/notifications?summary=1",
+  "status": 200,
+  "ms": 10,
+  "statements": 5,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "select count(*) from \"studio\".\"notification_feed\" where \"notification_",
+   "select \"topic\", \"version\" from \"studio\".\"resource_revisions\""
+  ]
+ },
+ {
+  "name": "GET /api/admin/schedule/dashboard",
+  "status": 200,
+  "ms": 11,
+  "statements": 5,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "with local as ( select (now() at time zone coalesce( (select settings-",
+   "with config as ( select (select settings from studio.business where id"
+  ]
+ },
+ {
+  "name": "GET /api/admin/schedule/calendar",
+  "status": 200,
+  "ms": 13,
+  "statements": 4,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "with config as ( select (select settings from studio.business where id"
+  ]
+ },
+ {
+  "name": "POST /api/admin/appointments/enquiries (list)",
+  "status": 200,
+  "ms": 9,
+  "statements": 4,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "with config as (select settings from studio.business where id=1), matc"
+  ]
+ },
+ {
+  "name": "POST /api/admin/appointments/bookings (list)",
+  "status": 200,
+  "ms": 9,
+  "statements": 4,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "with config as (select settings from studio.business where id=1), matc"
+  ]
+ },
+ {
+  "name": "GET enquiry detail",
+  "status": 200,
+  "ms": 14,
+  "statements": 5,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "with target as ( select data,customer_id from studio.appointments wher",
+   "with config as ( select (select settings from studio.business where id"
+  ]
+ },
+ {
+  "name": "POST /api/admin/directory/customers",
+  "status": 200,
+  "ms": 11,
+  "statements": 4,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "with configuration as (select settings from studio.business where id=1"
+  ]
+ },
+ {
+  "name": "POST /api/admin/directory/services",
+  "status": 200,
+  "ms": 9,
+  "statements": 4,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "with configuration as (select settings from studio.business where id=1"
+  ]
+ },
+ {
+  "name": "GET configuration/settings",
+  "status": 200,
+  "ms": 7,
+  "statements": 4,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "select settings,website,revision::int from studio.business where id=1"
+  ]
+ },
+ {
+  "name": "GET notifications list",
+  "status": 200,
+  "ms": 7,
+  "statements": 5,
+  "sample": [
+   "select \"id\", \"expires_at\", \"token\", \"ip_address\", \"user_agent\", \"user_",
+   "select \"id\", \"name\", \"email\", \"email_verified\", \"image\", \"created_at\",",
+   "select 1 from studio.artists where auth_user_id::text=$1 and active",
+   "select count(*) from \"studio\".\"notification_feed\"",
+   "select \"data\" from \"studio\".\"notification_feed\" order by \"notification"
+  ]
+ }
+]

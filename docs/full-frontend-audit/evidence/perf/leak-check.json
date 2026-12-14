@@ -1,0 +1,58 @@
+[
+ {
+  "label": "start",
+  "heapMB": 8.3,
+  "nodes": 1033,
+  "listeners": 1295,
+  "documents": 1,
+  "domNodesInPage": 801
+ },
+ {
+  "label": "round 1",
+  "heapMB": 11.3,
+  "nodes": 1069,
+  "listeners": 1317,
+  "documents": 1,
+  "domNodesInPage": 817
+ },
+ {
+  "label": "round 2",
+  "heapMB": 11.9,
+  "nodes": 1069,
+  "listeners": 1317,
+  "documents": 1,
+  "domNodesInPage": 817
+ },
+ {
+  "label": "round 3",
+  "heapMB": 12.2,
+  "nodes": 1069,
+  "listeners": 1317,
+  "documents": 1,
+  "domNodesInPage": 817
+ },
+ {
+  "label": "round 4",
+  "heapMB": 12.5,
+  "nodes": 1069,
+  "listeners": 1317,
+  "documents": 1,
+  "domNodesInPage": 817
+ },
+ {
+  "label": "round 5",
+  "heapMB": 12.7,
+  "nodes": 1069,
+  "listeners": 1317,
+  "documents": 1,
+  "domNodesInPage": 817
+ },
+ {
+  "label": "round 6",
+  "heapMB": 12.8,
+  "nodes": 1069,
+  "listeners": 1317,
+  "documents": 1,
+  "domNodesInPage": 817
+ }
+]

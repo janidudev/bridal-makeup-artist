@@ -1,0 +1,2 @@
+dev (3105) {"devtoolsNodes":4,"reactQueryDevtoolsButton":true,"scripts":39,"jsKB":1819,"jsRawKB":11696,"sourceMaps":0,"dom":1162,"heapMB":38,"hmrRequests":2,"consoleMessages":[]}
+production (3102) {"devtoolsNodes":0,"reactQueryDevtoolsButton":false,"scripts":22,"jsKB":417,"jsRawKB":1376,"sourceMaps":0,"dom":801,"heapMB":12,"hmrRequests":0,"consoleMessages":[]}

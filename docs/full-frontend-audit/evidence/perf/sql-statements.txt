@@ -1,0 +1,43 @@
+  8 statements    31 ms  200  document GET /admin (HTML, layout+Overview)
+  6 statements    17 ms  200  document GET /admin/enquiries (HTML)
+  4 statements     8 ms  200  GET /api/admin/shell
+  5 statements    10 ms  200  GET /api/admin/notifications?summary=1
+  5 statements    11 ms  200  GET /api/admin/schedule/dashboard
+  4 statements    13 ms  200  GET /api/admin/schedule/calendar
+  4 statements     9 ms  200  POST /api/admin/appointments/enquiries (list)
+  4 statements     9 ms  200  POST /api/admin/appointments/bookings (list)
+  5 statements    14 ms  200  GET enquiry detail
+  4 statements    11 ms  200  POST /api/admin/directory/customers
+  4 statements     9 ms  200  POST /api/admin/directory/services
+  4 statements     7 ms  200  GET configuration/settings
+  5 statements     7 ms  200  GET notifications list
+
+== document GET /admin (HTML, layout+Overview)
+  1 select "id", "expires_at", "token", "ip_address", "user_agent", "user_
+  2 select "id", "name", "email", "email_verified", "image", "created_at",
+  3 select 1 from studio.artists where auth_user_id::text=$1 and active
+  4 select count(*) from "studio"."notification_feed" where "notification_
+  5 select (select settings from studio.business where id=1) as settings, 
+  6 select "topic", "version" from "studio"."resource_revisions"
+  7 with config as ( select (select settings from studio.business where id
+  8 with local as ( select (now() at time zone coalesce( (select settings-
+
+== document GET /admin/enquiries (HTML)
+  1 select "id", "expires_at", "token", "ip_address", "user_agent", "user_
+  2 select "id", "name", "email", "email_verified", "image", "created_at",
+  3 select 1 from studio.artists where auth_user_id::text=$1 and active
+  4 select count(*) from "studio"."notification_feed" where "notification_
+  5 select "topic", "version" from "studio"."resource_revisions"
+  6 select (select settings from studio.business where id=1) as settings, 
+
+== GET /api/admin/shell
+  1 select "id", "expires_at", "token", "ip_address", "user_agent", "user_
+  2 select "id", "name", "email", "email_verified", "image", "created_at",
+  3 select 1 from studio.artists where auth_user_id::text=$1 and active
+  4 select (select settings from studio.business where id=1) as settings, 
+
+== POST /api/admin/appointments/enquiries (list)
+  1 select "id", "expires_at", "token", "ip_address", "user_agent", "user_
+  2 select "id", "name", "email", "email_verified", "image", "created_at",
+  3 select 1 from studio.artists where auth_user_id::text=$1 and active
+  4 with config as (select settings from studio.business where id=1), matc

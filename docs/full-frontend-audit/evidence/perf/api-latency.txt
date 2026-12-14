@@ -1,0 +1,17 @@
+endpoint | status | bytes | local p50 | remote-DB p50 | est. sequential DB round trips
+shell                          200    180 B    7 ms  1768 ms  ~7.3
+notification summary           200     76 B    8 ms  1796 ms  ~7.5
+dashboard (Overview)           200  24326 B   11 ms  2048 ms  ~8.5
+calendar month                 200  36804 B   11 ms  2046 ms  ~8.5
+enquiries list                 200   8430 B    8 ms  2042 ms  ~8.5
+bookings list                  200   8051 B    8 ms  2038 ms  ~8.5
+enquiry detail                 200  25308 B   14 ms  2558 ms  ~10.6
+booking detail                 200  25298 B   12 ms  2551 ms  ~10.6
+customers list                 200   3600 B   10 ms  2054 ms  ~8.5
+services list                  200    969 B    6 ms  2018 ms  ~8.4
+customer record                200   2969 B    6 ms  2515 ms  ~10.5
+configuration: settings        200   1292 B    6 ms  1790 ms  ~7.4
+configuration: availability    200   1292 B    6 ms  1764 ms  ~7.3
+configuration: website         200   1990 B    6 ms  1781 ms  ~7.4
+notifications list             200    730 B    7 ms  1782 ms  ~7.4
+global search                  200   1923 B    9 ms  2047 ms  ~8.5

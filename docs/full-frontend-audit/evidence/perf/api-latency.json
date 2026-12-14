@@ -1,0 +1,331 @@
+{
+ "oneWayMs": 120,
+ "rows": [
+  {
+   "endpoint": "shell",
+   "status": 200,
+   "bytes": 180,
+   "localP50": 7,
+   "remoteP50": 1768,
+   "estRoundTrips": 7.3
+  },
+  {
+   "endpoint": "notification summary",
+   "status": 200,
+   "bytes": 76,
+   "localP50": 8,
+   "remoteP50": 1796,
+   "estRoundTrips": 7.5
+  },
+  {
+   "endpoint": "dashboard (Overview)",
+   "status": 200,
+   "bytes": 24326,
+   "localP50": 11,
+   "remoteP50": 2048,
+   "estRoundTrips": 8.5
+  },
+  {
+   "endpoint": "calendar month",
+   "status": 200,
+   "bytes": 36804,
+   "localP50": 11,
+   "remoteP50": 2046,
+   "estRoundTrips": 8.5
+  },
+  {
+   "endpoint": "enquiries list",
+   "status": 200,
+   "bytes": 8430,
+   "localP50": 8,
+   "remoteP50": 2042,
+   "estRoundTrips": 8.5
+  },
+  {
+   "endpoint": "bookings list",
+   "status": 200,
+   "bytes": 8051,
+   "localP50": 8,
+   "remoteP50": 2038,
+   "estRoundTrips": 8.5
+  },
+  {
+   "endpoint": "enquiry detail",
+   "status": 200,
+   "bytes": 25308,
+   "localP50": 14,
+   "remoteP50": 2558,
+   "estRoundTrips": 10.6
+  },
+  {
+   "endpoint": "booking detail",
+   "status": 200,
+   "bytes": 25298,
+   "localP50": 12,
+   "remoteP50": 2551,
+   "estRoundTrips": 10.6
+  },
+  {
+   "endpoint": "customers list",
+   "status": 200,
+   "bytes": 3600,
+   "localP50": 10,
+   "remoteP50": 2054,
+   "estRoundTrips": 8.5
+  },
+  {
+   "endpoint": "services list",
+   "status": 200,
+   "bytes": 969,
+   "localP50": 6,
+   "remoteP50": 2018,
+   "estRoundTrips": 8.4
+  },
+  {
+   "endpoint": "customer record",
+   "status": 200,
+   "bytes": 2969,
+   "localP50": 6,
+   "remoteP50": 2515,
+   "estRoundTrips": 10.5
+  },
+  {
+   "endpoint": "configuration: settings",
+   "status": 200,
+   "bytes": 1292,
+   "localP50": 6,
+   "remoteP50": 1790,
+   "estRoundTrips": 7.4
+  },
+  {
+   "endpoint": "configuration: availability",
+   "status": 200,
+   "bytes": 1292,
+   "localP50": 6,
+   "remoteP50": 1764,
+   "estRoundTrips": 7.3
+  },
+  {
+   "endpoint": "configuration: website",
+   "status": 200,
+   "bytes": 1990,
+   "localP50": 6,
+   "remoteP50": 1781,
+   "estRoundTrips": 7.4
+  },
+  {
+   "endpoint": "notifications list",
+   "status": 200,
+   "bytes": 730,
+   "localP50": 7,
+   "remoteP50": 1782,
+   "estRoundTrips": 7.4
+  },
+  {
+   "endpoint": "global search",
+   "status": 200,
+   "bytes": 1923,
+   "localP50": 9,
+   "remoteP50": 2047,
+   "estRoundTrips": 8.5
+  }
+ ],
+ "raw": {
+  "local": {
+   "shell": {
+    "status": 200,
+    "bytes": 180,
+    "p50": 7,
+    "max": 8
+   },
+   "notification summary": {
+    "status": 200,
+    "bytes": 76,
+    "p50": 8,
+    "max": 9
+   },
+   "dashboard (Overview)": {
+    "status": 200,
+    "bytes": 24326,
+    "p50": 11,
+    "max": 11
+   },
+   "calendar month": {
+    "status": 200,
+    "bytes": 36804,
+    "p50": 11,
+    "max": 11
+   },
+   "enquiries list": {
+    "status": 200,
+    "bytes": 8430,
+    "p50": 8,
+    "max": 9
+   },
+   "bookings list": {
+    "status": 200,
+    "bytes": 8051,
+    "p50": 8,
+    "max": 9
+   },
+   "enquiry detail": {
+    "status": 200,
+    "bytes": 25308,
+    "p50": 14,
+    "max": 18
+   },
+   "booking detail": {
+    "status": 200,
+    "bytes": 25298,
+    "p50": 12,
+    "max": 13
+   },
+   "customers list": {
+    "status": 200,
+    "bytes": 3600,
+    "p50": 10,
+    "max": 11
+   },
+   "services list": {
+    "status": 200,
+    "bytes": 969,
+    "p50": 6,
+    "max": 16
+   },
+   "customer record": {
+    "status": 200,
+    "bytes": 2969,
+    "p50": 6,
+    "max": 7
+   },
+   "configuration: settings": {
+    "status": 200,
+    "bytes": 1292,
+    "p50": 6,
+    "max": 6
+   },
+   "configuration: availability": {
+    "status": 200,
+    "bytes": 1292,
+    "p50": 6,
+    "max": 6
+   },
+   "configuration: website": {
+    "status": 200,
+    "bytes": 1990,
+    "p50": 6,
+    "max": 6
+   },
+   "notifications list": {
+    "status": 200,
+    "bytes": 730,
+    "p50": 7,
+    "max": 7
+   },
+   "global search": {
+    "status": 200,
+    "bytes": 1923,
+    "p50": 9,
+    "max": 9
+   }
+  },
+  "remote": {
+   "shell": {
+    "status": 200,
+    "bytes": 180,
+    "p50": 1768,
+    "max": 1802
+   },
+   "notification summary": {
+    "status": 200,
+    "bytes": 76,
+    "p50": 1796,
+    "max": 1835
+   },
+   "dashboard (Overview)": {
+    "status": 200,
+    "bytes": 24326,
+    "p50": 2048,
+    "max": 2055
+   },
+   "calendar month": {
+    "status": 200,
+    "bytes": 36804,
+    "p50": 2046,
+    "max": 2084
+   },
+   "enquiries list": {
+    "status": 200,
+    "bytes": 8430,
+    "p50": 2042,
+    "max": 2048
+   },
+   "bookings list": {
+    "status": 200,
+    "bytes": 8051,
+    "p50": 2038,
+    "max": 2047
+   },
+   "enquiry detail": {
+    "status": 200,
+    "bytes": 25308,
+    "p50": 2558,
+    "max": 2579
+   },
+   "booking detail": {
+    "status": 200,
+    "bytes": 25298,
+    "p50": 2551,
+    "max": 2575
+   },
+   "customers list": {
+    "status": 200,
+    "bytes": 3600,
+    "p50": 2054,
+    "max": 2082
+   },
+   "services list": {
+    "status": 200,
+    "bytes": 969,
+    "p50": 2018,
+    "max": 2076
+   },
+   "customer record": {
+    "status": 200,
+    "bytes": 2969,
+    "p50": 2515,
+    "max": 2552
+   },
+   "configuration: settings": {
+    "status": 200,
+    "bytes": 1292,
+    "p50": 1790,
+    "max": 1799
+   },
+   "configuration: availability": {
+    "status": 200,
+    "bytes": 1292,
+    "p50": 1764,
+    "max": 1781
+   },
+   "configuration: website": {
+    "status": 200,
+    "bytes": 1990,
+    "p50": 1781,
+    "max": 1790
+   },
+   "notifications list": {
+    "status": 200,
+    "bytes": 730,
+    "p50": 1782,
+    "max": 1863
+   },
+   "global search": {
+    "status": 200,
+    "bytes": 1923,
+    "p50": 2047,
+    "max": 2048
+   }
+  }
+ }
+}

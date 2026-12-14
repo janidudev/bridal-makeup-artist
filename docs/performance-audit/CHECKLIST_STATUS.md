@@ -2,7 +2,7 @@
 
 Status of every requirement in [NEXTJS_PERFORMANCE_AND_OPTIMIZATION_CHECKLIST.md](../NEXTJS_PERFORMANCE_AND_OPTIMIZATION_CHECKLIST.md) on 13 December 2026. Findings (F1–F12) are in [BASELINE_AUDIT.md](BASELINE_AUDIT.md); measurements are in [evidence/](evidence/).
 
-**Updated 14 December 2026 after implementing Phases 1 to 6** (see `IMPLEMENTATION_REPORT.md`, `MOBILE_OPTIMIZATION_REPORT.md`).
+**Updated 14 December 2026 after implementing Phases 1 to 6** (see `IMPLEMENTATION_REPORT.md`, `MOBILE_OPTIMIZATION_REPORT.md`, `ENQUIRY_VERIFICATION_REPORT.md`).
 
 **PASS** = verified by measurement or code · **FAIL** = verified gap · **N/A** = not applicable (reason given) · **NOT TESTED** = not verified in this audit
 

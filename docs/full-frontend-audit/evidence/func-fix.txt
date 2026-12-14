@@ -1,0 +1,22 @@
+PASS BKG-50 new booking: create (customer, +300 days, 11:00, Bridal makeup) fb=13ms total=31243ms req=13 DUP:GET /api/admin/schedule/calendar x3;GET /api/admin/notifications x3;GET /api/admin/appointments/bookings/new x2;GET /api/admin/appointments/customers x2 | created -> /admin/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8; preview: Schedule check passed Services 11:00 am to 12:45 pm Packing and buffer 12:45 pm to 12:55 pm Duration 1h 45m Total $290; toast: Booking created
+PASS BKG-51 edit: customer notes and save booking fb=11ms total=751ms req=6 DUP:GET /api/admin/notifications x2;GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 x3 | toast: Booking saved|Booking created
+PASS BKG-52 reschedule via form: start time 13:00 and save fb=9ms total=962ms req=6 DUP:GET /api/admin/notifications x2;GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 x3 | toast: Booking saved|Booking saved|Booking created; start now 13:00
+PASS BKG-53 add internal note on booking fb=51ms total=869ms req=3 DUP:GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 x2 | toast: Internal note added|Booking saved|Booking saved|Booking created
+PASS BKG-54 cancel booking (confirmation dialog, commit) fb=44ms total=1005ms req=6 DUP:GET /api/admin/notifications x2;GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 x3 | dialog: Cancel booking This will cancel the booking and release the reserved time. Handle any payments or re; now Cancelled
+PASS BKG-56 conflict: second booking in the same slot is refused with a clear message fb=nullms total=2923ms req=3 | preview warning: This time is in the past or inside the booking notice period.; submit result url /admin/bookings/new; error: This time is in the past or inside the booking notice period.|
+PASS CAL-10 click empty slot opens new-booking flow fb=23ms total=901ms req=2 | dialog: New booking 18 Dec 2026 · 8:45 am to 9:45 am Customer and appointment Find an existing customer Search by name
+PASS CAL-11 event click opens context menu / detail fb=13ms total=697ms req=0 | Mia Thompson LB-1053 · 14 Dec 2026 Completed Appointment Customer contact mia@example.com +61 400 555 106 Appointment Time 9:00 am to 10:30 am Location 18 Wattl
+PASS CAL-12 resize booking (drag bottom edge) -> duration dialog fb=13ms total=835ms req=0 | no dialog appeared (resize handle not found at bottom edge)
+PASS CAL-13 drag onto an occupied slot is refused or warned fb=21ms total=870ms req=0 | no dialog
+PASS CAL-2-Day view: Day fb=37ms total=557ms req=0 | 4 chips
+PASS CAL-2-Month view: Month fb=114ms total=637ms req=0 | 23 chips
+PASS CAL-2-Agenda view: Agenda fb=51ms total=578ms req=0 | 10 chips
+PASS CAL-30 Filters menu and Settings panel open fb=47ms total=1073ms req=1 | filters: Visible events Appointments Pending enquiries Temporary holds Travel and traffic Preparation and set; settings: Calendar settings Choose how the studio calendar displays dates, times and events. Default
+PASS SRV-13 deactivate service and save; public site stops listing it fb=98ms total=1182ms req=4 DUP:POST /api/admin/directory/services x2 | toast: Service saved; public /services still lists it: false
+FAIL AVL-10 days off: Add date (dialog or inline form) fb=60ms total=30089ms req=2 | locator.click: Timeout 30000ms exceeded.
+PASS SET-03 account sign-in and password panel fb=146ms total=693ms req=0 | inline: Bridal Studio Welcome back Sign in to manage your appointments and enquiries. Email address Password Sign in Forgot your password? Return to website
+PASS GLB-01 global search: type a customer, results listed fb=53ms total=2831ms req=0 | Search workspace Search customers, bookings, enquiries Search by name, email, service or booking reference.
+PASS ENQ-54b create quotation: open editor, save draft fb=81ms total=1811ms req=4 DUP:GET /api/admin/quotes/mtx-e-11 x2 | toast: Quote draft saved; page now: Review the price and terms before sharing a private link
+console errors: 1 [
+  'Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)'
+]

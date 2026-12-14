@@ -1,0 +1,59 @@
+
+Approve enquiry (mtx-e-5): 78 SQL statements in total (incl. the follow-up refetch burst)
+    20x insert into studio.notifications (id,d
+    9x select "id", "expires_at", "token", "i
+    9x select "id", "name", "email", "email_v
+    9x select 1 from studio.artists where aut
+    3x select (select settings from studio.bu
+    3x with target as ( select data,customer_
+    3x select job.event_key as key, job.statu
+    3x with config as ( select (select settin
+    2x select count(*) from "studio"."notific
+    2x select "topic", "version" from "studio
+    1x begin
+    1x select pg_advisory_xact_lock(724301)
+    1x select revision::integer, jsonb_build_
+    1x update studio.business set settings=$,
+
+Add internal note (mtx-e-6): 22 SQL statements in total (incl. the follow-up refetch burst)
+    3x select "id", "expires_at", "token", "i
+    3x select "id", "name", "email", "email_v
+    3x select 1 from studio.artists where aut
+    2x with target as ( select data,customer_
+    2x select job.event_key as key, job.statu
+    2x with config as ( select (select settin
+    1x begin
+    1x select pg_advisory_xact_lock(724301)
+    1x select data from studio.appointments w
+    1x update studio.appointments set data=js
+    1x insert into studio.activity(id,appoint
+    1x update studio.business set revision=re
+    1x commit
+
+Mark one notification read: 35 SQL statements in total (incl. the follow-up refetch burst)
+    6x select "id", "expires_at", "token", "i
+    6x select "id", "name", "email", "email_v
+    6x select 1 from studio.artists where aut
+    5x select count(*) from "studio"."notific
+    3x select "data" from "studio"."notificat
+    2x select "topic", "version" from "studio
+    1x begin
+    1x select pg_advisory_xact_lock(724301)
+    1x insert into studio.notifications(id,po
+    1x update "studio"."notifications" set "d
+    1x update "studio"."business" set "revisi
+    1x insert into "studio"."resource_revisio
+    1x commit
+
+Save settings (artist name): 26 SQL statements in total (incl. the follow-up refetch burst)
+    5x select "id", "expires_at", "token", "i
+    5x select "id", "name", "email", "email_v
+    5x select 1 from studio.artists where aut
+    3x select settings,website,revision::int 
+    2x select (select settings from studio.bu
+    1x begin
+    1x select pg_advisory_xact_lock(724301)
+    1x select revision from studio.business w
+    1x update studio.business set settings=$,
+    1x insert into studio.resource_revisions(
+    1x commit

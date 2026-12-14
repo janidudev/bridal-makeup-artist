@@ -1,0 +1,8 @@
+label | heap MB | nodes | listeners | documents
+start       8.3    1033   1295 1
+round 1    11.3    1069   1317 1
+round 2    11.9    1069   1317 1
+round 3    12.2    1069   1317 1
+round 4    12.5    1069   1317 1
+round 5    12.7    1069   1317 1
+round 6    12.8    1069   1317 1

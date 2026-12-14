@@ -1,0 +1,521 @@
+[
+ {
+  "id": "ENQ-01",
+  "area": "Enquiries",
+  "name": "list renders with count and rows",
+  "status": "PASS",
+  "note": "25 rows; 169 enquiries",
+  "feedbackMs": null,
+  "totalMs": 5,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "ENQ-01.png"
+ },
+ {
+  "id": "ENQ-02",
+  "area": "Enquiries",
+  "name": "search 'Synthetic Customer 01'",
+  "status": "PASS",
+  "note": "10 rows",
+  "feedbackMs": 17,
+  "totalMs": 716,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 8ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-02.png"
+ },
+ {
+  "id": "ENQ-03",
+  "area": "Enquiries",
+  "name": "clear search",
+  "status": "PASS",
+  "note": "25 rows",
+  "feedbackMs": 11,
+  "totalMs": 476,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "ENQ-03.png"
+ },
+ {
+  "id": "ENQ-10",
+  "area": "Enquiries",
+  "name": "status filter: New",
+  "status": "PASS",
+  "note": "25 rows, url ?status=New",
+  "feedbackMs": 58,
+  "totalMs": 508,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 17ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-10.png"
+ },
+ {
+  "id": "ENQ-11",
+  "area": "Enquiries",
+  "name": "status filter: Under review",
+  "status": "PASS",
+  "note": "25 rows, url ?status=Under+review",
+  "feedbackMs": 65,
+  "totalMs": 490,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 14ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-11.png"
+ },
+ {
+  "id": "ENQ-12",
+  "area": "Enquiries",
+  "name": "status filter: Awaiting reply",
+  "status": "PASS",
+  "note": "25 rows, url ?status=Awaiting+response",
+  "feedbackMs": 63,
+  "totalMs": 450,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 14ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-12.png"
+ },
+ {
+  "id": "ENQ-13",
+  "area": "Enquiries",
+  "name": "status filter: Approved",
+  "status": "PASS",
+  "note": "25 rows, url ?status=Approved",
+  "feedbackMs": 61,
+  "totalMs": 448,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 13ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-13.png"
+ },
+ {
+  "id": "ENQ-14",
+  "area": "Enquiries",
+  "name": "status filter: Closed",
+  "status": "PASS",
+  "note": "25 rows, url ?status=Closed",
+  "feedbackMs": 61,
+  "totalMs": 446,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 12ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-14.png"
+ },
+ {
+  "id": "ENQ-15",
+  "area": "Enquiries",
+  "name": "status filter: All enquiries",
+  "status": "PASS",
+  "note": "25 rows, url ",
+  "feedbackMs": 61,
+  "totalMs": 198,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "ENQ-15.png"
+ },
+ {
+  "id": "ENQ-20",
+  "area": "Enquiries",
+  "name": "date range filter (from/to)",
+  "status": "PASS",
+  "note": "25 rows",
+  "feedbackMs": 13,
+  "totalMs": 545,
+  "requests": 2,
+  "aborted": 1,
+  "duplicates": [
+   "POST /api/admin/appointments/enquiries x2"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 15ms aborted",
+   "POST /api/admin/appointments/enquiries 9ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-20.png"
+ },
+ {
+  "id": "ENQ-21",
+  "area": "Enquiries",
+  "name": "clear date range",
+  "status": "PASS",
+  "note": "",
+  "feedbackMs": 9,
+  "totalMs": 533,
+  "requests": 1,
+  "aborted": 1,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 16ms aborted"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-21.png"
+ },
+ {
+  "id": "ENQ-3-Customer",
+  "area": "Enquiries",
+  "name": "sort by Customer",
+  "status": "PASS",
+  "note": "first row changed",
+  "feedbackMs": 39,
+  "totalMs": 452,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 9ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-3-Customer.png"
+ },
+ {
+  "id": "ENQ-3-Services",
+  "area": "Enquiries",
+  "name": "sort by Services",
+  "status": "PASS",
+  "note": "first row changed",
+  "feedbackMs": 37,
+  "totalMs": 452,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 9ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-3-Services.png"
+ },
+ {
+  "id": "ENQ-3-Eventdate",
+  "area": "Enquiries",
+  "name": "sort by Event date",
+  "status": "PASS",
+  "note": "first row changed",
+  "feedbackMs": 35,
+  "totalMs": 447,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 8ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-3-Eventdate.png"
+ },
+ {
+  "id": "ENQ-3-Estimate",
+  "area": "Enquiries",
+  "name": "sort by Estimate",
+  "status": "PASS",
+  "note": "first row changed",
+  "feedbackMs": 38,
+  "totalMs": 456,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 11ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-3-Estimate.png"
+ },
+ {
+  "id": "ENQ-3-Status",
+  "area": "Enquiries",
+  "name": "sort by Status",
+  "status": "PASS",
+  "note": "first row changed",
+  "feedbackMs": 59,
+  "totalMs": 481,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 16ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-3-Status.png"
+ },
+ {
+  "id": "ENQ-40",
+  "area": "Enquiries",
+  "name": "pagination: next page",
+  "status": "PASS",
+  "note": "Page 1 of 7 · 169 records -> Page 2 of 7 · 169 records",
+  "feedbackMs": 46,
+  "totalMs": 473,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/enquiries 20ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-40.png"
+ },
+ {
+  "id": "ENQ-50",
+  "area": "Enquiries",
+  "name": "add internal note (commit)",
+  "status": "PASS",
+  "note": "committed; status chip now: Under review",
+  "feedbackMs": 90,
+  "totalMs": 1684,
+  "requests": 3,
+  "aborted": 1,
+  "duplicates": [
+   "GET /api/admin/appointments/enquiries/tst-e-2 x2"
+  ],
+  "calls": [
+   "PATCH /api/admin/appointments/enquiries/tst-e-2 11ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-2 29ms aborted",
+   "GET /api/admin/appointments/enquiries/tst-e-2 22ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-50.png"
+ },
+ {
+  "id": "ENQ-51",
+  "area": "Enquiries",
+  "name": "request information (commit, email queued only)",
+  "status": "PASS",
+  "note": "committed; status chip now: Awaiting reply",
+  "feedbackMs": 129,
+  "totalMs": 1149,
+  "requests": 9,
+  "aborted": 4,
+  "duplicates": [
+   "GET /api/admin/shell x3",
+   "GET /api/admin/notifications x2",
+   "GET /api/admin/appointments/enquiries/tst-e-3 x3"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/enquiries/tst-e-3 226ms 200",
+   "GET /api/admin/shell 37ms aborted",
+   "GET /api/admin/notifications 37ms aborted",
+   "GET /api/admin/appointments/enquiries/tst-e-3 36ms aborted",
+   "GET /api/admin/shell 15ms 200",
+   "GET /api/admin/notifications 17ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-3 25ms aborted",
+   "GET /api/admin/shell 9ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-3 15ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-51.png"
+ },
+ {
+  "id": "ENQ-52",
+  "area": "Enquiries",
+  "name": "suggest another date or time (inspect only)",
+  "status": "PASS",
+  "note": "dialog inspected, cancelled",
+  "feedbackMs": 73,
+  "totalMs": 1199,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "ENQ-52.png"
+ },
+ {
+  "id": "ENQ-53",
+  "area": "Enquiries",
+  "name": "reserve time temporarily (commit)",
+  "status": "FAIL",
+  "note": "locator.waitFor: Timeout 5000ms exceeded.",
+  "feedbackMs": 57,
+  "totalMs": 6050,
+  "requests": 9,
+  "aborted": 4,
+  "duplicates": [
+   "GET /api/admin/shell x3",
+   "GET /api/admin/notifications x2",
+   "GET /api/admin/appointments/enquiries/tst-e-5 x3"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/enquiries/tst-e-5 249ms 200",
+   "GET /api/admin/shell 47ms aborted",
+   "GET /api/admin/notifications 46ms aborted",
+   "GET /api/admin/appointments/enquiries/tst-e-5 46ms aborted",
+   "GET /api/admin/shell 19ms 200",
+   "GET /api/admin/notifications 19ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-5 28ms aborted",
+   "GET /api/admin/shell 8ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-5 14ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-53.png"
+ },
+ {
+  "id": "ENQ-54",
+  "area": "Enquiries",
+  "name": "create quotation (inspect only)",
+  "status": "FAIL",
+  "note": "locator.waitFor: Timeout 5000ms exceeded.",
+  "feedbackMs": 87,
+  "totalMs": 5150,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/quotes/tst-e-6 56ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-54.png"
+ },
+ {
+  "id": "ENQ-55",
+  "area": "Enquiries",
+  "name": "decline enquiry (commit)",
+  "status": "PASS",
+  "note": "committed; status chip now: Declined",
+  "feedbackMs": 113,
+  "totalMs": 988,
+  "requests": 9,
+  "aborted": 4,
+  "duplicates": [
+   "GET /api/admin/shell x3",
+   "GET /api/admin/notifications x2",
+   "GET /api/admin/appointments/enquiries/tst-e-7 x3"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/enquiries/tst-e-7 97ms 200",
+   "GET /api/admin/shell 20ms aborted",
+   "GET /api/admin/notifications 22ms aborted",
+   "GET /api/admin/appointments/enquiries/tst-e-7 22ms aborted",
+   "GET /api/admin/shell 35ms 200",
+   "GET /api/admin/notifications 35ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-7 40ms aborted",
+   "GET /api/admin/shell 9ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-7 13ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-55.png"
+ },
+ {
+  "id": "ENQ-56",
+  "area": "Enquiries",
+  "name": "confirm booking / convert (commit)",
+  "status": "PASS",
+  "note": "committed; status chip now: undefined",
+  "feedbackMs": 117,
+  "totalMs": 1336,
+  "requests": 10,
+  "aborted": 4,
+  "duplicates": [
+   "GET /api/admin/shell x3",
+   "GET /api/admin/notifications x2",
+   "GET /api/admin/appointments/enquiries/tst-e-8 x2"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/enquiries/tst-e-8 160ms 200",
+   "GET /api/admin/shell 23ms aborted",
+   "GET /api/admin/notifications 23ms aborted",
+   "GET /api/admin/appointments/enquiries/tst-e-8 23ms aborted",
+   "GET /api/admin/shell 23ms 200",
+   "GET /api/admin/notifications 26ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-8 18ms aborted",
+   "GET /api/admin/appointments/bookings/c9b7af6b-1adb-452e-97ff-82a3f300f3c8 24ms 200",
+   "GET /api/admin/shell 9ms 200",
+   "GET /api/admin/quotes/tst-e-8 28ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-56.png"
+ },
+ {
+  "id": "ENQ-60",
+  "area": "Enquiries",
+  "name": "edit special requirements and save changes",
+  "status": "PASS",
+  "note": "saved; toast: Changes saved",
+  "feedbackMs": 32,
+  "totalMs": 762,
+  "requests": 9,
+  "aborted": 4,
+  "duplicates": [
+   "GET /api/admin/shell x3",
+   "GET /api/admin/notifications x2",
+   "GET /api/admin/appointments/enquiries/tst-e-9 x3"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/enquiries/tst-e-9 50ms 200",
+   "GET /api/admin/shell 15ms aborted",
+   "GET /api/admin/notifications 15ms aborted",
+   "GET /api/admin/appointments/enquiries/tst-e-9 15ms aborted",
+   "GET /api/admin/shell 13ms 200",
+   "GET /api/admin/notifications 14ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-9 21ms aborted",
+   "GET /api/admin/shell 6ms 200",
+   "GET /api/admin/appointments/enquiries/tst-e-9 11ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-60.png"
+ },
+ {
+  "id": "ENQ-61",
+  "area": "Enquiries",
+  "name": "unsaved-changes protection when leaving",
+  "status": "PASS",
+  "note": "no prompt; navigated to /admin/enquiries/tst-e-9",
+  "feedbackMs": 9,
+  "totalMs": 569,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 14ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-61.png"
+ },
+ {
+  "id": "ENQ-62",
+  "area": "Enquiries",
+  "name": "activity history present on detail",
+  "status": "PASS",
+  "note": "note visible in activity",
+  "feedbackMs": null,
+  "totalMs": 641,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/appointments/enquiries/tst-e-2 17ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-62.png"
+ }
+]

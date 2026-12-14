@@ -1,0 +1,3 @@
+stage7 start 05:30
+remote-ui exit=1 05:32
+stage7 done 05:32

@@ -1,0 +1,50 @@
+{
+ "ENQ-50": {
+  "text": "Add internal note Internal note Saved in the studio’s activity history. Save to activity",
+  "fields": [
+   "activity-message"
+  ],
+  "buttons": [
+   "Save to activity"
+  ]
+ },
+ "ENQ-51": {
+  "text": "Request information Message to customer A customer email will be queued after you send this. Send request",
+  "fields": [
+   "activity-message"
+  ],
+  "buttons": [
+   "Send request"
+  ]
+ },
+ "ENQ-52": {
+  "text": "Suggest another date or time Message to customer A customer email will be queued after you send this. Send suggestion",
+  "fields": [
+   "activity-message"
+  ],
+  "buttons": [
+   "Send suggestion"
+  ]
+ },
+ "ENQ-55": {
+  "text": "Decline enquiry This closes the enquiry. The customer can make a new enquiry if their plans change. Customer Synthetic Customer 133 Event date 20 May 2027 A message will be queued for syn133@example.invalid. Reason to share with customer (optional) Unavailable on the requested date Outside my service area Unable to accommodate the requested services Go back Decline enquiry",
+  "fields": [
+   "customer-message"
+  ],
+  "buttons": [
+   "Unavailable on the requested date",
+   "Outside my service area",
+   "Unable to accommodate the requested services",
+   "Go back",
+   "Decline enquiry"
+  ]
+ },
+ "ENQ-56": {
+  "text": "Confirm booking We?ll check the latest availability, then reserve the appointment and update the booking history. Synthetic Customer 132 · 21 May 2027 · 11:00 am A confirmation email will be queued for syn132@example.invalid. Go back Confirm booking",
+  "fields": [],
+  "buttons": [
+   "Go back",
+   "Confirm booking"
+  ]
+ }
+}

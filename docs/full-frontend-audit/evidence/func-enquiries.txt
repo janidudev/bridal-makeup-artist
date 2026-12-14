@@ -1,0 +1,28 @@
+PASS ENQ-01 list renders with count and rows fb=nullms total=5ms req=0 | 25 rows; 169 enquiries
+PASS ENQ-02 search 'Synthetic Customer 01' fb=17ms total=716ms req=1 | 10 rows
+PASS ENQ-03 clear search fb=11ms total=476ms req=0 | 25 rows
+PASS ENQ-10 status filter: New fb=58ms total=508ms req=1 | 25 rows, url ?status=New
+PASS ENQ-11 status filter: Under review fb=65ms total=490ms req=1 | 25 rows, url ?status=Under+review
+PASS ENQ-12 status filter: Awaiting reply fb=63ms total=450ms req=1 | 25 rows, url ?status=Awaiting+response
+PASS ENQ-13 status filter: Approved fb=61ms total=448ms req=1 | 25 rows, url ?status=Approved
+PASS ENQ-14 status filter: Closed fb=61ms total=446ms req=1 | 25 rows, url ?status=Closed
+PASS ENQ-15 status filter: All enquiries fb=61ms total=198ms req=0 | 25 rows, url 
+PASS ENQ-20 date range filter (from/to) fb=13ms total=545ms req=2 DUP:POST /api/admin/appointments/enquiries x2 | 25 rows
+PASS ENQ-21 clear date range fb=9ms total=533ms req=1
+PASS ENQ-3-Customer sort by Customer fb=39ms total=452ms req=1 | first row changed
+PASS ENQ-3-Services sort by Services fb=37ms total=452ms req=1 | first row changed
+PASS ENQ-3-Eventdate sort by Event date fb=35ms total=447ms req=1 | first row changed
+PASS ENQ-3-Estimate sort by Estimate fb=38ms total=456ms req=1 | first row changed
+PASS ENQ-3-Status sort by Status fb=59ms total=481ms req=1 | first row changed
+PASS ENQ-40 pagination: next page fb=46ms total=473ms req=1 | Page 1 of 7 · 169 records -> Page 2 of 7 · 169 records
+PASS ENQ-50 add internal note (commit) fb=90ms total=1684ms req=3 DUP:GET /api/admin/appointments/enquiries/tst-e-2 x2 | committed; status chip now: Under review
+PASS ENQ-51 request information (commit, email queued only) fb=129ms total=1149ms req=9 DUP:GET /api/admin/shell x3;GET /api/admin/notifications x2;GET /api/admin/appointments/enquiries/tst-e-3 x3 | committed; status chip now: Awaiting reply
+PASS ENQ-52 suggest another date or time (inspect only) fb=73ms total=1199ms req=0 | dialog inspected, cancelled
+FAIL ENQ-53 reserve time temporarily (commit) fb=57ms total=6050ms req=9 DUP:GET /api/admin/shell x3;GET /api/admin/notifications x2;GET /api/admin/appointments/enquiries/tst-e-5 x3 | locator.waitFor: Timeout 5000ms exceeded.
+FAIL ENQ-54 create quotation (inspect only) fb=87ms total=5150ms req=1 | locator.waitFor: Timeout 5000ms exceeded.
+PASS ENQ-55 decline enquiry (commit) fb=113ms total=988ms req=9 DUP:GET /api/admin/shell x3;GET /api/admin/notifications x2;GET /api/admin/appointments/enquiries/tst-e-7 x3 | committed; status chip now: Declined
+PASS ENQ-56 confirm booking / convert (commit) fb=117ms total=1336ms req=10 DUP:GET /api/admin/shell x3;GET /api/admin/notifications x2;GET /api/admin/appointments/enquiries/tst-e-8 x2 | committed; status chip now: undefined
+PASS ENQ-60 edit special requirements and save changes fb=32ms total=762ms req=9 DUP:GET /api/admin/shell x3;GET /api/admin/notifications x2;GET /api/admin/appointments/enquiries/tst-e-9 x3 | saved; toast: Changes saved
+PASS ENQ-61 unsaved-changes protection when leaving fb=9ms total=569ms req=1 | no prompt; navigated to /admin/enquiries/tst-e-9
+PASS ENQ-62 activity history present on detail fb=nullms total=641ms req=1 | note visible in activity
+console errors total: 0 []

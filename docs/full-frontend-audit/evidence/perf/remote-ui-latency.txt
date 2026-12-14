@@ -1,0 +1,22 @@
+{"name":"approve enquiry (appointment write, not optimistic)","firstVisibleResponseMs":476,"serverConfirmedUiMs":16585,"writeRequestMs":15829,"refetches":8,"aborted":4,"lastRequestEndsAtMs":19846}
+{"name":"edit service price (record mutation, optimistic list)","firstVisibleResponseMs":239,"serverConfirmedUiMs":5130,"writeRequestMs":4573,"refetches":2,"aborted":1,"lastRequestEndsAtMs":6712}
+{"name":"notifications: mark one as read (not optimistic)","firstVisibleResponseMs":null,"serverConfirmedUiMs":null,"writeRequestMs":4278,"refetches":5,"aborted":2,"lastRequestEndsAtMs":8262}
+{"name":"settings: save business profile (not optimistic)","firstVisibleResponseMs":null,"serverConfirmedUiMs":3993,"writeRequestMs":3635,"refetches":4,"aborted":2,"lastRequestEndsAtMs":5759}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 5000ms exceeded.
+Call log:
+[2m  - waiting for locator('[role="dialog"]').first() to be visible[22m
+
+    at page.locator.hasText (E:\2026-2027 Clients\Bridal Makeup artists\bridal-final-integration\node_modules\.cache\local-launch\remote-ui-latency.mjs:54:64)
+    at async measure (E:\2026-2027 Clients\Bridal Makeup artists\bridal-final-integration\node_modules\.cache\local-launch\remote-ui-latency.mjs:21:3)
+    at async file:///E:/2026-2027%20Clients/Bridal%20Makeup%20artists/bridal-final-integration/node_modules/.cache/local-launch/remote-ui-latency.mjs:49:1 {
+  log: [
+    `  - waiting for locator('[role="dialog"]').first() to be visible`
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.0

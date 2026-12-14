@@ -1,0 +1,1150 @@
+[
+ {
+  "id": "BKG-01",
+  "area": "Bookings",
+  "name": "list renders",
+  "status": "PASS",
+  "note": "25 rows; 306 bookings",
+  "feedbackMs": null,
+  "totalMs": 5,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "BKG-01.png"
+ },
+ {
+  "id": "BKG-02",
+  "area": "Bookings",
+  "name": "search 'Synthetic Customer 05'",
+  "status": "PASS",
+  "note": "20 rows",
+  "feedbackMs": 17,
+  "totalMs": 716,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 10ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-02.png"
+ },
+ {
+  "id": "BKG-03",
+  "area": "Bookings",
+  "name": "clear search",
+  "status": "PASS",
+  "note": "25 rows",
+  "feedbackMs": 12,
+  "totalMs": 475,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "BKG-03.png"
+ },
+ {
+  "id": "BKG-10",
+  "area": "Bookings",
+  "name": "tab: Upcoming",
+  "status": "PASS",
+  "note": "25 rows, ?scope=upcoming",
+  "feedbackMs": 75,
+  "totalMs": 504,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 22ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-10.png"
+ },
+ {
+  "id": "BKG-11",
+  "area": "Bookings",
+  "name": "tab: Completed",
+  "status": "PASS",
+  "note": "25 rows, ?status=Completed",
+  "feedbackMs": 55,
+  "totalMs": 483,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 18ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-11.png"
+ },
+ {
+  "id": "BKG-12",
+  "area": "Bookings",
+  "name": "tab: Cancelled",
+  "status": "PASS",
+  "note": "0 rows, ?status=Cancelled",
+  "feedbackMs": 57,
+  "totalMs": 480,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 12ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-12.png"
+ },
+ {
+  "id": "BKG-13",
+  "area": "Bookings",
+  "name": "tab: All bookings",
+  "status": "PASS",
+  "note": "25 rows, ",
+  "feedbackMs": 62,
+  "totalMs": 293,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "BKG-13.png"
+ },
+ {
+  "id": "BKG-20",
+  "area": "Bookings",
+  "name": "date range filter",
+  "status": "PASS",
+  "note": "18 rows",
+  "feedbackMs": 15,
+  "totalMs": 566,
+  "requests": 2,
+  "aborted": 0,
+  "duplicates": [
+   "POST /api/admin/appointments/bookings x2"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/bookings 15ms 200",
+   "POST /api/admin/appointments/bookings 9ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-20.png"
+ },
+ {
+  "id": "BKG-21",
+  "area": "Bookings",
+  "name": "clear date range",
+  "status": "PASS",
+  "note": "",
+  "feedbackMs": 11,
+  "totalMs": 538,
+  "requests": 1,
+  "aborted": 1,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 25ms aborted"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-21.png"
+ },
+ {
+  "id": "BKG-3-Customer",
+  "area": "Bookings",
+  "name": "sort by Customer",
+  "status": "PASS",
+  "note": "changed",
+  "feedbackMs": 40,
+  "totalMs": 505,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 8ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-3-Customer.png"
+ },
+ {
+  "id": "BKG-3-Services",
+  "area": "Bookings",
+  "name": "sort by Services",
+  "status": "PASS",
+  "note": "changed",
+  "feedbackMs": 37,
+  "totalMs": 457,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 10ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-3-Services.png"
+ },
+ {
+  "id": "BKG-3-Eventdate",
+  "area": "Bookings",
+  "name": "sort by Event date",
+  "status": "PASS",
+  "note": "changed",
+  "feedbackMs": 55,
+  "totalMs": 483,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 15ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-3-Eventdate.png"
+ },
+ {
+  "id": "BKG-3-Price",
+  "area": "Bookings",
+  "name": "sort by Price",
+  "status": "PASS",
+  "note": "changed",
+  "feedbackMs": 26,
+  "totalMs": 448,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 11ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-3-Price.png"
+ },
+ {
+  "id": "BKG-3-Status",
+  "area": "Bookings",
+  "name": "sort by Status",
+  "status": "PASS",
+  "note": "changed",
+  "feedbackMs": 38,
+  "totalMs": 451,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 9ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-3-Status.png"
+ },
+ {
+  "id": "BKG-40",
+  "area": "Bookings",
+  "name": "pagination next page",
+  "status": "PASS",
+  "note": "Page 2 of 13 · 306 records",
+  "feedbackMs": 36,
+  "totalMs": 459,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/appointments/bookings 9ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-40.png"
+ },
+ {
+  "id": "BKG-50",
+  "area": "Bookings",
+  "name": "new booking form: create (synthetic customer, 300 days ahead)",
+  "status": "FAIL",
+  "note": "locator.selectOption: Timeout 30000ms exceeded.",
+  "feedbackMs": 14464,
+  "totalMs": 30018,
+  "requests": 2,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/vitals 11ms 204",
+   "GET /api/admin/notifications 11ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-50.png"
+ },
+ {
+  "id": "BKG-51",
+  "area": "Bookings",
+  "name": "edit created booking: add notes and save",
+  "status": "FAIL",
+  "note": "locator.fill: Timeout 30000ms exceeded.",
+  "feedbackMs": 14377,
+  "totalMs": 30000,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/notifications 32ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-51.png"
+ },
+ {
+  "id": "BKG-52",
+  "area": "Bookings",
+  "name": "reschedule: change start time and save",
+  "status": "FAIL",
+  "note": "locator.fill: Error: Element is not an <input>, <textarea> or [contenteditable] element",
+  "feedbackMs": null,
+  "totalMs": 8,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "BKG-52.png"
+ },
+ {
+  "id": "BKG-53",
+  "area": "Bookings",
+  "name": "add internal note on booking",
+  "status": "FAIL",
+  "note": "locator.click: Timeout 30000ms exceeded.",
+  "feedbackMs": 14242,
+  "totalMs": 30005,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/notifications 31ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-53.png"
+ },
+ {
+  "id": "BKG-54",
+  "area": "Bookings",
+  "name": "cancel booking (confirmation dialog, commit)",
+  "status": "FAIL",
+  "note": "locator.click: Timeout 30000ms exceeded.",
+  "feedbackMs": 14087,
+  "totalMs": 30010,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/notifications 31ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-54.png"
+ },
+ {
+  "id": "BKG-55",
+  "area": "Bookings",
+  "name": "mark completed on a confirmed (past) booking",
+  "status": "PASS",
+  "note": "now Completed",
+  "feedbackMs": null,
+  "totalMs": 2079,
+  "requests": 7,
+  "aborted": 3,
+  "duplicates": [
+   "GET /api/admin/appointments/bookings/booking-1 x4",
+   "GET /api/admin/notifications x2"
+  ],
+  "calls": [
+   "GET /api/admin/appointments/bookings/booking-1 16ms 200",
+   "POST /api/admin/appointments/bookings/booking-1 140ms 200",
+   "GET /api/admin/notifications 48ms aborted",
+   "GET /api/admin/appointments/bookings/booking-1 47ms aborted",
+   "GET /api/admin/notifications 36ms 200",
+   "GET /api/admin/appointments/bookings/booking-1 40ms aborted",
+   "GET /api/admin/appointments/bookings/booking-1 18ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-55.png"
+ },
+ {
+  "id": "CUS-01",
+  "area": "Customers",
+  "name": "list renders",
+  "status": "PASS",
+  "note": "25 rows",
+  "feedbackMs": null,
+  "totalMs": 7,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "CUS-01.png"
+ },
+ {
+  "id": "CUS-02",
+  "area": "Customers",
+  "name": "search 'Customer 07'",
+  "status": "PASS",
+  "note": "10 rows",
+  "feedbackMs": 16,
+  "totalMs": 794,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/directory/customers 28ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-02.png"
+ },
+ {
+  "id": "CUS-03",
+  "area": "Customers",
+  "name": "filter: All customers dropdown",
+  "status": "PASS",
+  "note": "options All customers/Upcoming appointment/No upcoming appointment; 25 rows",
+  "feedbackMs": 9,
+  "totalMs": 746,
+  "requests": 2,
+  "aborted": 0,
+  "duplicates": [
+   "POST /api/admin/directory/customers x2"
+  ],
+  "calls": [
+   "POST /api/admin/directory/customers 8ms 200",
+   "POST /api/admin/directory/customers 35ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-03.png"
+ },
+ {
+  "id": "CUS-4-Customer",
+  "area": "Customers",
+  "name": "sort by Customer",
+  "status": "PASS",
+  "note": "changed",
+  "feedbackMs": 43,
+  "totalMs": 466,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/directory/customers 7ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-4-Customer.png"
+ },
+ {
+  "id": "CUS-4-Bookings",
+  "area": "Customers",
+  "name": "sort by Bookings",
+  "status": "PASS",
+  "note": "changed",
+  "feedbackMs": 62,
+  "totalMs": 510,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/directory/customers 2ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-4-Bookings.png"
+ },
+ {
+  "id": "CUS-4-Last",
+  "area": "Customers",
+  "name": "sort by Last appointment",
+  "status": "PASS",
+  "note": "changed",
+  "feedbackMs": 37,
+  "totalMs": 458,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/directory/customers 7ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-4-Last.png"
+ },
+ {
+  "id": "CUS-4-Upcoming",
+  "area": "Customers",
+  "name": "sort by Upcoming appointment",
+  "status": "PASS",
+  "note": "changed",
+  "feedbackMs": 32,
+  "totalMs": 451,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/directory/customers 7ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-4-Upcoming.png"
+ },
+ {
+  "id": "CUS-50",
+  "area": "Customers",
+  "name": "pagination",
+  "status": "PASS",
+  "note": "Page 2 of 2 · 34 records",
+  "feedbackMs": 35,
+  "totalMs": 460,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/directory/customers 5ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-50.png"
+ },
+ {
+  "id": "CUS-60",
+  "area": "Customers",
+  "name": "customer profile opens (contact, preferences, history)",
+  "status": "PASS",
+  "note": "Synthetic Customer 005 Manage this customer’s contact information and appointment history. New booking Save customer Contact information Ful",
+  "feedbackMs": null,
+  "totalMs": 7,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "CUS-60.png"
+ },
+ {
+  "id": "CUS-61",
+  "area": "Customers",
+  "name": "edit private notes and save customer",
+  "status": "PASS",
+  "note": "toast: Customer saved",
+  "feedbackMs": 23,
+  "totalMs": 856,
+  "requests": 3,
+  "aborted": 1,
+  "duplicates": [
+   "POST /api/admin/directory/customers x2"
+  ],
+  "calls": [
+   "PUT /api/admin/records/customers/syn-c-5 36ms 200",
+   "POST /api/admin/directory/customers 27ms aborted",
+   "POST /api/admin/directory/customers 21ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-61.png"
+ },
+ {
+  "id": "CUS-62",
+  "area": "Customers",
+  "name": "reload: note persisted",
+  "status": "PASS",
+  "note": "persisted",
+  "feedbackMs": null,
+  "totalMs": 664,
+  "requests": 2,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/records/customers/syn-c-5 7ms 200",
+   "POST /api/admin/directory/customers 18ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-62.png"
+ },
+ {
+  "id": "CUS-70",
+  "area": "Customers",
+  "name": "add customer (synthetic) and save",
+  "status": "PASS",
+  "note": "-> /admin/customers; toast: ",
+  "feedbackMs": 31,
+  "totalMs": 8196,
+  "requests": 3,
+  "aborted": 1,
+  "duplicates": [
+   "POST /api/admin/directory/customers x2"
+  ],
+  "calls": [
+   "PUT /api/admin/records/customers/ca36bd03-d521-421b-a003-32efc3bee218 43ms 200",
+   "POST /api/admin/directory/customers 25ms aborted",
+   "POST /api/admin/directory/customers 12ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-70.png"
+ },
+ {
+  "id": "CUS-71",
+  "area": "Customers",
+  "name": "validation: save with empty name",
+  "status": "PASS",
+  "note": "invalid fields 0; messages [ { \"origin\": \"string\", \"code\": \"too_small\", \"minimum\": 2, \"inclusive\": true, \"path\": [ \"name\" ], \"message\": \"Enter your full name\" }, { \"origin\": \"string\", \"code\": \"invalid_format\", \"format\": \"email\", \"pattern\": \"/^(?:[A-Za-z0-9_'+\\\\-]+\\\\.)*[A-Za-z0-9_'+\\\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\\\-]*\\\\.)+[A-Za-z]{2,}$/\", \"path\": [ \"email\" ], \"message\": \"Enter a valid email\" }, { \"code\": \"custom\", \"path\": [ \"phone\" ], \"message\": \"Enter a valid phone number\" } ]|; still on /admin/customers/new",
+  "feedbackMs": null,
+  "totalMs": 1329,
+  "requests": 2,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/records/customers/new 5ms 200",
+   "POST /api/admin/directory/customers 16ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CUS-71.png"
+ },
+ {
+  "id": "SRV-01",
+  "area": "Services",
+  "name": "list renders",
+  "status": "PASS",
+  "note": "7 rows",
+  "feedbackMs": null,
+  "totalMs": 1,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "SRV-01.png"
+ },
+ {
+  "id": "SRV-02",
+  "area": "Services",
+  "name": "search + status filter",
+  "status": "PASS",
+  "note": "5 rows for 'makeup'",
+  "feedbackMs": 11,
+  "totalMs": 722,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/directory/services 7ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "SRV-02.png"
+ },
+ {
+  "id": "SRV-10",
+  "area": "Services",
+  "name": "create service (fixed price) and save",
+  "status": "PASS",
+  "note": "-> /admin/services; toast: Service saved",
+  "feedbackMs": 33,
+  "totalMs": 1134,
+  "requests": 3,
+  "aborted": 1,
+  "duplicates": [
+   "POST /api/admin/directory/services x2"
+  ],
+  "calls": [
+   "PUT /api/admin/records/services/5ed43eb9-6d46-4b10-b6ee-d7445894ab2a 37ms 200",
+   "POST /api/admin/directory/services 21ms aborted",
+   "POST /api/admin/directory/services 21ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "SRV-10.png"
+ },
+ {
+  "id": "SRV-11",
+  "area": "Services",
+  "name": "new service appears in list",
+  "status": "PASS",
+  "note": "listed",
+  "feedbackMs": null,
+  "totalMs": 615,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/admin/directory/services 7ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "SRV-11.png"
+ },
+ {
+  "id": "SRV-12",
+  "area": "Services",
+  "name": "edit service: change price and save",
+  "status": "PASS",
+  "note": "toast: Service saved",
+  "feedbackMs": 57,
+  "totalMs": 989,
+  "requests": 4,
+  "aborted": 1,
+  "duplicates": [
+   "POST /api/admin/directory/services x2"
+  ],
+  "calls": [
+   "GET /api/admin/records/services/5ed43eb9-6d46-4b10-b6ee-d7445894ab2a 13ms 200",
+   "PUT /api/admin/records/services/5ed43eb9-6d46-4b10-b6ee-d7445894ab2a 23ms 200",
+   "POST /api/admin/directory/services 15ms aborted",
+   "POST /api/admin/directory/services 11ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "SRV-12.png"
+ },
+ {
+  "id": "SRV-13",
+  "area": "Services",
+  "name": "deactivate (Active on the website) and save",
+  "status": "FAIL",
+  "note": "locator.uncheck: Timeout 30000ms exceeded.",
+  "feedbackMs": 3035,
+  "totalMs": 30005,
+  "requests": 3,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/vitals 15ms 204",
+   "GET /api/admin/notifications 32ms 200",
+   "POST /api/admin/directory/services 20ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "SRV-13.png"
+ },
+ {
+  "id": "SRV-14",
+  "area": "Services",
+  "name": "delete or archive control present?",
+  "status": "PASS",
+  "note": "no delete/archive control on the editor (deactivate only)",
+  "feedbackMs": null,
+  "totalMs": 4,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "SRV-14.png"
+ },
+ {
+  "id": "SRV-15",
+  "area": "Services",
+  "name": "customer-facing sync: public /services lists active services only",
+  "status": "PASS",
+  "note": "inactive 'Audit Test Service' STILL visible on public page",
+  "feedbackMs": null,
+  "totalMs": 585,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "SRV-15.png"
+ },
+ {
+  "id": "AVL-01",
+  "area": "Availability",
+  "name": "working hours tab shows 7 days",
+  "status": "PASS",
+  "note": "7 day rows",
+  "feedbackMs": null,
+  "totalMs": 10,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "AVL-01.png"
+ },
+ {
+  "id": "AVL-02",
+  "area": "Availability",
+  "name": "change Monday start 08:00 and save",
+  "status": "PASS",
+  "note": "toast: Settings saved",
+  "feedbackMs": 11,
+  "totalMs": 1037,
+  "requests": 5,
+  "aborted": 2,
+  "duplicates": [
+   "GET /api/admin/shell x2",
+   "GET /api/admin/configuration/availability x2"
+  ],
+  "calls": [
+   "PATCH /api/admin/configuration/availability 66ms 200",
+   "GET /api/admin/shell 9ms aborted",
+   "GET /api/admin/configuration/availability 8ms aborted",
+   "GET /api/admin/shell 18ms 200",
+   "GET /api/admin/configuration/availability 15ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "AVL-02.png"
+ },
+ {
+  "id": "AVL-03",
+  "area": "Availability",
+  "name": "reload: value persisted",
+  "status": "PASS",
+  "note": "Monday start now 08:00",
+  "feedbackMs": null,
+  "totalMs": 619,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/configuration/availability 8ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "AVL-03.png"
+ },
+ {
+  "id": "AVL-04",
+  "area": "Availability",
+  "name": "restore Monday 07:00",
+  "status": "PASS",
+  "note": "",
+  "feedbackMs": 9,
+  "totalMs": 869,
+  "requests": 5,
+  "aborted": 2,
+  "duplicates": [
+   "GET /api/admin/shell x2",
+   "GET /api/admin/configuration/availability x2"
+  ],
+  "calls": [
+   "PATCH /api/admin/configuration/availability 60ms 200",
+   "GET /api/admin/shell 6ms aborted",
+   "GET /api/admin/configuration/availability 6ms aborted",
+   "GET /api/admin/shell 11ms 200",
+   "GET /api/admin/configuration/availability 11ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "AVL-04.png"
+ },
+ {
+  "id": "AVL-10",
+  "area": "Availability",
+  "name": "days off tab: Add date dialog",
+  "status": "FAIL",
+  "note": "locator.click: Timeout 30000ms exceeded.",
+  "feedbackMs": 3081,
+  "totalMs": 60089,
+  "requests": 5,
+  "aborted": 0,
+  "duplicates": [
+   "GET /api/admin/notifications x2"
+  ],
+  "calls": [
+   "POST /api/vitals 16ms 204",
+   "GET /api/admin/notifications 9ms 200",
+   "GET /api/admin/shell 5ms 200",
+   "GET /api/admin/configuration/availability 5ms 200",
+   "GET /api/admin/notifications 11ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "AVL-10.png"
+ },
+ {
+  "id": "AVL-11",
+  "area": "Availability",
+  "name": "Block time dialog opens",
+  "status": "PASS",
+  "note": "fields Holiday, break or appointment/select-one/date/date/time/time/checkbox",
+  "feedbackMs": 53,
+  "totalMs": 604,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "AVL-11.png"
+ },
+ {
+  "id": "AVL-20",
+  "area": "Availability",
+  "name": "travel + advanced booking rules tabs render",
+  "status": "PASS",
+  "note": "Availability Set working hours, date exceptions and booking rules. Block time Save settings Working hours Days off Trave",
+  "feedbackMs": 30057,
+  "totalMs": 60747,
+  "requests": 2,
+  "aborted": 0,
+  "duplicates": [
+   "GET /api/admin/notifications x2"
+  ],
+  "calls": [
+   "GET /api/admin/notifications 33ms 200",
+   "GET /api/admin/notifications 16ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "AVL-20.png"
+ },
+ {
+  "id": "WEB-01",
+  "area": "Website",
+  "name": "tabs render (General/Content/Portfolio/Testimonials/Policies)",
+  "status": "PASS",
+  "note": "General,Content,Portfolio,Testimonials,Policies",
+  "feedbackMs": 78,
+  "totalMs": 1644,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "WEB-01.png"
+ },
+ {
+  "id": "WEB-02",
+  "area": "Website",
+  "name": "edit homepage headline and publish",
+  "status": "PASS",
+  "note": "toast: Website changes published",
+  "feedbackMs": 38,
+  "totalMs": 1080,
+  "requests": 5,
+  "aborted": 2,
+  "duplicates": [
+   "GET /api/admin/shell x2",
+   "GET /api/admin/configuration/website x2"
+  ],
+  "calls": [
+   "PATCH /api/admin/configuration/website 21ms 200",
+   "GET /api/admin/shell 7ms aborted",
+   "GET /api/admin/configuration/website 7ms aborted",
+   "GET /api/admin/shell 22ms 200",
+   "GET /api/admin/configuration/website 22ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "WEB-02.png"
+ },
+ {
+  "id": "WEB-03",
+  "area": "Website",
+  "name": "public homepage reflects the published headline",
+  "status": "PASS",
+  "note": "reflected on public homepage",
+  "feedbackMs": null,
+  "totalMs": 30,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "WEB-03.png"
+ },
+ {
+  "id": "WEB-04",
+  "area": "Website",
+  "name": "restore homepage headline",
+  "status": "PASS",
+  "note": "",
+  "feedbackMs": 11,
+  "totalMs": 866,
+  "requests": 5,
+  "aborted": 2,
+  "duplicates": [
+   "GET /api/admin/shell x2",
+   "GET /api/admin/configuration/website x2"
+  ],
+  "calls": [
+   "PATCH /api/admin/configuration/website 13ms 200",
+   "GET /api/admin/shell 4ms aborted",
+   "GET /api/admin/configuration/website 4ms aborted",
+   "GET /api/admin/shell 18ms 200",
+   "GET /api/admin/configuration/website 18ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "WEB-04.png"
+ },
+ {
+  "id": "WEB-05",
+  "area": "Website",
+  "name": "portfolio: image upload control present (not exercised: no storage token locally)",
+  "status": "PASS",
+  "note": "1 file input(s)",
+  "feedbackMs": 29,
+  "totalMs": 34,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "WEB-05.png"
+ },
+ {
+  "id": "SET-01",
+  "area": "Settings",
+  "name": "business profile edit and save",
+  "status": "PASS",
+  "note": "toast: Settings saved",
+  "feedbackMs": 90,
+  "totalMs": 953,
+  "requests": 5,
+  "aborted": 2,
+  "duplicates": [
+   "GET /api/admin/shell x2",
+   "GET /api/admin/configuration/settings x2"
+  ],
+  "calls": [
+   "PATCH /api/admin/configuration/settings 33ms 200",
+   "GET /api/admin/shell 12ms aborted",
+   "GET /api/admin/configuration/settings 11ms aborted",
+   "GET /api/admin/shell 23ms 200",
+   "GET /api/admin/configuration/settings 22ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "SET-01.png"
+ },
+ {
+  "id": "SET-02",
+  "area": "Settings",
+  "name": "regional settings section expands (timezone, language, currency, time/date format)",
+  "status": "PASS",
+  "note": "visible",
+  "feedbackMs": 29,
+  "totalMs": 348,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "SET-02.png"
+ },
+ {
+  "id": "SET-03",
+  "area": "Settings",
+  "name": "account sign-in and password dialog",
+  "status": "FAIL",
+  "note": "locator.click: Timeout 30000ms exceeded.",
+  "feedbackMs": 2577,
+  "totalMs": 30016,
+  "requests": 4,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/vitals 15ms 204",
+   "GET /api/admin/notifications 9ms 200",
+   "GET /api/admin/shell 7ms 200",
+   "GET /api/admin/configuration/settings 7ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "SET-03.png"
+ },
+ {
+  "id": "SET-04",
+  "area": "Settings",
+  "name": "booking policies section exists (subtitle promises it)",
+  "status": "PASS",
+  "note": "policy text present",
+  "feedbackMs": null,
+  "totalMs": 2,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "SET-04.png"
+ },
+ {
+  "id": "NOT-01",
+  "area": "Notifications",
+  "name": "list renders",
+  "status": "PASS",
+  "note": "8 unread items",
+  "feedbackMs": null,
+  "totalMs": 20,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "NOT-01.png"
+ },
+ {
+  "id": "NOT-02",
+  "area": "Notifications",
+  "name": "mark one as read",
+  "status": "PASS",
+  "note": "8 -> 7",
+  "feedbackMs": 48,
+  "totalMs": 546,
+  "requests": 6,
+  "aborted": 2,
+  "duplicates": [
+   "GET /api/admin/notifications x5"
+  ],
+  "calls": [
+   "PATCH /api/admin/notifications 17ms 200",
+   "GET /api/admin/notifications 1ms aborted",
+   "GET /api/admin/notifications 1ms aborted",
+   "GET /api/admin/notifications 17ms 200",
+   "GET /api/admin/notifications 18ms 200",
+   "GET /api/admin/notifications 8ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "NOT-02.png"
+ },
+ {
+  "id": "NOT-03",
+  "area": "Notifications",
+  "name": "unread-only toggle",
+  "status": "PASS",
+  "note": "7 shown",
+  "feedbackMs": 51,
+  "totalMs": 580,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/notifications 27ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "NOT-03.png"
+ },
+ {
+  "id": "NOT-04",
+  "area": "Notifications",
+  "name": "mark all as read",
+  "status": "PASS",
+  "note": "0 unread left",
+  "feedbackMs": 45,
+  "totalMs": 656,
+  "requests": 6,
+  "aborted": 3,
+  "duplicates": [
+   "GET /api/admin/notifications x5"
+  ],
+  "calls": [
+   "PATCH /api/admin/notifications 15ms 200",
+   "GET /api/admin/notifications 1ms aborted",
+   "GET /api/admin/notifications 1ms aborted",
+   "GET /api/admin/notifications 24ms aborted",
+   "GET /api/admin/notifications 19ms 200",
+   "GET /api/admin/notifications 9ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "NOT-04.png"
+ },
+ {
+  "id": "GLB-01",
+  "area": "Workspace",
+  "name": "global search finds a customer",
+  "status": "PASS",
+  "note": "Search workspace Search customers, bookings, enquiries Search by name, email, service or booking ref",
+  "feedbackMs": 89,
+  "totalMs": 1193,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "GLB-01.png"
+ },
+ {
+  "id": "GLB-02",
+  "area": "Workspace",
+  "name": "account menu lists settings, notifications, sign-out",
+  "status": "PASS",
+  "note": "Account settings Notifications Sign-in details Sign out",
+  "feedbackMs": 64,
+  "totalMs": 94,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "GLB-02.png"
+ }
+]

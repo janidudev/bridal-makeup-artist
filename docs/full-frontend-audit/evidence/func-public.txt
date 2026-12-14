@@ -1,0 +1,44 @@
+desktop  home       {"lcp":192,"cls":0,"long":1,"tbt":8,"js":350,"imgKB":421,"imgCount":24,"requests":53,"dom":635,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+desktop  services   {"lcp":124,"cls":0,"long":0,"tbt":0,"js":204,"imgKB":0,"imgCount":3,"requests":25,"dom":158,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+desktop  portfolio  {"lcp":132,"cls":0,"long":0,"tbt":0,"js":204,"imgKB":0,"imgCount":14,"requests":36,"dom":161,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+desktop  about      {"lcp":128,"cls":0,"long":0,"tbt":0,"js":204,"imgKB":0,"imgCount":4,"requests":26,"dom":115,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+desktop  contact    {"lcp":108,"cls":0,"long":0,"tbt":0,"js":204,"imgKB":0,"imgCount":3,"requests":25,"dom":121,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+desktop  book       {"lcp":164,"cls":0.002,"long":1,"tbt":11,"js":345,"imgKB":0,"imgCount":3,"requests":30,"dom":353,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+PASS desktop-PUB-01 home: Check availability opens the enquiry wizard fb=58ms total=942ms req=1 | wizard step 1 visible
+PASS desktop-PUB-02 availability grid loads (live API) and date can be typed fb=7ms total=672ms req=1 | date 2027-03-13
+PASS desktop-PUB-03 validation: Continue without required event data still progresses or explains fb=9ms total=565ms req=0 | now at: Create your beauty experience
+PASS desktop-PUB-04 service selection updates the estimate fb=6ms total=409ms req=0 | estimate: 2 services · Estimated service total From $625.00 Final pricing will be confirme
+PASS desktop-PUB-05 Continue to location step fb=5ms total=969ms req=1 | Where shall we get you ready?
+PASS desktop-PUB-06 Continue to personal details fb=37ms total=48ms req=0 | Let’s make it personal
+PASS desktop-PUB-07 validation: Review enquiry with empty details focuses the first field fb=45ms total=424ms req=0 | focus: name; messages: Enter your full name|Enter a valid email|Enter a valid phone number
+PASS desktop-PUB-08 validation: invalid email rejected fb=8ms total=513ms req=0 | step after invalid email: Let’s make it personal
+PASS desktop-PUB-09 valid details -> review step fb=16ms total=86ms req=0 | review visible
+PASS desktop-PUB-10 submit enquiry (live API, email queued to .invalid only) fb=35ms total=498ms req=1 | confirmation reference: LB-6ED4E9
+PASS desktop-PUB-11 double submission guarded (reload confirmation page) fb=nullms total=84ms req=0 | reload status 200
+PASS desktop-PUB-20 portfolio: open image viewer and close with Escape fb=69ms total=91ms req=0 | opened and closed
+PASS desktop-PUB-30 contact page: controls fb=nullms total=25ms req=0 | 0 forms, 3 tel/mail links
+PASS desktop-PUB-40 services page lists active services with prices fb=nullms total=21ms req=0 | prices present
+desktop links: all 200 (2 checked)
+desktop console errors: []
+mobile   home       {"lcp":5040,"cls":0,"long":7,"tbt":559,"js":350,"imgKB":220,"imgCount":24,"requests":50,"dom":609,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+mobile   services   {"lcp":416,"cls":0,"long":2,"tbt":296,"js":204,"imgKB":0,"imgCount":3,"requests":25,"dom":158,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+mobile   portfolio  {"lcp":444,"cls":0,"long":2,"tbt":255,"js":204,"imgKB":0,"imgCount":14,"requests":36,"dom":161,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+mobile   about      {"lcp":420,"cls":0,"long":3,"tbt":311,"js":204,"imgKB":0,"imgCount":4,"requests":26,"dom":115,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+mobile   contact    {"lcp":428,"cls":0,"long":2,"tbt":299,"js":204,"imgKB":0,"imgCount":3,"requests":25,"dom":121,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+mobile   book       {"lcp":516,"cls":0.002,"long":6,"tbt":733,"js":345,"imgKB":0,"imgCount":3,"requests":28,"dom":353,"hOverflow":false,"h1":1,"imgNoAlt":0,"errors":[],"bad":[]}
+PASS mobile-PUB-01 home: Check availability opens the enquiry wizard fb=97ms total=944ms req=1 | wizard step 1 visible
+PASS mobile-PUB-02 availability grid loads (live API) and date can be typed fb=12ms total=672ms req=1 | date 2027-03-13
+PASS mobile-PUB-03 validation: Continue without required event data still progresses or explains fb=17ms total=574ms req=0 | now at: Create your beauty experience
+PASS mobile-PUB-04 service selection updates the estimate fb=16ms total=406ms req=0 | estimate: 2 services · Estimated service total From $625.00 Final pricing will be confirme
+PASS mobile-PUB-05 Continue to location step fb=3ms total=981ms req=1 | Where shall we get you ready?
+PASS mobile-PUB-06 Continue to personal details fb=34ms total=41ms req=0 | Let’s make it personal
+PASS mobile-PUB-07 validation: Review enquiry with empty details focuses the first field fb=42ms total=371ms req=0 | focus: name; messages: Enter your full name|Enter a valid email|Enter a valid phone number
+PASS mobile-PUB-08 validation: invalid email rejected fb=8ms total=518ms req=0 | step after invalid email: Let’s make it personal
+PASS mobile-PUB-09 valid details -> review step fb=7ms total=47ms req=0 | review visible
+PASS mobile-PUB-10 submit enquiry (live API, email queued to .invalid only) fb=38ms total=498ms req=1 | confirmation reference: LB-2ADC6E
+PASS mobile-PUB-11 double submission guarded (reload confirmation page) fb=nullms total=76ms req=0 | reload status 200
+PASS mobile-PUB-20 portfolio: open image viewer and close with Escape fb=127ms total=171ms req=0 | opened and closed
+PASS mobile-PUB-30 contact page: controls fb=nullms total=20ms req=0 | 0 forms, 3 tel/mail links
+PASS mobile-PUB-40 services page lists active services with prices fb=nullms total=20ms req=0 | prices present
+mobile links: all 200 (4 checked)
+mobile console errors: [ 'Failed to load resource: net::ERR_INSUFFICIENT_RESOURCES' ]

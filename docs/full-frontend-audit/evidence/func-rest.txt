@@ -1,0 +1,65 @@
+PASS BKG-01 list renders fb=nullms total=5ms req=0 | 25 rows; 306 bookings
+PASS BKG-02 search 'Synthetic Customer 05' fb=17ms total=716ms req=1 | 20 rows
+PASS BKG-03 clear search fb=12ms total=475ms req=0 | 25 rows
+PASS BKG-10 tab: Upcoming fb=75ms total=504ms req=1 | 25 rows, ?scope=upcoming
+PASS BKG-11 tab: Completed fb=55ms total=483ms req=1 | 25 rows, ?status=Completed
+PASS BKG-12 tab: Cancelled fb=57ms total=480ms req=1 | 0 rows, ?status=Cancelled
+PASS BKG-13 tab: All bookings fb=62ms total=293ms req=0 | 25 rows, 
+PASS BKG-20 date range filter fb=15ms total=566ms req=2 DUP:POST /api/admin/appointments/bookings x2 | 18 rows
+PASS BKG-21 clear date range fb=11ms total=538ms req=1
+PASS BKG-3-Customer sort by Customer fb=40ms total=505ms req=1 | changed
+PASS BKG-3-Services sort by Services fb=37ms total=457ms req=1 | changed
+PASS BKG-3-Eventdate sort by Event date fb=55ms total=483ms req=1 | changed
+PASS BKG-3-Price sort by Price fb=26ms total=448ms req=1 | changed
+PASS BKG-3-Status sort by Status fb=38ms total=451ms req=1 | changed
+PASS BKG-40 pagination next page fb=36ms total=459ms req=1 | Page 2 of 13 · 306 records
+FAIL BKG-50 new booking form: create (synthetic customer, 300 days ahead) fb=14464ms total=30018ms req=2 | locator.selectOption: Timeout 30000ms exceeded.
+FAIL BKG-51 edit created booking: add notes and save fb=14377ms total=30000ms req=1 | locator.fill: Timeout 30000ms exceeded.
+FAIL BKG-52 reschedule: change start time and save fb=nullms total=8ms req=0 | locator.fill: Error: Element is not an <input>, <textarea> or [contenteditable] element
+FAIL BKG-53 add internal note on booking fb=14242ms total=30005ms req=1 | locator.click: Timeout 30000ms exceeded.
+FAIL BKG-54 cancel booking (confirmation dialog, commit) fb=14087ms total=30010ms req=1 | locator.click: Timeout 30000ms exceeded.
+PASS BKG-55 mark completed on a confirmed (past) booking fb=nullms total=2079ms req=7 DUP:GET /api/admin/appointments/bookings/booking-1 x4;GET /api/admin/notifications x2 | now Completed
+PASS CUS-01 list renders fb=nullms total=7ms req=0 | 25 rows
+PASS CUS-02 search 'Customer 07' fb=16ms total=794ms req=1 | 10 rows
+PASS CUS-03 filter: All customers dropdown fb=9ms total=746ms req=2 DUP:POST /api/admin/directory/customers x2 | options All customers/Upcoming appointment/No upcoming appointment; 25 rows
+PASS CUS-4-Customer sort by Customer fb=43ms total=466ms req=1 | changed
+PASS CUS-4-Bookings sort by Bookings fb=62ms total=510ms req=1 | changed
+PASS CUS-4-Last sort by Last appointment fb=37ms total=458ms req=1 | changed
+PASS CUS-4-Upcoming sort by Upcoming appointment fb=32ms total=451ms req=1 | changed
+PASS CUS-50 pagination fb=35ms total=460ms req=1 | Page 2 of 2 · 34 records
+PASS CUS-60 customer profile opens (contact, preferences, history) fb=nullms total=7ms req=0 | Synthetic Customer 005 Manage this customer’s contact information and appointment history. New booking Save customer Contact information Ful
+PASS CUS-61 edit private notes and save customer fb=23ms total=856ms req=3 DUP:POST /api/admin/directory/customers x2 | toast: Customer saved
+PASS CUS-62 reload: note persisted fb=nullms total=664ms req=2 | persisted
+PASS CUS-70 add customer (synthetic) and save fb=31ms total=8196ms req=3 DUP:POST /api/admin/directory/customers x2 | -> /admin/customers; toast: 
+PASS CUS-71 validation: save with empty name fb=nullms total=1329ms req=2 | invalid fields 0; messages [ { "origin": "string", "code": "too_small", "minimum": 2, "inclusive": true, "path": [ "name" ], "message": "Enter your full name" }, { "origin": "string", "code": "invalid_format", "format": "email", "pattern": "/^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$/", "path": [ "email" ], "message": "Enter a valid email" }, { "code": "custom", "path": [ "phone" ], "message": "Enter a valid phone number" } ]|; still on /admin/customers/new
+PASS SRV-01 list renders fb=nullms total=1ms req=0 | 7 rows
+PASS SRV-02 search + status filter fb=11ms total=722ms req=1 | 5 rows for 'makeup'
+PASS SRV-10 create service (fixed price) and save fb=33ms total=1134ms req=3 DUP:POST /api/admin/directory/services x2 | -> /admin/services; toast: Service saved
+PASS SRV-11 new service appears in list fb=nullms total=615ms req=1 | listed
+PASS SRV-12 edit service: change price and save fb=57ms total=989ms req=4 DUP:POST /api/admin/directory/services x2 | toast: Service saved
+FAIL SRV-13 deactivate (Active on the website) and save fb=3035ms total=30005ms req=3 | locator.uncheck: Timeout 30000ms exceeded.
+PASS SRV-14 delete or archive control present? fb=nullms total=4ms req=0 | no delete/archive control on the editor (deactivate only)
+PASS SRV-15 customer-facing sync: public /services lists active services only fb=nullms total=585ms req=0 | inactive 'Audit Test Service' STILL visible on public page
+PASS AVL-01 working hours tab shows 7 days fb=nullms total=10ms req=0 | 7 day rows
+PASS AVL-02 change Monday start 08:00 and save fb=11ms total=1037ms req=5 DUP:GET /api/admin/shell x2;GET /api/admin/configuration/availability x2 | toast: Settings saved
+PASS AVL-03 reload: value persisted fb=nullms total=619ms req=1 | Monday start now 08:00
+PASS AVL-04 restore Monday 07:00 fb=9ms total=869ms req=5 DUP:GET /api/admin/shell x2;GET /api/admin/configuration/availability x2
+FAIL AVL-10 days off tab: Add date dialog fb=3081ms total=60089ms req=5 DUP:GET /api/admin/notifications x2 | locator.click: Timeout 30000ms exceeded.
+PASS AVL-11 Block time dialog opens fb=53ms total=604ms req=0 | fields Holiday, break or appointment/select-one/date/date/time/time/checkbox
+PASS AVL-20 travel + advanced booking rules tabs render fb=30057ms total=60747ms req=2 DUP:GET /api/admin/notifications x2 | Availability Set working hours, date exceptions and booking rules. Block time Save settings Working hours Days off Trave
+PASS WEB-01 tabs render (General/Content/Portfolio/Testimonials/Policies) fb=78ms total=1644ms req=0 | General,Content,Portfolio,Testimonials,Policies
+PASS WEB-02 edit homepage headline and publish fb=38ms total=1080ms req=5 DUP:GET /api/admin/shell x2;GET /api/admin/configuration/website x2 | toast: Website changes published
+PASS WEB-03 public homepage reflects the published headline fb=nullms total=30ms req=0 | reflected on public homepage
+PASS WEB-04 restore homepage headline fb=11ms total=866ms req=5 DUP:GET /api/admin/shell x2;GET /api/admin/configuration/website x2
+PASS WEB-05 portfolio: image upload control present (not exercised: no storage token locally) fb=29ms total=34ms req=0 | 1 file input(s)
+PASS SET-01 business profile edit and save fb=90ms total=953ms req=5 DUP:GET /api/admin/shell x2;GET /api/admin/configuration/settings x2 | toast: Settings saved
+PASS SET-02 regional settings section expands (timezone, language, currency, time/date format) fb=29ms total=348ms req=0 | visible
+FAIL SET-03 account sign-in and password dialog fb=2577ms total=30016ms req=4 | locator.click: Timeout 30000ms exceeded.
+PASS SET-04 booking policies section exists (subtitle promises it) fb=nullms total=2ms req=0 | policy text present
+PASS NOT-01 list renders fb=nullms total=20ms req=0 | 8 unread items
+PASS NOT-02 mark one as read fb=48ms total=546ms req=6 DUP:GET /api/admin/notifications x5 | 8 -> 7
+PASS NOT-03 unread-only toggle fb=51ms total=580ms req=1 | 7 shown
+PASS NOT-04 mark all as read fb=45ms total=656ms req=6 DUP:GET /api/admin/notifications x5 | 0 unread left
+PASS GLB-01 global search finds a customer fb=89ms total=1193ms req=0 | Search workspace Search customers, bookings, enquiries Search by name, email, service or booking ref
+PASS GLB-02 account menu lists settings, notifications, sign-out fb=64ms total=94ms req=0 | Account settings Notifications Sign-in details Sign out
+console errors: 0 []

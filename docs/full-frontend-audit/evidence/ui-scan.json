@@ -1,0 +1,2015 @@
+[
+ {
+  "page": "public-home",
+  "viewport": "desktop",
+  "url": "/",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=3985",
+   "span. right=2001",
+   "span. right=3985"
+  ],
+  "domNodes": 382,
+  "interactive": 47,
+  "smallTargets": 24,
+  "smallSample": [
+   "a[HOME] 44x22",
+   "a[SERVICES] 71x22",
+   "a[PORTFOLIO] 83x22",
+   "a[ABOUT] 51x22"
+  ],
+  "buttonHeights": {
+   "20": 1,
+   "42": 1,
+   "77": 7,
+   "275": 4,
+   "378": 7
+  },
+  "inputHeights": {},
+  "fontCombos": 20,
+  "topFonts": [
+   "16px/400:27",
+   "20px/400:24",
+   "14px/400:19",
+   "12px/400:18",
+   "56px/400:12",
+   "11px/500:9"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "a outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-home-desktop.png"
+ },
+ {
+  "page": "public-services",
+  "viewport": "desktop",
+  "url": "/services",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=3989",
+   "span. right=2004",
+   "span. right=3989"
+  ],
+  "domNodes": 152,
+  "interactive": 23,
+  "smallTargets": 19,
+  "smallSample": [
+   "a[HOME] 44x22",
+   "a[SERVICES] 71x22",
+   "a[PORTFOLIO] 83x22",
+   "a[ABOUT] 51x22"
+  ],
+  "buttonHeights": {
+   "20": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 10,
+  "topFonts": [
+   "14px/400:33",
+   "13px/400:9",
+   "14px/500:8",
+   "16px/650:7",
+   "129.6px/400:2",
+   "25px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "a outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-services-desktop.png"
+ },
+ {
+  "page": "public-portfolio",
+  "viewport": "desktop",
+  "url": "/portfolio",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=3989",
+   "span. right=2004",
+   "span. right=3989"
+  ],
+  "domNodes": 161,
+  "interactive": 33,
+  "smallTargets": 19,
+  "smallSample": [
+   "a[HOME] 44x22",
+   "a[SERVICES] 71x22",
+   "a[PORTFOLIO] 83x22",
+   "a[ABOUT] 51x22"
+  ],
+  "buttonHeights": {
+   "20": 1,
+   "340": 11
+  },
+  "inputHeights": {},
+  "fontCombos": 9,
+  "topFonts": [
+   "14px/400:19",
+   "12px/400:11",
+   "14px/500:8",
+   "129.6px/400:2",
+   "13px/400:2",
+   "25px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "a outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-portfolio-desktop.png"
+ },
+ {
+  "page": "public-about",
+  "viewport": "desktop",
+  "url": "/about",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=3990",
+   "span. right=2005",
+   "span. right=3990"
+  ],
+  "domNodes": 115,
+  "interactive": 23,
+  "smallTargets": 19,
+  "smallSample": [
+   "a[HOME] 44x22",
+   "a[SERVICES] 71x22",
+   "a[PORTFOLIO] 83x22",
+   "a[ABOUT] 51x22"
+  ],
+  "buttonHeights": {
+   "20": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 9,
+  "topFonts": [
+   "14px/400:19",
+   "14px/500:8",
+   "16px/400:2",
+   "129.6px/400:2",
+   "13px/400:2",
+   "25px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "a outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-about-desktop.png"
+ },
+ {
+  "page": "public-contact",
+  "viewport": "desktop",
+  "url": "/contact",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=3990",
+   "span. right=2005",
+   "span. right=3990"
+  ],
+  "domNodes": 121,
+  "interactive": 26,
+  "smallTargets": 22,
+  "smallSample": [
+   "a[HOME] 44x22",
+   "a[SERVICES] 71x22",
+   "a[PORTFOLIO] 83x22",
+   "a[ABOUT] 51x22"
+  ],
+  "buttonHeights": {
+   "20": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 8,
+  "topFonts": [
+   "14px/400:19",
+   "14px/500:8",
+   "16px/400:5",
+   "129.6px/400:2",
+   "13px/400:2",
+   "25px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "a outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-contact-desktop.png"
+ },
+ {
+  "page": "public-book",
+  "viewport": "desktop",
+  "url": "/book",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=3988",
+   "span. right=2003",
+   "span. right=3988"
+  ],
+  "domNodes": 353,
+  "interactive": 67,
+  "smallTargets": 23,
+  "smallSample": [
+   "a[HOME] 44x22",
+   "a[SERVICES] 71x22",
+   "a[PORTFOLIO] 83x22",
+   "a[ABOUT] 51x22"
+  ],
+  "buttonHeights": {
+   "20": 1,
+   "41": 31,
+   "42": 2,
+   "45": 1,
+   "46": 1,
+   "57": 4
+  },
+  "inputHeights": {
+   "49": 2
+  },
+  "fontCombos": 13,
+  "topFonts": [
+   "16px/600:32",
+   "14px/400:32",
+   "14px/500:16",
+   "16px/400:9",
+   "15px/500:3",
+   "129.6px/400:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "a outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-book-desktop.png"
+ },
+ {
+  "page": "login",
+  "viewport": "desktop",
+  "url": "/login",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 65,
+  "interactive": 7,
+  "smallTargets": 0,
+  "smallSample": [],
+  "buttonHeights": {
+   "42": 1,
+   "46": 2
+  },
+  "inputHeights": {
+   "46": 3
+  },
+  "fontCombos": 5,
+  "topFonts": [
+   "15px/500:6",
+   "15px/600:1",
+   "30px/600:1",
+   "14px/400:1",
+   "16px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 1,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "input outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "login-desktop.png"
+ },
+ {
+  "page": "admin-overview",
+  "viewport": "desktop",
+  "url": "/admin",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 801,
+  "interactive": 66,
+  "smallTargets": 5,
+  "smallSample": [
+   "button[IM] 29x29",
+   "a[Completed\n270] 106x20",
+   "a[Upcoming\n34] 95x20",
+   "a[Cancelled\n0] 85x20"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "32": 5,
+   "40": 12,
+   "42": 1,
+   "59": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 25,
+  "topFonts": [
+   "13px/400:48",
+   "12px/600:22",
+   "15px/500:19",
+   "14px/400:10",
+   "13px/580:10",
+   "16px/400:9"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 9,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-overview-desktop.png"
+ },
+ {
+  "page": "admin-enquiries",
+  "viewport": "desktop",
+  "url": "/admin/enquiries",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 831,
+  "interactive": 86,
+  "smallTargets": 31,
+  "smallSample": [
+   "button[IM] 29x29",
+   "button[Customer] 80x22",
+   "button[Services] 73x22",
+   "button[Event date] 86x22"
+  ],
+  "buttonHeights": {
+   "22": 5,
+   "29": 1,
+   "38": 2,
+   "40": 1,
+   "42": 3,
+   "59": 1
+  },
+  "inputHeights": {
+   "39": 1,
+   "42": 2
+  },
+  "fontCombos": 16,
+  "topFonts": [
+   "15px/400:76",
+   "13px/400:52",
+   "15px/500:35",
+   "15px/550:26",
+   "13px/650:25",
+   "13px/500:25"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-enquiries-desktop.png"
+ },
+ {
+  "page": "admin-enquiry-detail",
+  "viewport": "desktop",
+  "url": "/admin/enquiries/inquiry-2",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 454,
+  "interactive": 46,
+  "smallTargets": 2,
+  "smallSample": [
+   "button[IM] 29x29",
+   "a[amelia@example.com] 145x17"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "40": 1,
+   "41": 3,
+   "42": 3,
+   "44": 7,
+   "45": 1,
+   "48": 1,
+   "59": 1
+  },
+  "inputHeights": {
+   "39": 1,
+   "45": 10
+  },
+  "fontCombos": 16,
+  "topFonts": [
+   "15px/500:32",
+   "14px/400:15",
+   "15px/600:6",
+   "19px/600:6",
+   "14px/700:4",
+   "16px/600:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 4,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-enquiry-detail-desktop.png"
+ },
+ {
+  "page": "admin-bookings",
+  "viewport": "desktop",
+  "url": "/admin/bookings",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 829,
+  "interactive": 84,
+  "smallTargets": 31,
+  "smallSample": [
+   "button[IM] 29x29",
+   "button[Customer] 80x22",
+   "button[Services] 73x22",
+   "button[Event date] 86x22"
+  ],
+  "buttonHeights": {
+   "22": 5,
+   "29": 1,
+   "38": 2,
+   "40": 1,
+   "42": 3,
+   "59": 1
+  },
+  "inputHeights": {
+   "39": 1,
+   "42": 2
+  },
+  "fontCombos": 16,
+  "topFonts": [
+   "15px/400:76",
+   "13px/400:52",
+   "15px/500:35",
+   "15px/550:26",
+   "13px/650:25",
+   "13px/500:25"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-bookings-desktop.png"
+ },
+ {
+  "page": "admin-booking-detail",
+  "viewport": "desktop",
+  "url": "/admin/bookings/booking-1",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 372,
+  "interactive": 40,
+  "smallTargets": 2,
+  "smallSample": [
+   "button[IM] 29x29",
+   "a[mia@example.com] 125x17"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "40": 1,
+   "41": 3,
+   "42": 6,
+   "45": 1,
+   "59": 1
+  },
+  "inputHeights": {
+   "39": 1,
+   "45": 10
+  },
+  "fontCombos": 15,
+  "topFonts": [
+   "15px/500:26",
+   "14px/400:10",
+   "19px/600:6",
+   "14px/700:4",
+   "16px/600:2",
+   "13px/400:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-booking-detail-desktop.png"
+ },
+ {
+  "page": "admin-booking-new",
+  "viewport": "desktop",
+  "url": "/admin/bookings/new",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 345,
+  "interactive": 32,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "40": 1,
+   "41": 2,
+   "42": 3,
+   "45": 1,
+   "59": 1
+  },
+  "inputHeights": {
+   "39": 1,
+   "45": 8
+  },
+  "fontCombos": 13,
+  "topFonts": [
+   "15px/500:22",
+   "19px/600:4",
+   "14px/400:3",
+   "16px/600:2",
+   "13px/400:2",
+   "13px/600:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-booking-new-desktop.png"
+ },
+ {
+  "page": "admin-calendar",
+  "viewport": "desktop",
+  "url": "/admin/calendar",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 585,
+  "interactive": 46,
+  "smallTargets": 3,
+  "smallSample": [
+   "button[IM] 29x29",
+   "button[Traffic] 135x22",
+   "button[Traffic] 135x22"
+  ],
+  "buttonHeights": {
+   "22": 2,
+   "29": 1,
+   "32": 4,
+   "40": 9,
+   "42": 3,
+   "44": 7,
+   "59": 3,
+   "88": 1,
+   "132": 1,
+   "154": 1,
+   "264": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 17,
+  "topFonts": [
+   "12px/400:41",
+   "15px/500:15",
+   "13px/650:10",
+   "12px/650:7",
+   "15px/650:7",
+   "11px/650:4"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-calendar-desktop.png"
+ },
+ {
+  "page": "admin-customers",
+  "viewport": "desktop",
+  "url": "/admin/customers",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 587,
+  "interactive": 76,
+  "smallTargets": 5,
+  "smallSample": [
+   "button[IM] 29x29",
+   "button[Customer] 80x22",
+   "button[Bookings] 77x22",
+   "button[Last appointment] 131x22"
+  ],
+  "buttonHeights": {
+   "22": 4,
+   "29": 1,
+   "40": 1,
+   "42": 3,
+   "59": 1
+  },
+  "inputHeights": {
+   "39": 1,
+   "45": 1
+  },
+  "fontCombos": 14,
+  "topFonts": [
+   "15px/400:101",
+   "15px/550:26",
+   "13px/650:25",
+   "15px/500:10",
+   "14px/500:6",
+   "13px/400:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-customers-desktop.png"
+ },
+ {
+  "page": "admin-customer-detail",
+  "viewport": "desktop",
+  "url": "/admin/customers/syn-c-3",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 255,
+  "interactive": 28,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "40": 1,
+   "42": 2,
+   "59": 1
+  },
+  "inputHeights": {
+   "45": 3
+  },
+  "fontCombos": 15,
+  "topFonts": [
+   "15px/500:17",
+   "14px/400:4",
+   "19px/600:3",
+   "16px/700:3",
+   "13px/500:3",
+   "13px/400:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-customer-detail-desktop.png"
+ },
+ {
+  "page": "admin-services",
+  "viewport": "desktop",
+  "url": "/admin/services",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 343,
+  "interactive": 38,
+  "smallTargets": 12,
+  "smallSample": [
+   "button[IM] 29x29",
+   "button[Service] 66x22",
+   "button[Duration] 72x22",
+   "button[Price] 49x22"
+  ],
+  "buttonHeights": {
+   "22": 4,
+   "29": 1,
+   "40": 1,
+   "42": 1,
+   "59": 1
+  },
+  "inputHeights": {
+   "39": 1,
+   "45": 1
+  },
+  "fontCombos": 13,
+  "topFonts": [
+   "15px/400:15",
+   "15px/500:10",
+   "15px/550:8",
+   "13px/500:7",
+   "14px/500:5",
+   "13px/400:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-services-desktop.png"
+ },
+ {
+  "page": "admin-availability",
+  "viewport": "desktop",
+  "url": "/admin/availability",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 448,
+  "interactive": 65,
+  "smallTargets": 15,
+  "smallSample": [
+   "button[IM] 29x29",
+   "button[Choose time] 25x41",
+   "button[Choose time] 25x41",
+   "button[Choose time] 25x41"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "40": 12,
+   "41": 14,
+   "42": 10,
+   "59": 1
+  },
+  "inputHeights": {
+   "45": 14
+  },
+  "fontCombos": 14,
+  "topFonts": [
+   "15px/500:32",
+   "16px/700:7",
+   "16px/550:4",
+   "13px/400:2",
+   "13px/600:2",
+   "11px/650:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-availability-desktop.png"
+ },
+ {
+  "page": "admin-website",
+  "viewport": "desktop",
+  "url": "/admin/website",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 230,
+  "interactive": 27,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "40": 6,
+   "42": 2,
+   "59": 1
+  },
+  "inputHeights": {
+   "45": 1
+  },
+  "fontCombos": 14,
+  "topFonts": [
+   "15px/500:14",
+   "16px/550:5",
+   "13px/400:2",
+   "13px/600:2",
+   "11px/650:2",
+   "16px/400:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-website-desktop.png"
+ },
+ {
+  "page": "admin-settings",
+  "viewport": "desktop",
+  "url": "/admin/settings",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 270,
+  "interactive": 30,
+  "smallTargets": 2,
+  "smallSample": [
+   "button[IM] 29x29",
+   "input[] 15x15"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "40": 1,
+   "42": 2,
+   "59": 1
+  },
+  "inputHeights": {
+   "45": 10
+  },
+  "fontCombos": 14,
+  "topFonts": [
+   "15px/500:21",
+   "19px/600:3",
+   "16px/600:2",
+   "13px/400:2",
+   "13px/600:2",
+   "11px/650:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-settings-desktop.png"
+ },
+ {
+  "page": "admin-notifications",
+  "viewport": "desktop",
+  "url": "/admin/notifications",
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 231,
+  "interactive": 27,
+  "smallTargets": 6,
+  "smallSample": [
+   "button[IM] 29x29",
+   "input[] 15x15",
+   "a[Enquiry approved] 135x20",
+   "a[Booking reschedule] 161x20"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "40": 5,
+   "42": 2,
+   "59": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 13,
+  "topFonts": [
+   "15px/500:15",
+   "14px/400:5",
+   "16px/550:4",
+   "16px/400:4",
+   "13px/400:2",
+   "13px/600:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-notifications-desktop.png"
+ },
+ {
+  "page": "public-home",
+  "viewport": "mobile",
+  "url": "/",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=1409",
+   "span. right=704",
+   "span. right=1409"
+  ],
+  "domNodes": 382,
+  "interactive": 41,
+  "smallTargets": 18,
+  "smallSample": [
+   "a[Lumière Bridal] 122x19",
+   "a[EXPLORE THE PORTFO] 202x30",
+   "a[ENQUIRE ABOUT THIS] 210x30",
+   "a[OPEN FULL GALLERY] 166x30"
+  ],
+  "buttonHeights": {
+   "20": 1,
+   "42": 2,
+   "60": 6,
+   "83": 1,
+   "156": 4,
+   "215": 7
+  },
+  "inputHeights": {},
+  "fontCombos": 19,
+  "topFonts": [
+   "16px/400:51",
+   "14px/400:19",
+   "12px/400:18",
+   "36px/400:12",
+   "11px/500:9",
+   "23px/400:7"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-home-mobile.png"
+ },
+ {
+  "page": "public-services",
+  "viewport": "mobile",
+  "url": "/services",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=1408",
+   "span. right=703",
+   "span. right=1408"
+  ],
+  "domNodes": 152,
+  "interactive": 17,
+  "smallTargets": 13,
+  "smallSample": [
+   "a[Lumière Bridal] 122x19",
+   "button[Pause wordmark ani] 161x20",
+   "a[Home] 39x22",
+   "a[Services] 54x22"
+  ],
+  "buttonHeights": {
+   "20": 1,
+   "42": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 8,
+  "topFonts": [
+   "14px/400:33",
+   "13px/400:9",
+   "16px/650:7",
+   "15px/500:2",
+   "16px/400:2",
+   "46px/400:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-services-mobile.png"
+ },
+ {
+  "page": "public-portfolio",
+  "viewport": "mobile",
+  "url": "/portfolio",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=1408",
+   "span. right=704",
+   "span. right=1408"
+  ],
+  "domNodes": 161,
+  "interactive": 27,
+  "smallTargets": 13,
+  "smallSample": [
+   "a[Lumière Bridal] 122x19",
+   "button[Pause wordmark ani] 161x20",
+   "a[Home] 39x22",
+   "a[Services] 54x22"
+  ],
+  "buttonHeights": {
+   "20": 1,
+   "42": 1,
+   "219": 11
+  },
+  "inputHeights": {},
+  "fontCombos": 8,
+  "topFonts": [
+   "14px/400:19",
+   "12px/400:11",
+   "16px/400:2",
+   "46px/400:2",
+   "13px/400:2",
+   "19px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-portfolio-mobile.png"
+ },
+ {
+  "page": "public-about",
+  "viewport": "mobile",
+  "url": "/about",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=1409",
+   "span. right=704",
+   "span. right=1409"
+  ],
+  "domNodes": 115,
+  "interactive": 17,
+  "smallTargets": 13,
+  "smallSample": [
+   "a[Lumière Bridal] 122x19",
+   "button[Pause wordmark ani] 161x20",
+   "a[Home] 39x22",
+   "a[Services] 54x22"
+  ],
+  "buttonHeights": {
+   "20": 1,
+   "42": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 8,
+  "topFonts": [
+   "14px/400:19",
+   "15px/500:2",
+   "16px/400:2",
+   "46px/400:2",
+   "13px/400:2",
+   "19px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-about-mobile.png"
+ },
+ {
+  "page": "public-contact",
+  "viewport": "mobile",
+  "url": "/contact",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=1408",
+   "span. right=703",
+   "span. right=1408"
+  ],
+  "domNodes": 121,
+  "interactive": 20,
+  "smallTargets": 16,
+  "smallSample": [
+   "a[Lumière Bridal] 122x19",
+   "a[hello@lumiere.exam] 362x25",
+   "a[+61 400 555 018] 362x25",
+   "a[Message on WhatsAp] 362x25"
+  ],
+  "buttonHeights": {
+   "20": 1,
+   "42": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 7,
+  "topFonts": [
+   "14px/400:19",
+   "16px/400:5",
+   "15px/500:2",
+   "46px/400:2",
+   "13px/400:2",
+   "19px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-contact-mobile.png"
+ },
+ {
+  "page": "public-book",
+  "viewport": "mobile",
+  "url": "/book",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [
+   "div.v2-marquee-track right=1408",
+   "span. right=703",
+   "span. right=1408"
+  ],
+  "domNodes": 353,
+  "interactive": 61,
+  "smallTargets": 17,
+  "smallSample": [
+   "a[Lumière Bridal] 122x19",
+   "input[] 17x17",
+   "input[] 17x17",
+   "input[] 17x17"
+  ],
+  "buttonHeights": {
+   "20": 1,
+   "42": 3,
+   "44": 31,
+   "45": 1,
+   "46": 1,
+   "57": 4
+  },
+  "inputHeights": {
+   "49": 2
+  },
+  "fontCombos": 13,
+  "topFonts": [
+   "16px/600:32",
+   "14px/400:32",
+   "14px/500:8",
+   "16px/400:8",
+   "15px/500:4",
+   "13px/400:3"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "public-book-mobile.png"
+ },
+ {
+  "page": "login",
+  "viewport": "mobile",
+  "url": "/login",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 65,
+  "interactive": 7,
+  "smallTargets": 0,
+  "smallSample": [],
+  "buttonHeights": {
+   "42": 1,
+   "46": 2
+  },
+  "inputHeights": {
+   "46": 3
+  },
+  "fontCombos": 5,
+  "topFonts": [
+   "15px/500:6",
+   "15px/600:1",
+   "30px/600:1",
+   "14px/400:1",
+   "16px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 1,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "input outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "login-mobile.png"
+ },
+ {
+  "page": "admin-overview",
+  "viewport": "mobile",
+  "url": "/admin",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 801,
+  "interactive": 54,
+  "smallTargets": 5,
+  "smallSample": [
+   "button[IM] 29x29",
+   "a[Completed\n270] 106x20",
+   "a[Upcoming\n34] 95x20",
+   "a[Cancelled\n0] 85x20"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "32": 3,
+   "38": 1,
+   "40": 6,
+   "44": 8
+  },
+  "inputHeights": {},
+  "fontCombos": 23,
+  "topFonts": [
+   "13px/400:46",
+   "11px/600:14",
+   "14px/400:10",
+   "15px/500:10",
+   "13px/580:10",
+   "16px/400:9"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 9,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-overview-mobile.png"
+ },
+ {
+  "page": "admin-enquiries",
+  "viewport": "mobile",
+  "url": "/admin/enquiries",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 856,
+  "interactive": 70,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 3,
+   "40": 1,
+   "42": 2
+  },
+  "inputHeights": {
+   "41": 1,
+   "42": 3
+  },
+  "fontCombos": 12,
+  "topFonts": [
+   "13px/400:76",
+   "14px/400:55",
+   "16px/550:31",
+   "15px/500:26",
+   "13px/650:25",
+   "12.8px/400:25"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-enquiries-mobile.png"
+ },
+ {
+  "page": "admin-enquiry-detail",
+  "viewport": "mobile",
+  "url": "/admin/enquiries/inquiry-2",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 454,
+  "interactive": 34,
+  "smallTargets": 2,
+  "smallSample": [
+   "button[IM] 29x29",
+   "a[amelia@example.com] 145x17"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 1,
+   "41": 3,
+   "42": 2,
+   "44": 7,
+   "45": 1,
+   "48": 1
+  },
+  "inputHeights": {
+   "41": 1,
+   "45": 10
+  },
+  "fontCombos": 12,
+  "topFonts": [
+   "15px/500:23",
+   "14px/400:15",
+   "19px/600:6",
+   "15px/600:5",
+   "14px/700:4",
+   "11px/650:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 4,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-enquiry-detail-mobile.png"
+ },
+ {
+  "page": "admin-bookings",
+  "viewport": "mobile",
+  "url": "/admin/bookings",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 854,
+  "interactive": 68,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 3,
+   "40": 1,
+   "42": 2
+  },
+  "inputHeights": {
+   "41": 1,
+   "42": 3
+  },
+  "fontCombos": 12,
+  "topFonts": [
+   "13px/400:76",
+   "14px/400:55",
+   "16px/550:29",
+   "15px/500:26",
+   "13px/650:25",
+   "12.8px/400:25"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-bookings-mobile.png"
+ },
+ {
+  "page": "admin-booking-detail",
+  "viewport": "mobile",
+  "url": "/admin/bookings/booking-1",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 372,
+  "interactive": 28,
+  "smallTargets": 2,
+  "smallSample": [
+   "button[IM] 29x29",
+   "a[mia@example.com] 125x17"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 1,
+   "41": 3,
+   "42": 5,
+   "45": 1
+  },
+  "inputHeights": {
+   "41": 1,
+   "45": 10
+  },
+  "fontCombos": 11,
+  "topFonts": [
+   "15px/500:17",
+   "14px/400:10",
+   "19px/600:6",
+   "14px/700:4",
+   "11px/650:1",
+   "30px/600:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-booking-detail-mobile.png"
+ },
+ {
+  "page": "admin-booking-new",
+  "viewport": "mobile",
+  "url": "/admin/bookings/new",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 345,
+  "interactive": 20,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 1,
+   "41": 2,
+   "42": 2,
+   "45": 1
+  },
+  "inputHeights": {
+   "41": 1,
+   "45": 8
+  },
+  "fontCombos": 8,
+  "topFonts": [
+   "15px/500:13",
+   "19px/600:4",
+   "14px/400:3",
+   "14px/700:2",
+   "11px/650:1",
+   "30px/600:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-booking-new-mobile.png"
+ },
+ {
+  "page": "admin-calendar",
+  "viewport": "mobile",
+  "url": "/admin/calendar",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 496,
+  "interactive": 25,
+  "smallTargets": 2,
+  "smallSample": [
+   "button[IM] 29x29",
+   "button[Traffic] 288x22"
+  ],
+  "buttonHeights": {
+   "22": 1,
+   "29": 1,
+   "38": 1,
+   "40": 5,
+   "42": 2,
+   "44": 10,
+   "59": 1,
+   "88": 1,
+   "132": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 13,
+  "topFonts": [
+   "12px/400:37",
+   "13px/650:7",
+   "11px/650:4",
+   "12px/500:3",
+   "15px/500:2",
+   "13px/400:2"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-calendar-mobile.png"
+ },
+ {
+  "page": "admin-customers",
+  "viewport": "mobile",
+  "url": "/admin/customers",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 616,
+  "interactive": 61,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 1,
+   "42": 2
+  },
+  "inputHeights": {
+   "41": 1,
+   "42": 1,
+   "45": 1
+  },
+  "fontCombos": 9,
+  "topFonts": [
+   "14px/400:77",
+   "13px/400:76",
+   "16px/550:25",
+   "13px/650:25",
+   "11px/650:1",
+   "30px/600:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-customers-mobile.png"
+ },
+ {
+  "page": "admin-customer-detail",
+  "viewport": "mobile",
+  "url": "/admin/customers/syn-c-3",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 255,
+  "interactive": 16,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 1,
+   "42": 1
+  },
+  "inputHeights": {
+   "45": 3
+  },
+  "fontCombos": 9,
+  "topFonts": [
+   "15px/500:8",
+   "14px/400:4",
+   "19px/600:3",
+   "16px/700:3",
+   "13px/500:3",
+   "11px/650:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-customer-detail-mobile.png"
+ },
+ {
+  "page": "admin-services",
+  "viewport": "mobile",
+  "url": "/admin/services",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 344,
+  "interactive": 23,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 1
+  },
+  "inputHeights": {
+   "41": 1,
+   "42": 1,
+   "45": 1
+  },
+  "fontCombos": 8,
+  "topFonts": [
+   "13px/400:22",
+   "14px/400:16",
+   "16px/550:7",
+   "13px/500:7",
+   "11px/650:1",
+   "30px/600:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 1,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-services-mobile.png"
+ },
+ {
+  "page": "admin-availability",
+  "viewport": "mobile",
+  "url": "/admin/availability",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 448,
+  "interactive": 53,
+  "smallTargets": 15,
+  "smallSample": [
+   "button[IM] 29x29",
+   "button[Choose time] 25x41",
+   "button[Choose time] 25x41",
+   "button[Choose time] 25x41"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 12,
+   "41": 14,
+   "42": 9
+  },
+  "inputHeights": {
+   "45": 14
+  },
+  "fontCombos": 8,
+  "topFonts": [
+   "15px/500:23",
+   "16px/700:7",
+   "16px/550:4",
+   "14px/400:1",
+   "11px/650:1",
+   "30px/600:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-availability-mobile.png"
+ },
+ {
+  "page": "admin-website",
+  "viewport": "mobile",
+  "url": "/admin/website",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 230,
+  "interactive": 15,
+  "smallTargets": 1,
+  "smallSample": [
+   "button[IM] 29x29"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 6,
+   "42": 1
+  },
+  "inputHeights": {
+   "45": 1
+  },
+  "fontCombos": 8,
+  "topFonts": [
+   "15px/500:5",
+   "16px/550:5",
+   "16px/400:2",
+   "14px/400:1",
+   "11px/650:1",
+   "30px/600:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-website-mobile.png"
+ },
+ {
+  "page": "admin-settings",
+  "viewport": "mobile",
+  "url": "/admin/settings",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 270,
+  "interactive": 18,
+  "smallTargets": 2,
+  "smallSample": [
+   "button[IM] 29x29",
+   "input[] 14x15"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 1,
+   "42": 1
+  },
+  "inputHeights": {
+   "45": 10
+  },
+  "fontCombos": 9,
+  "topFonts": [
+   "15px/500:12",
+   "19px/600:3",
+   "14px/400:1",
+   "11px/650:1",
+   "30px/600:1",
+   "15px/400:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-settings-mobile.png"
+ },
+ {
+  "page": "admin-notifications",
+  "viewport": "mobile",
+  "url": "/admin/notifications",
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "hOverflow": false,
+  "overflowEls": [],
+  "domNodes": 231,
+  "interactive": 15,
+  "smallTargets": 6,
+  "smallSample": [
+   "button[IM] 29x29",
+   "input[] 15x15",
+   "a[Enquiry approved] 135x20",
+   "a[Booking reschedule] 161x20"
+  ],
+  "buttonHeights": {
+   "29": 1,
+   "38": 1,
+   "40": 5,
+   "42": 1
+  },
+  "inputHeights": {},
+  "fontCombos": 8,
+  "topFonts": [
+   "14px/400:5",
+   "15px/500:5",
+   "16px/550:4",
+   "16px/400:4",
+   "11px/650:1",
+   "30px/600:1"
+  ],
+  "unlabeledInputs": 0,
+  "namelessControls": 0,
+  "imgsNoAlt": 0,
+  "h1": 1,
+  "hasMain": true,
+  "lang": "en-AU",
+  "title": "Bridal Studio",
+  "clippedText": 0,
+  "focusRing": "button outline=solid/2px shadow=no",
+  "consoleErrors": [],
+  "failedRequests": [],
+  "shot": "admin-notifications-mobile.png"
+ }
+]

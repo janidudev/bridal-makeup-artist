@@ -1,0 +1,10 @@
+chain start 04:00
+main-prod-local desktop exit=0 04:05
+baseline-prod-local desktop exit=0 04:10
+main-prod-local desktop-wan exit=0 04:15
+main-prod-local mobile exit=0 04:21
+main-prod-remotedb desktop exit=0 04:31
+main-prod-remotedb mobile exit=0 04:38
+baseline-prod-local mobile exit=0 04:43
+main-dev-local desktop exit=0 04:50
+chain done 04:50

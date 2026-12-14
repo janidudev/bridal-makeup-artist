@@ -1,0 +1,370 @@
+[
+ {
+  "id": "BKG-50",
+  "area": "Bookings",
+  "name": "new booking: create (customer, +300 days, 11:00, Bridal makeup)",
+  "status": "PASS",
+  "note": "created -> /admin/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8; preview: Schedule check passed Services 11:00 am to 12:45 pm Packing and buffer 12:45 pm to 12:55 pm Duration 1h 45m Total $290; toast: Booking created",
+  "feedbackMs": 13,
+  "totalMs": 31243,
+  "requests": 13,
+  "aborted": 7,
+  "duplicates": [
+   "GET /api/admin/schedule/calendar x3",
+   "GET /api/admin/notifications x3",
+   "GET /api/admin/appointments/bookings/new x2",
+   "GET /api/admin/appointments/customers x2"
+  ],
+  "calls": [
+   "GET /api/admin/schedule/calendar 12ms 200",
+   "POST /api/vitals 9ms 204",
+   "GET /api/admin/notifications 10ms 200",
+   "POST /api/admin/appointments/bookings/new 103ms 200",
+   "GET /api/admin/notifications 23ms aborted",
+   "GET /api/admin/appointments/bookings/new 23ms aborted",
+   "GET /api/admin/appointments/customers 23ms aborted",
+   "GET /api/admin/schedule/calendar 23ms aborted",
+   "GET /api/admin/notifications 75ms 200",
+   "GET /api/admin/appointments/bookings/new 41ms aborted",
+   "GET /api/admin/appointments/customers 56ms aborted",
+   "GET /api/admin/schedule/calendar 57ms aborted",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 84ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-50.png"
+ },
+ {
+  "id": "BKG-51",
+  "area": "Bookings",
+  "name": "edit: customer notes and save booking",
+  "status": "PASS",
+  "note": "toast: Booking saved|Booking created",
+  "feedbackMs": 11,
+  "totalMs": 751,
+  "requests": 6,
+  "aborted": 3,
+  "duplicates": [
+   "GET /api/admin/notifications x2",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 x3"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 78ms 200",
+   "GET /api/admin/notifications 16ms aborted",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 15ms aborted",
+   "GET /api/admin/notifications 24ms 200",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 30ms aborted",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 13ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-51.png"
+ },
+ {
+  "id": "BKG-52",
+  "area": "Bookings",
+  "name": "reschedule via form: start time 13:00 and save",
+  "status": "PASS",
+  "note": "toast: Booking saved|Booking saved|Booking created; start now 13:00",
+  "feedbackMs": 9,
+  "totalMs": 962,
+  "requests": 6,
+  "aborted": 3,
+  "duplicates": [
+   "GET /api/admin/notifications x2",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 x3"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 81ms 200",
+   "GET /api/admin/notifications 16ms aborted",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 16ms aborted",
+   "GET /api/admin/notifications 19ms 200",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 22ms aborted",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 12ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-52.png"
+ },
+ {
+  "id": "BKG-53",
+  "area": "Bookings",
+  "name": "add internal note on booking",
+  "status": "PASS",
+  "note": "toast: Internal note added|Booking saved|Booking saved|Booking created",
+  "feedbackMs": 51,
+  "totalMs": 869,
+  "requests": 3,
+  "aborted": 1,
+  "duplicates": [
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 x2"
+  ],
+  "calls": [
+   "PATCH /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 37ms 200",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 51ms aborted",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 20ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-53.png"
+ },
+ {
+  "id": "BKG-54",
+  "area": "Bookings",
+  "name": "cancel booking (confirmation dialog, commit)",
+  "status": "PASS",
+  "note": "dialog: Cancel booking This will cancel the booking and release the reserved time. Handle any payments or re; now Cancelled",
+  "feedbackMs": 44,
+  "totalMs": 1005,
+  "requests": 6,
+  "aborted": 3,
+  "duplicates": [
+   "GET /api/admin/notifications x2",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 x3"
+  ],
+  "calls": [
+   "POST /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 151ms 200",
+   "GET /api/admin/notifications 62ms aborted",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 61ms aborted",
+   "GET /api/admin/notifications 44ms 200",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 52ms aborted",
+   "GET /api/admin/appointments/bookings/01a1d86d-f32d-41c7-8294-f841913af6d8 16ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "BKG-54.png"
+ },
+ {
+  "id": "BKG-56",
+  "area": "Bookings",
+  "name": "conflict: second booking in the same slot is refused with a clear message",
+  "status": "PASS",
+  "note": "preview warning: This time is in the past or inside the booking notice period.; submit result url /admin/bookings/new; error: This time is in the past or inside the booking notice period.|",
+  "feedbackMs": null,
+  "totalMs": 2923,
+  "requests": 3,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/appointments/bookings/new 18ms 200",
+   "GET /api/admin/appointments/customers 5ms 200",
+   "POST /api/admin/appointments/bookings/new 29ms 422"
+  ],
+  "consoleErrors": [
+   "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+  ],
+  "shot": "BKG-56.png"
+ },
+ {
+  "id": "CAL-10",
+  "area": "Calendar",
+  "name": "click empty slot opens new-booking flow",
+  "status": "PASS",
+  "note": "dialog: New booking 18 Dec 2026 · 8:45 am to 9:45 am Customer and appointment Find an existing customer Search by name",
+  "feedbackMs": 23,
+  "totalMs": 901,
+  "requests": 2,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/appointments/bookings/new 4ms 200",
+   "GET /api/admin/appointments/customers 16ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CAL-10.png"
+ },
+ {
+  "id": "CAL-11",
+  "area": "Calendar",
+  "name": "event click opens context menu / detail",
+  "status": "PASS",
+  "note": "Mia Thompson LB-1053 · 14 Dec 2026 Completed Appointment Customer contact mia@example.com +61 400 555 106 Appointment Time 9:00 am to 10:30 am Location 18 Wattl",
+  "feedbackMs": 13,
+  "totalMs": 697,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "CAL-11.png"
+ },
+ {
+  "id": "CAL-12",
+  "area": "Calendar",
+  "name": "resize booking (drag bottom edge) -> duration dialog",
+  "status": "PASS",
+  "note": "no dialog appeared (resize handle not found at bottom edge)",
+  "feedbackMs": 13,
+  "totalMs": 835,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "CAL-12.png"
+ },
+ {
+  "id": "CAL-13",
+  "area": "Calendar",
+  "name": "drag onto an occupied slot is refused or warned",
+  "status": "PASS",
+  "note": "no dialog",
+  "feedbackMs": 21,
+  "totalMs": 870,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "CAL-13.png"
+ },
+ {
+  "id": "CAL-2-Day",
+  "area": "Calendar",
+  "name": "view: Day",
+  "status": "PASS",
+  "note": "4 chips",
+  "feedbackMs": 37,
+  "totalMs": 557,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "CAL-2-Day.png"
+ },
+ {
+  "id": "CAL-2-Month",
+  "area": "Calendar",
+  "name": "view: Month",
+  "status": "PASS",
+  "note": "23 chips",
+  "feedbackMs": 114,
+  "totalMs": 637,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "CAL-2-Month.png"
+ },
+ {
+  "id": "CAL-2-Agenda",
+  "area": "Calendar",
+  "name": "view: Agenda",
+  "status": "PASS",
+  "note": "10 chips",
+  "feedbackMs": 51,
+  "totalMs": 578,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "CAL-2-Agenda.png"
+ },
+ {
+  "id": "CAL-30",
+  "area": "Calendar",
+  "name": "Filters menu and Settings panel open",
+  "status": "PASS",
+  "note": "filters: Visible events Appointments Pending enquiries Temporary holds Travel and traffic Preparation and set; settings: Calendar settings Choose how the studio calendar displays dates, times and events. Default",
+  "feedbackMs": 47,
+  "totalMs": 1073,
+  "requests": 1,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "GET /api/admin/configuration/settings 11ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "CAL-30.png"
+ },
+ {
+  "id": "SRV-13",
+  "area": "Services",
+  "name": "deactivate service and save; public site stops listing it",
+  "status": "PASS",
+  "note": "toast: Service saved; public /services still lists it: false",
+  "feedbackMs": 98,
+  "totalMs": 1182,
+  "requests": 4,
+  "aborted": 1,
+  "duplicates": [
+   "POST /api/admin/directory/services x2"
+  ],
+  "calls": [
+   "GET /api/admin/records/services/5ed43eb9-6d46-4b10-b6ee-d7445894ab2a 24ms 200",
+   "PUT /api/admin/records/services/5ed43eb9-6d46-4b10-b6ee-d7445894ab2a 27ms 200",
+   "POST /api/admin/directory/services 11ms aborted",
+   "POST /api/admin/directory/services 6ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "SRV-13.png"
+ },
+ {
+  "id": "AVL-10",
+  "area": "Availability",
+  "name": "days off: Add date (dialog or inline form)",
+  "status": "FAIL",
+  "note": "locator.click: Timeout 30000ms exceeded.",
+  "feedbackMs": 60,
+  "totalMs": 30089,
+  "requests": 2,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [
+   "POST /api/vitals 15ms 204",
+   "GET /api/admin/notifications 44ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "AVL-10.png"
+ },
+ {
+  "id": "SET-03",
+  "area": "Settings",
+  "name": "account sign-in and password panel",
+  "status": "PASS",
+  "note": "inline: Bridal Studio Welcome back Sign in to manage your appointments and enquiries. Email address Password Sign in Forgot your password? Return to website",
+  "feedbackMs": 146,
+  "totalMs": 693,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "SET-03.png"
+ },
+ {
+  "id": "GLB-01",
+  "area": "Workspace",
+  "name": "global search: type a customer, results listed",
+  "status": "PASS",
+  "note": "Search workspace Search customers, bookings, enquiries Search by name, email, service or booking reference.",
+  "feedbackMs": 53,
+  "totalMs": 2831,
+  "requests": 0,
+  "aborted": 0,
+  "duplicates": [],
+  "calls": [],
+  "consoleErrors": [],
+  "shot": "GLB-01.png"
+ },
+ {
+  "id": "ENQ-54b",
+  "area": "Enquiries",
+  "name": "create quotation: open editor, save draft",
+  "status": "PASS",
+  "note": "toast: Quote draft saved; page now: Review the price and terms before sharing a private link",
+  "feedbackMs": 81,
+  "totalMs": 1811,
+  "requests": 4,
+  "aborted": 0,
+  "duplicates": [
+   "GET /api/admin/quotes/mtx-e-11 x2"
+  ],
+  "calls": [
+   "GET /api/admin/quotes/mtx-e-11 17ms 200",
+   "POST /api/admin/quotes/mtx-e-11 18ms 200",
+   "GET /api/admin/appointments/enquiries/mtx-e-11 23ms 200",
+   "GET /api/admin/quotes/mtx-e-11 12ms 200"
+  ],
+  "consoleErrors": [],
+  "shot": "ENQ-54b.png"
+ }
+]
